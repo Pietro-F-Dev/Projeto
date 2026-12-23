@@ -5,10 +5,10 @@ import { createCompanyWith, resetDb } from "./helpers";
 beforeEach(resetDb);
 
 test("um usuário não pode ter duas empresas", async () => {
-  const { user } = await createCompanyWith("DONO");
+  const { user } = await createCompanyWith("ADMIN");
   const other = await prisma.company.create({ data: { name: "Outra" } });
   await expect(
-    prisma.membership.create({ data: { userId: user.id, companyId: other.id, role: "TECNICO" } }),
+    prisma.membership.create({ data: { userId: user.id, companyId: other.id, role: "LEITOR" } }),
   ).rejects.toMatchObject({ code: "P2002" });
 });
 

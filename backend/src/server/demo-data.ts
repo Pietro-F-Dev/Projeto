@@ -1,70 +1,55 @@
 import "server-only";
-import type { OrderStatus } from "../domain/order-status";
-
-export const demoCustomers = [
-  "Marina Lopes", "João Batista", "Carla Menezes", "Rafael Lima", "Dona Neide", "Pedro Azevedo",
-  "Luciana Farias", "Tiago Moura", "Beatriz Couto", "Sérgio Amaral", "Aline Castro", "Otávio Reis",
-];
+import type { Billing, Category } from "../domain/contract";
 
 type Row = {
-  customer: number;
-  type: string;
-  brand: string;
-  model: string;
-  issue: string;
-  status: OrderStatus;
-  /** Dias desde a entrada e desde a última mudança de etapa. */
-  opened: number;
-  since: number;
-  assigned?: boolean;
-  diagnosis?: string;
-  accessories?: string;
+  title: string;
+  supplier: string;
+  category: Category;
+  /** Em reais. */
+  amount: number;
+  billing: Billing;
+  /** Dias até o fim do período. Negativo: já terminou. */
+  endsIn: number;
+  noticeDays: number;
+  autoRenews: boolean;
+  owner: "ADMIN" | "GESTOR" | null;
+  /** Reajuste do período anterior para o atual. Com ele, o contrato já foi renovado uma vez. */
+  previousAmount?: number;
+  renegotiating?: string;
+  ending?: string;
   note?: string;
-  reason?: string;
 };
 
 const row = (
-  customer: number, type: string, brand: string, model: string, issue: string,
-  status: OrderStatus, opened: number, since: number, extra: Partial<Row> = {},
-): Row => ({ customer, type, brand, model, issue, status, opened, since, ...extra });
+  title: string, supplier: string, category: Category, amount: number, billing: Billing,
+  endsIn: number, noticeDays: number, autoRenews: boolean, owner: Row["owner"], extra: Partial<Row> = {},
+): Row => ({ title, supplier, category, amount, billing, endsIn, noticeDays, autoRenews, owner, ...extra });
 
-/** Da mais antiga para a mais nova, como a numeração. */
-export const demoOrders: Row[] = [
-  row(4, "Celular", "Samsung", "Galaxy A14", "Não carrega", "ENTREGUE", 24, 20, { assigned: true, diagnosis: "Conector de carga oxidado. Trocado e testado com três cabos." }),
-  row(1, "Notebook", "Lenovo", "IdeaPad 3", "Esquenta e desliga sozinho", "ENTREGUE", 22, 17, { assigned: true, diagnosis: "Cooler travado por poeira. Limpeza interna e troca da pasta térmica." }),
-  row(7, "Videogame", "Sony", "PlayStation 4", "Não lê discos", "DEVOLVIDO", 21, 15, { assigned: true, diagnosis: "Leitor queimado, sem peça de reposição confiável.", reason: "Peça fora de linha" }),
-  row(0, "Celular", "Apple", "iPhone 11", "Bateria dura poucas horas", "ENTREGUE", 19, 16, { assigned: true, diagnosis: "Bateria com 71% de capacidade. Substituída." }),
-  row(8, "Tablet", "Samsung", "Galaxy Tab A8", "Tela quebrada", "ENTREGUE", 17, 12, { assigned: true, diagnosis: "Troca do conjunto de tela.", accessories: "Capa" }),
-  row(10, "Celular", "Motorola", "Moto G54", "Alto-falante chiando", "ENTREGUE", 15, 11, { assigned: true, diagnosis: "Limpeza da grade e troca do alto-falante." }),
-  row(5, "Notebook", "Dell", "Inspiron 15", "Caiu líquido no teclado", "DEVOLVIDO", 14, 9, { assigned: true, diagnosis: "Oxidação extensa na placa.", reason: "Cliente preferiu comprar outro" }),
-  row(2, "Celular", "Xiaomi", "Redmi Note 12", "Tela trincada", "ENTREGUE", 12, 8, { assigned: true, diagnosis: "Troca da tela. Toque e brilho testados." }),
-  row(11, "TV", "LG", "55UQ80", "Liga sem imagem", "PRONTO", 11, 1, { assigned: true, diagnosis: "Barras de LED trocadas.", accessories: "Controle remoto" }),
-  row(3, "Notebook", "Acer", "Aspire 5", "Teclas falhando", "AGUARDANDO_APROVACAO", 9, 5, { assigned: true, diagnosis: "Teclado com trilhas rompidas. Precisa ser trocado inteiro.", note: "Cliente pediu para ligar depois das 14h." }),
-  row(6, "Celular", "Apple", "iPhone 13", "Câmera embaçada", "DEVOLUCAO_PENDENTE", 9, 2, { assigned: true, diagnosis: "Módulo de câmera com umidade.", reason: "Cliente desistiu do conserto" }),
-  row(9, "Computador", "Montado", "Ryzen 5", "Reinicia durante jogos", "EM_CONSERTO", 8, 2, { assigned: true, diagnosis: "Fonte instável sob carga. Peça nova já chegou." }),
-  row(0, "Celular", "Apple", "iPhone 12", "Tela trincada no canto", "PRONTO", 7, 0, { assigned: true, diagnosis: "Troca da tela, com vedação nova.", accessories: "Capa e película" }),
-  row(8, "Notebook", "Samsung", "Book X40", "Dobradiça solta", "AGUARDANDO_APROVACAO", 6, 4, { assigned: true, diagnosis: "Suporte da dobradiça quebrado na carcaça." }),
-  row(2, "Fone", "JBL", "Tune 520", "Só um lado funciona", "EM_CONSERTO", 5, 1, { assigned: true, diagnosis: "Fio interno rompido na haste." }),
-  row(7, "Celular", "Samsung", "Galaxy S22", "Tampa traseira quebrada", "PRONTO", 5, 1, { assigned: true, diagnosis: "Tampa trocada e aparelho vedado." }),
-  row(1, "Tablet", "Apple", "iPad 9", "Botão início não responde", "AGUARDANDO_APROVACAO", 4, 1, { assigned: true, diagnosis: "Cabo flex do botão rompido." }),
-  row(10, "Videogame", "Nintendo", "Switch", "Controle anda sozinho", "EM_CONSERTO", 4, 0, { assigned: true, diagnosis: "Analógico esquerdo gasto. Troca em andamento.", accessories: "Dois controles e base" }),
-  row(4, "Celular", "Samsung", "Galaxy A34", "Não reconhece o chip", "EM_ANALISE", 3, 1, { assigned: true, note: "Testar com chip de outra operadora." }),
-  row(5, "Notebook", "HP", "Pavilion 14", "Sem som", "EM_ANALISE", 2, 0, { assigned: true }),
-  row(11, "Celular", "Motorola", "Edge 40", "Esquenta ao carregar", "EM_ANALISE", 2, 0),
-  row(3, "Celular", "Xiaomi", "Poco X5", "Desliga com 40% de bateria", "RECEBIDO", 1, 1),
-  row(6, "TV", "Philco", "PTV43", "Faixa escura na imagem", "RECEBIDO", 1, 1, { accessories: "Controle remoto" }),
-  row(9, "Notebook", "Asus", "VivoBook 15", "Muito lento ao ligar", "RECEBIDO", 0, 0, { accessories: "Carregador" }),
-  row(0, "Celular", "Apple", "iPhone 12", "Microfone baixo nas ligações", "RECEBIDO", 0, 0),
+/** Uma pequena rede de cafés, com duas lojas e uma cozinha. Datas relativas ao dia da visita. */
+export const demoContracts: Row[] = [
+  row("Manutenção do ar-condicionado", "Clima Bom", "SERVICOS", 380, "MENSAL", -6, 30, false, "GESTOR", { note: "Técnico confirmou que atende até resolvermos." }),
+  row("Internet da loja Centro", "Rede Veloz", "INTERNET_TELEFONE", 249.9, "MENSAL", 21, 30, true, "GESTOR", { previousAmount: 229.9 }),
+  row("Aluguel da loja Centro", "Imobiliária São Bento", "IMOVEL", 6800, "MENSAL", 93, 90, true, "ADMIN", { previousAmount: 6350, renegotiating: "Pedir reajuste menor: o ponto ao lado está vazio.", note: "Reunião marcada com a imobiliária." }),
+  row("Seguro das lojas", "Porto Firme", "SEGUROS", 5400, "ANUAL", 38, 30, false, "ADMIN", { previousAmount: 4980 }),
+  row("Locação da máquina de espresso", "Café & Vapor", "EQUIPAMENTOS", 890, "MENSAL", 74, 60, true, "GESTOR", { previousAmount: 820 }),
+  row("Sistema de caixa", "PontoVenda", "SISTEMAS", 319, "MENSAL", 48, 30, true, "GESTOR"),
+  row("Contabilidade", "Prisma Contábil", "SERVICOS", 1250, "MENSAL", 85, 60, true, "ADMIN", { previousAmount: 1150 }),
+  row("Coleta de óleo usado", "Recicla Óleo", "SERVICOS", 90, "MENSAL", 28, 0, true, null),
+  row("Música ambiente", "Som de Loja", "SISTEMAS", 69.9, "MENSAL", 55, 15, true, null),
+  row("Dedetização", "Fim da Linha", "SERVICOS", 1440, "ANUAL", 96, 30, false, "GESTOR"),
+  row("Telefone fixo", "Rede Veloz", "INTERNET_TELEFONE", 79.9, "MENSAL", 40, 30, true, "GESTOR", { ending: "Ninguém mais usa: os pedidos chegam pelo celular." }),
+  row("Aluguel da cozinha", "Galpões do Vale", "IMOVEL", 4200, "MENSAL", 188, 90, true, "ADMIN", { previousAmount: 3950 }),
+  row("Fornecimento de café", "Fazenda Alto Claro", "OUTROS", 7600, "MENSAL", 150, 45, false, "ADMIN"),
+  row("Internet da loja Jardim", "FibraMais", "INTERNET_TELEFONE", 199.9, "MENSAL", 164, 30, true, "GESTOR"),
+  row("Entrega por aplicativo", "Leva Já", "SERVICOS", 450, "MENSAL", 132, 30, true, "GESTOR"),
+  row("Extintores", "Alerta Fogo", "SEGUROS", 960, "ANUAL", 205, 30, false, "GESTOR"),
+  row("Lavanderia dos uniformes", "Branco Total", "SERVICOS", 520, "MENSAL", 176, 30, true, null),
+  row("Folha de pagamento", "Folha Certa", "SISTEMAS", 189, "MENSAL", 222, 30, true, "ADMIN"),
+  row("Aluguel da loja Jardim", "Nunes Imóveis", "IMOVEL", 5900, "MENSAL", 310, 90, true, "ADMIN", { previousAmount: 5600 }),
+  row("Freezers", "Gelo Sul", "EQUIPAMENTOS", 640, "MENSAL", 268, 60, true, "GESTOR"),
+  row("Site e cardápio digital", "Estúdio Traço", "SISTEMAS", 1080, "ANUAL", 290, 30, true, null),
+  row("Plano de saúde da equipe", "Vida Plena", "SEGUROS", 3850, "MENSAL", 335, 60, true, "ADMIN", { previousAmount: 3490 }),
+  row("Monitoramento das câmeras", "Olho Vivo", "SERVICOS", 280, "MENSAL", 247, 30, true, "GESTOR"),
+  row("Filtro de água", "Fonte Pura", "EQUIPAMENTOS", 110, "MENSAL", -45, 30, true, "GESTOR", { ending: "Compramos um filtro próprio." }),
+  row("Panfletagem", "Rua Afora", "OUTROS", 700, "MENSAL", -80, 0, false, null, { ending: "Trouxe pouco movimento." }),
 ];
-
-/** Caminho percorrido até cada etapa. */
-export const demoPath: Record<OrderStatus, OrderStatus[]> = {
-  RECEBIDO: ["RECEBIDO"],
-  EM_ANALISE: ["RECEBIDO", "EM_ANALISE"],
-  AGUARDANDO_APROVACAO: ["RECEBIDO", "EM_ANALISE", "AGUARDANDO_APROVACAO"],
-  EM_CONSERTO: ["RECEBIDO", "EM_ANALISE", "AGUARDANDO_APROVACAO", "EM_CONSERTO"],
-  PRONTO: ["RECEBIDO", "EM_ANALISE", "AGUARDANDO_APROVACAO", "EM_CONSERTO", "PRONTO"],
-  ENTREGUE: ["RECEBIDO", "EM_ANALISE", "AGUARDANDO_APROVACAO", "EM_CONSERTO", "PRONTO", "ENTREGUE"],
-  DEVOLUCAO_PENDENTE: ["RECEBIDO", "EM_ANALISE", "DEVOLUCAO_PENDENTE"],
-  DEVOLVIDO: ["RECEBIDO", "EM_ANALISE", "DEVOLUCAO_PENDENTE", "DEVOLVIDO"],
-};

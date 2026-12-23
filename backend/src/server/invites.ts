@@ -6,7 +6,7 @@ import { assertCan, assertNotDemo } from "./actor";
 import { isUniqueViolation } from "./companies";
 import { prisma } from "./db";
 
-export type InviteRole = Exclude<Role, "DONO">;
+export type InviteRole = Exclude<Role, "ADMIN">;
 
 const VALID_FOR_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -14,7 +14,7 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 const available = (now: Date) => ({ acceptedAt: null, revokedAt: null, expiresAt: { gt: now } });
 
 export function isInviteRole(value: unknown): value is InviteRole {
-  return value === "ATENDENTE" || value === "TECNICO";
+  return value === "GESTOR" || value === "LEITOR";
 }
 
 export async function createInvite(actor: Actor, role: InviteRole, now = new Date()) {

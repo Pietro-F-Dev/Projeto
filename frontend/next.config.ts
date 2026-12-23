@@ -6,7 +6,7 @@ if (existsSync("../.env")) process.loadEnvFile("../.env");
 
 const nextConfig: NextConfig = {
   // O backend é TypeScript puro; o Next compila junto com as telas.
-  transpilePackages: ["@bancada/backend"],
+  transpilePackages: ["@vigente/backend"],
   turbopack: {
     rules: {
       "*.css": {

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { NoAccess } from "@/components/no-access";
-import { can } from "@bancada/backend/domain/permissions";
+import { can } from "@vigente/backend/domain/permissions";
 import { requireActor } from "@/lib/session";
-import { getCompany } from "@bancada/backend/server/companies";
+import { getCompany } from "@vigente/backend/server/companies";
 import { CompanyForm } from "./form";
 
 export const metadata: Metadata = { title: "Empresa" };

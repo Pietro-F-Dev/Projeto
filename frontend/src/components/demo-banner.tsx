@@ -1,9 +1,9 @@
-import { roleLabels } from "@bancada/backend/domain/labels";
-import type { Role } from "@bancada/backend/domain/permissions";
+import { roleLabels } from "@vigente/backend/domain/labels";
+import type { Role } from "@vigente/backend/domain/permissions";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-const roles: Role[] = ["DONO", "ATENDENTE", "TECNICO"];
+const roles: Role[] = ["ADMIN", "GESTOR", "LEITOR"];
 
 export function DemoBanner({ role }: { role: Role }) {
   return (

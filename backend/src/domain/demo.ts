@@ -7,9 +7,9 @@ export const DEMO_COMPANY_ID = "demo";
 export const DEMO_EMAIL_DOMAIN = "demo.invalid";
 
 export const demoPeople: Record<Role, { id: string; name: string; email: string }> = {
-  DONO: { id: "demo-dono", name: "Helena Prado", email: `dono@${DEMO_EMAIL_DOMAIN}` },
-  ATENDENTE: { id: "demo-atendente", name: "Caio Nunes", email: `atendente@${DEMO_EMAIL_DOMAIN}` },
-  TECNICO: { id: "demo-tecnico", name: "Bia Rocha", email: `tecnico@${DEMO_EMAIL_DOMAIN}` },
+  ADMIN: { id: "demo-admin", name: "Helena Prado", email: `admin@${DEMO_EMAIL_DOMAIN}` },
+  GESTOR: { id: "demo-gestor", name: "Caio Nunes", email: `gestor@${DEMO_EMAIL_DOMAIN}` },
+  LEITOR: { id: "demo-leitor", name: "Bia Rocha", email: `leitor@${DEMO_EMAIL_DOMAIN}` },
 };
 
 export const isDemoUser = (userId: string) =>

@@ -9,7 +9,7 @@ export function CreateCompanyForm() {
   const { state, pending, disabled, formProps } = useServerForm(createCompanyAction);
   return (
     <form {...formProps} className="grid gap-5">
-      <Field name="name" label="Nome da assistência" autoComplete="organization" maxLength={80} required />
+      <Field name="name" label="Nome da empresa" autoComplete="organization" maxLength={80} required />
       <FormError message={state.error} />
       <Button type="submit" className="h-11 text-base" disabled={disabled}>
         {pending ? "Criando empresa…" : "Criar empresa"}

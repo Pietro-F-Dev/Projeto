@@ -1,7 +1,7 @@
 import "server-only";
-import { findActor } from "@bancada/backend/server/actor";
-import { auth } from "@bancada/backend/server/auth";
-import type { Actor } from "@bancada/backend/domain/permissions";
+import { findActor } from "@vigente/backend/server/actor";
+import { auth } from "@vigente/backend/server/auth";
+import type { Actor } from "@vigente/backend/domain/permissions";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";

@@ -16,7 +16,7 @@ function windowsBinaries() {
 function checkPathLength() {
   if (process.platform !== "win32") return;
   if (path.join(windowsBinaries(), "share/postgresql.conf.sample").length >= 260)
-    throw new Error("A pasta do projeto tem um caminho longo demais. Mova-a para algo como C:\\projetos\\bancada.");
+    throw new Error("A pasta do projeto tem um caminho longo demais. Mova-a para algo como C:\\projetos\\vigente.");
 }
 
 /**
@@ -61,12 +61,12 @@ export async function startDb({ port, dir, disposable = false }) {
 
   const client = server.getPgClient();
   await client.connect();
-  const found = await client.query("SELECT 1 FROM pg_database WHERE datname = 'bancada'");
-  if (found.rowCount === 0) await client.query("CREATE DATABASE bancada");
+  const found = await client.query("SELECT 1 FROM pg_database WHERE datname = 'vigente'");
+  if (found.rowCount === 0) await client.query("CREATE DATABASE vigente");
   await client.end();
 
   return {
-    url: `postgresql://postgres:postgres@127.0.0.1:${port}/bancada`,
+    url: `postgresql://postgres:postgres@127.0.0.1:${port}/vigente`,
     stop: () => stopServer(server, databaseDir),
   };
 }

@@ -26,7 +26,7 @@ export default defineConfig({
     command: "npx next start -p 3100",
     url: baseURL,
     env: {
-      DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:55434/bancada",
+      DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:55434/vigente",
       BETTER_AUTH_SECRET: "segredo-usado-somente-nos-testes-1234",
       BETTER_AUTH_URL: baseURL,
     },

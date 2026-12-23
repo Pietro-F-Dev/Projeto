@@ -1,9 +1,9 @@
-import { isDemoUser } from "@bancada/backend/domain/demo";
-import type { Role } from "@bancada/backend/domain/permissions";
-import { auth } from "@bancada/backend/server/auth";
-import { enterDemo } from "@bancada/backend/server/demo";
+import { isDemoUser } from "@vigente/backend/domain/demo";
+import type { Role } from "@vigente/backend/domain/permissions";
+import { auth } from "@vigente/backend/server/auth";
+import { enterDemo } from "@vigente/backend/server/demo";
 
-const roles: Role[] = ["DONO", "ATENDENTE", "TECNICO"];
+const roles: Role[] = ["ADMIN", "GESTOR", "LEITOR"];
 
 function goTo(path: string, cookies: string[] = []) {
   const headers = new Headers({ location: path, "cache-control": "no-store" });
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
   if (session && !isDemoUser(session.user.id)) return goTo("/demonstracao?aviso=conta");
 
   const form = await request.formData().catch(() => new FormData());
-  const role = roles.find((option) => option === form.get("papel")) ?? "DONO";
+  const role = roles.find((option) => option === form.get("papel")) ?? "ADMIN";
   try {
     const cookies = await enterDemo(role);
     // Ao trocar de papel, a sessão anterior não fica esquecida no banco.

@@ -9,7 +9,7 @@ export function CompanyForm({ name, phone }: { name: string; phone: string }) {
   const { state, pending, disabled, formProps } = useServerForm(updateCompanyAction);
   return (
     <form {...formProps} className="grid max-w-md gap-5">
-      <Field name="name" label="Nome da assistência" defaultValue={name} maxLength={80} required />
+      <Field name="name" label="Nome da empresa" defaultValue={name} maxLength={80} required />
       <Field name="phone" label="Telefone (opcional)" type="tel" defaultValue={phone} maxLength={30} />
       <FormError message={state.error} />
       <p role="status" className="text-sm empty:hidden">

@@ -1,19 +1,29 @@
-import type { OrderStatus } from "./order-status";
+import type { Billing, Category, Situation } from "./contract";
 import type { Role } from "./permissions";
 
 export const roleLabels: Record<Role, string> = {
-  DONO: "Dono",
-  ATENDENTE: "Atendente",
-  TECNICO: "Técnico",
+  ADMIN: "Administrador",
+  GESTOR: "Gestor",
+  LEITOR: "Leitor",
 };
 
-export const statusLabels: Record<OrderStatus, string> = {
-  RECEBIDO: "Recebido",
-  EM_ANALISE: "Em análise",
-  AGUARDANDO_APROVACAO: "Aguardando aprovação",
-  EM_CONSERTO: "Em conserto",
-  PRONTO: "Pronto",
-  DEVOLUCAO_PENDENTE: "Devolução pendente",
-  ENTREGUE: "Entregue",
-  DEVOLVIDO: "Devolvido",
+export const situationLabels: Record<Situation, string> = {
+  DECIDIR: "Decidir em breve",
+  PRAZO_PERDIDO: "Prazo perdido",
+  VENCIDO: "Vencido",
+  EM_DIA: "Em dia",
+  ENCERRANDO: "A encerrar",
+  ENCERRADO: "Encerrado",
 };
+
+export const categoryLabels: Record<Category, string> = {
+  IMOVEL: "Imóvel",
+  INTERNET_TELEFONE: "Internet e telefone",
+  SISTEMAS: "Sistemas",
+  SEGUROS: "Seguros",
+  SERVICOS: "Serviços",
+  EQUIPAMENTOS: "Equipamentos",
+  OUTROS: "Outros",
+};
+
+export const billingLabels: Record<Billing, string> = { MENSAL: "por mês", ANUAL: "por ano" };

@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { Actor, Role } from "../../src/domain/permissions";
 import { prisma } from "../../src/server/db";
-import { createOrder, type CreateOrderInput } from "../../src/server/orders";
+import { createContract, type ContractInput } from "../../src/server/contracts";
 
 export async function resetDb(): Promise<void> {
   await prisma.$executeRawUnsafe(
-    `TRUNCATE "order_event", "service_order", "device", "customer", "user", "session", "account", "verification", "rateLimit", "company", "membership", "invite" CASCADE`,
+    `TRUNCATE "contract_event", "contract_period", "contract", "user", "session", "account", "verification", "rateLimit", "company", "membership", "invite" CASCADE`,
   );
 }
 
@@ -22,22 +22,27 @@ export async function createCompanyWith(role: Role) {
   return { user, company, actor };
 }
 
-export async function joinCompany(actor: Actor, role: Exclude<Role, "DONO">) {
+export async function joinCompany(actor: Actor, role: Exclude<Role, "ADMIN">) {
   const user = await createUser();
   await prisma.membership.create({ data: { userId: user.id, companyId: actor.companyId, role } });
   return user;
 }
 
-export function orderInput(overrides: Partial<CreateOrderInput> = {}): CreateOrderInput {
+export function contractInput(overrides: Partial<ContractInput> = {}): ContractInput {
   return {
-    requestId: randomUUID(),
-    customer: { name: "Carla Souza", phone: "(11) 98765-4321", email: "carla@exemplo.test" },
-    device: { type: "Celular", brand: "Apple", model: "iPhone 12" },
-    issue: "Tela trincada",
+    title: "Aluguel da loja",
+    supplier: "Imobiliária São Bento",
+    category: "IMOVEL",
+    amount: "3.200,00",
+    billing: "MENSAL",
+    startsOn: "2027-01-01",
+    endsOn: "2027-12-31",
+    noticeDays: 60,
+    autoRenews: true,
     ...overrides,
   };
 }
 
-export function openOrder(actor: Actor, overrides?: Partial<CreateOrderInput>) {
-  return createOrder(actor, orderInput(overrides));
+export function addContract(actor: Actor, overrides?: Partial<ContractInput>) {
+  return createContract(actor, randomUUID(), contractInput(overrides));
 }

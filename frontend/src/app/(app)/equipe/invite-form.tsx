@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { roleLabels } from "@bancada/backend/domain/labels";
+import { roleLabels } from "@vigente/backend/domain/labels";
 import { createInviteAction } from "./actions";
 
 export function InviteForm() {
@@ -16,9 +16,9 @@ export function InviteForm() {
       <form action={action} className="flex flex-wrap items-end gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="role">Papel</Label>
-          <NativeSelect id="role" name="role" defaultValue="TECNICO" className="[&_select]:h-11 [&_select]:text-base">
-            <NativeSelectOption value="TECNICO">{roleLabels.TECNICO}</NativeSelectOption>
-            <NativeSelectOption value="ATENDENTE">{roleLabels.ATENDENTE}</NativeSelectOption>
+          <NativeSelect id="role" name="role" defaultValue="LEITOR" className="[&_select]:h-11 [&_select]:text-base">
+            <NativeSelectOption value="LEITOR">{roleLabels.LEITOR}</NativeSelectOption>
+            <NativeSelectOption value="GESTOR">{roleLabels.GESTOR}</NativeSelectOption>
           </NativeSelect>
         </div>
         <Button type="submit" className="h-11 px-5 text-base" disabled={pending}>

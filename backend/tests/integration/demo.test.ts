@@ -1,16 +1,15 @@
 import { beforeEach, expect, test } from "vitest";
 import { DEMO_COMPANY_ID, demoPeople } from "../../src/domain/demo";
-import { orderStatuses } from "../../src/domain/order-status";
+import { situations } from "../../src/domain/contract";
 import type { Actor, Role } from "../../src/domain/permissions";
 import { auth, handleAuth } from "../../src/server/auth";
 import { updateCompany } from "../../src/server/companies";
 import { prisma } from "../../src/server/db";
 import { enterDemo } from "../../src/server/demo";
 import { createInvite } from "../../src/server/invites";
-import { getBoard, searchOrders } from "../../src/server/order-search";
-import { changeStatus, getOrder } from "../../src/server/orders";
+import { listContracts } from "../../src/server/contract-search";
 import { removeMember } from "../../src/server/team";
-import { createCompanyWith, openOrder, resetDb } from "./helpers";
+import { addContract, createCompanyWith, resetDb } from "./helpers";
 
 beforeEach(resetDb);
 
@@ -23,89 +22,79 @@ async function whoIs(cookies: string[]) {
 }
 
 test("entra com o papel escolhido", async () => {
-  for (const role of ["DONO", "ATENDENTE", "TECNICO"] as const)
+  for (const role of ["ADMIN", "GESTOR", "LEITOR"] as const)
     expect(await whoIs(await enterDemo(role))).toBe(demoPeople[role].id);
 });
 
-test("mostra 25 ordens em todas as etapas, com histórico coerente", async () => {
+test("mostra 25 contratos em todas as situações, com histórico coerente", async () => {
   const now = new Date();
-  await enterDemo("DONO", now);
-  const { total } = await searchOrders(actor("DONO"), {});
-  expect(total).toBe(25);
-  for (const status of orderStatuses)
-    expect((await searchOrders(actor("DONO"), { status })).total, status).toBeGreaterThan(0);
-  const board = await getBoard(actor("DONO"), now);
-  expect(board.flatMap((column) => column.orders).some((order) => order.stale)).toBe(true);
-  const orders = await prisma.order.findMany({ include: { events: { orderBy: { createdAt: "asc" } } } });
-  for (const order of orders) {
-    const stages = order.events.filter((event) => event.to);
-    expect(stages[0].type).toBe("ABERTA");
-    expect(stages.at(-1)?.to).toBe(order.status);
-    for (let i = 1; i < stages.length; i++) expect(stages[i].from).toBe(stages[i - 1].to);
-    for (const event of order.events) expect(event.createdAt.getTime()).toBeLessThanOrEqual(now.getTime());
-    expect(order.statusSince).toEqual(stages.at(-1)?.createdAt);
+  await enterDemo("ADMIN", now);
+  expect((await listContracts(actor("ADMIN"), {}, now)).total).toBe(25);
+  for (const situation of situations)
+    expect((await listContracts(actor("ADMIN"), { situation }, now)).total, situation).toBeGreaterThan(0);
+  const contracts = await prisma.contract.findMany({ include: { events: true, periods: true } });
+  for (const contract of contracts) {
+    const times = contract.events.map((event) => event.createdAt.getTime());
+    expect(Math.max(...times)).toBeLessThanOrEqual(now.getTime());
+    const first = contract.events.reduce((a, b) => (a.createdAt < b.createdAt ? a : b));
+    expect(first.type, contract.title).toBe("CRIADO");
+    for (const period of contract.periods)
+      expect(contract.startsOn.getTime() - period.endsOn.getTime()).toBe(DAY);
   }
-  // A próxima ordem continua a numeração.
-  const last = Math.max(...orders.map((order) => order.number));
-  expect(await openOrder(actor("ATENDENTE"))).toEqual({ number: last + 1 });
 });
 
 test("entradas simultâneas montam a demonstração uma vez", async () => {
-  await Promise.all(Array.from({ length: 4 }, () => enterDemo("DONO")));
+  await Promise.all(Array.from({ length: 4 }, () => enterDemo("ADMIN")));
   expect(await prisma.company.count()).toBe(1);
-  expect(await prisma.order.count()).toBe(25);
+  expect(await prisma.contract.count()).toBe(25);
 });
 
 test("restaura no dia seguinte, sem tocar em empresas reais", async () => {
-  const { actor: real } = await createCompanyWith("DONO");
-  await openOrder(real);
+  const { actor: real } = await createCompanyWith("ADMIN");
+  await addContract(real);
   const now = new Date("2027-01-05T15:00:00Z");
-  await enterDemo("DONO", now);
-  const [first] = (await searchOrders(actor("DONO"), { status: "RECEBIDO" })).orders;
-  await changeStatus(actor("DONO"), first.number, { to: "EM_ANALISE", version: 1 });
-  await openOrder(actor("DONO"));
-
-  await enterDemo("DONO", new Date(now.getTime() + 60_000));
-  expect((await searchOrders(actor("DONO"), {})).total).toBe(26);
-
-  await enterDemo("DONO", new Date(now.getTime() + DAY));
-  expect((await searchOrders(actor("DONO"), {})).total).toBe(25);
-  expect((await getOrder(actor("DONO"), first.number)).status).toBe("RECEBIDO");
-  expect((await searchOrders(real, {})).total).toBe(1);
+  const total = async (who: Actor) => (await listContracts(who, {}, now)).total;
+  await enterDemo("ADMIN", now);
+  await addContract(actor("ADMIN"));
+  await enterDemo("ADMIN", new Date(now.getTime() + 60_000));
+  expect(await total(actor("ADMIN"))).toBe(26);
+  await enterDemo("ADMIN", new Date(now.getTime() + DAY));
+  expect(await total(actor("ADMIN"))).toBe(25);
+  expect(await total(real)).toBe(1);
 });
 
 test("não deixa convidar, remover pessoas nem mudar a empresa", async () => {
-  await enterDemo("DONO");
-  const owner = actor("DONO");
+  await enterDemo("ADMIN");
+  const owner = actor("ADMIN");
   for (const attempt of [
-    () => createInvite(owner, "TECNICO"),
-    () => removeMember(owner, demoPeople.TECNICO.id),
+    () => createInvite(owner, "LEITOR"),
+    () => removeMember(owner, demoPeople.LEITOR.id),
     () => updateCompany(owner, { name: "Outra" }),
   ])
     await expect(attempt()).rejects.toMatchObject({ code: "FORBIDDEN", message: /demonstração/ });
 });
 
 test("segura uma enxurrada de entradas", async () => {
-  await enterDemo("DONO");
+  await enterDemo("ADMIN");
   await prisma.session.createMany({
     data: Array.from({ length: 60 }, (_, i) => ({
       id: `s${i}`,
       token: `t${i}`,
-      userId: demoPeople.DONO.id,
+      userId: demoPeople.ADMIN.id,
       expiresAt: new Date(Date.now() + DAY),
       updatedAt: new Date(),
     })),
   });
-  await expect(enterDemo("DONO")).rejects.toMatchObject({ code: "INVALID" });
+  await expect(enterDemo("ADMIN")).rejects.toMatchObject({ code: "INVALID" });
 });
 
 test("o e-mail da demonstração não pode ser cadastrado por outra pessoa", async () => {
   await expect(
     auth.api.signUpEmail({
-      body: { name: "Intruso", email: demoPeople.DONO.email.toUpperCase(), password: "senha-segura-1" },
+      body: { name: "Intruso", email: demoPeople.ADMIN.email.toUpperCase(), password: "senha-segura-1" },
     }),
   ).rejects.toMatchObject({ statusCode: 400 });
-  expect(await whoIs(await enterDemo("DONO"))).toBe(demoPeople.DONO.id);
+  expect(await whoIs(await enterDemo("ADMIN"))).toBe(demoPeople.ADMIN.id);
 });
 
 // Na demonstração, várias pessoas usam a mesma conta. Listar sessões mostraria o IP das outras,

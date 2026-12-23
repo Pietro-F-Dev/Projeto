@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { NoAccess } from "@/components/no-access";
-import { roleLabels } from "@bancada/backend/domain/labels";
-import { can } from "@bancada/backend/domain/permissions";
+import { roleLabels } from "@vigente/backend/domain/labels";
+import { can } from "@vigente/backend/domain/permissions";
 import { requireActor } from "@/lib/session";
-import { listPendingInvites } from "@bancada/backend/server/invites";
-import { listTeam } from "@bancada/backend/server/team";
+import { listPendingInvites } from "@vigente/backend/server/invites";
+import { listTeam } from "@vigente/backend/server/team";
 import { removeMemberAction, revokeInviteAction } from "./actions";
 import { ConfirmButton } from "./confirm-button";
 import { InviteForm } from "./invite-form";
@@ -38,7 +38,7 @@ export default async function TeamPage() {
                   {roleLabels[member.role]} · {member.email}
                 </p>
               </div>
-              {member.role !== "DONO" && (
+              {member.role !== "ADMIN" && (
                 <ConfirmButton
                   action={removeMemberAction.bind(null, member.userId)}
                   question={`Remover ${member.name} da equipe? O acesso termina na hora.`}

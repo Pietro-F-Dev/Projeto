@@ -1,10 +1,10 @@
-import { DEMO_COMPANY_ID } from "@bancada/backend/domain/demo";
+import { DEMO_COMPANY_ID } from "@vigente/backend/domain/demo";
 import { DemoBanner } from "@/components/demo-banner";
 import { MainNav } from "@/components/main-nav";
 import { SignOutButton } from "@/components/sign-out-button";
-import { can } from "@bancada/backend/domain/permissions";
+import { can } from "@vigente/backend/domain/permissions";
 import { requireActor } from "@/lib/session";
-import { getCompany } from "@bancada/backend/server/companies";
+import { getCompany } from "@vigente/backend/server/companies";
 
 // O layout só desenha o menu. Cada página e ação confere o acesso por conta própria.
 export default async function AppLayout({ children }: LayoutProps<"/">) {

@@ -3,10 +3,10 @@ import Link from "next/link";
 import { SignInForm, SignUpForm } from "@/components/auth-forms";
 import { NarrowPage } from "@/components/narrow-page";
 import { SignOutButton } from "@/components/sign-out-button";
-import { roleLabels } from "@bancada/backend/domain/labels";
-import { findActor } from "@bancada/backend/server/actor";
+import { roleLabels } from "@vigente/backend/domain/labels";
+import { findActor } from "@vigente/backend/server/actor";
 import { getSessionUser } from "@/lib/session";
-import { getInvite } from "@bancada/backend/server/invites";
+import { getInvite } from "@vigente/backend/server/invites";
 import { AcceptInviteForm } from "./form";
 
 // O endereço contém o código do convite: não deve vazar para buscadores nem outros sites.

@@ -24,7 +24,7 @@ export async function createCompany(userId: string, name: string) {
   try {
     // Uma única operação: se o vínculo falhar, a empresa também não é criada.
     return await prisma.company.create({
-      data: { name: validName, members: { create: { userId, role: "DONO" } } },
+      data: { name: validName, members: { create: { userId, role: "ADMIN" } } },
     });
   } catch (error) {
     if (isUniqueViolation(error))

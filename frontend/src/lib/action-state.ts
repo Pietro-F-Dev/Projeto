@@ -1,4 +1,4 @@
-import { AppError } from "@bancada/backend/domain/errors";
+import { AppError } from "@vigente/backend/domain/errors";
 
 export type ActionState = {
   error?: string;

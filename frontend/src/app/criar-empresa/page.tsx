@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { NarrowPage } from "@/components/narrow-page";
 import { SignOutButton } from "@/components/sign-out-button";
-import { findActor } from "@bancada/backend/server/actor";
+import { findActor } from "@vigente/backend/server/actor";
 import { requireUser } from "@/lib/session";
 import { CreateCompanyForm } from "./form";
 

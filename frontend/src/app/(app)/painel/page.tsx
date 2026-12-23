@@ -1,8 +1,8 @@
-import { roleLabels, statusLabels } from "@bancada/backend/domain/labels";
-import { orderStatuses } from "@bancada/backend/domain/order-status";
-import { can } from "@bancada/backend/domain/permissions";
-import { getCompany } from "@bancada/backend/server/companies";
-import { getBoard } from "@bancada/backend/server/order-search";
+import { roleLabels, statusLabels } from "@vigente/backend/domain/labels";
+import { orderStatuses } from "@vigente/backend/domain/order-status";
+import { can } from "@vigente/backend/domain/permissions";
+import { getCompany } from "@vigente/backend/server/companies";
+import { getBoard } from "@vigente/backend/server/order-search";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { OrderCard } from "@/components/order-card";

@@ -8,7 +8,7 @@ export default function GlobalError(props: { error: unknown; retry: () => void }
   return (
     <html lang="pt-BR">
       <body>
-        <title>Algo deu errado · Bancada</title>
+        <title>Algo deu errado · Vigente</title>
         <UnexpectedError {...props} />
       </body>
     </html>

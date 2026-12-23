@@ -32,9 +32,9 @@ export default async function DemoPage({ searchParams }: PageProps<"/demonstraca
         </Link>
       ) : (
         <div className="grid gap-3">
-          <DemoButton role="DONO" className={button}>Entrar como dono</DemoButton>
-          <DemoButton role="ATENDENTE" className={button}>Entrar como atendente</DemoButton>
-          <DemoButton role="TECNICO" className={button}>Entrar como técnico</DemoButton>
+          <DemoButton role="ADMIN" className={button}>Entrar como dono</DemoButton>
+          <DemoButton role="GESTOR" className={button}>Entrar como atendente</DemoButton>
+          <DemoButton role="LEITOR" className={button}>Entrar como técnico</DemoButton>
         </div>
       )}
     </NarrowPage>

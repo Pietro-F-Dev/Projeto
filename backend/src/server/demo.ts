@@ -1,16 +1,17 @@
 import "server-only";
 import { createHmac, randomUUID } from "node:crypto";
-import { calendarDaysBetween } from "../domain/dates";
+import { decideBy } from "../domain/contract";
+import { addDays, addMonths, calendarDaysBetween, formatPlainDate, todayInSaoPaulo } from "../domain/dates";
 import { DEMO_COMPANY_ID, demoPeople } from "../domain/demo";
 import { AppError } from "../domain/errors";
 import type { Role } from "../domain/permissions";
 import { searchable } from "../domain/text";
 import type { Prisma } from "../generated/prisma/client";
 import { auth } from "./auth";
+import { toDate } from "./contracts";
 import { prisma } from "./db";
-import { demoCustomers, demoOrders, demoPath } from "./demo-data";
+import { demoContracts } from "./demo-data";
 
-const FIRST_NUMBER = 1001;
 const MAX_ENTRIES_PER_MINUTE = 60;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const demoUserIds = Object.values(demoPeople).map((person) => person.id);
@@ -21,86 +22,68 @@ async function demoPassword() {
   return createHmac("sha256", secret).update("conta de demonstração").digest("hex");
 }
 
-function buildOrders(now: Date) {
-  const customers = demoCustomers.map((name, index) => ({
-    id: randomUUID(),
-    companyId: DEMO_COMPANY_ID,
-    name,
-    phone: `1190000${String(index + 1).padStart(4, "0")}`,
-    search: searchable(name),
-  }));
-  const devices: Prisma.DeviceCreateManyInput[] = [];
-  const orders: Prisma.OrderCreateManyInput[] = [];
-  const events: Prisma.OrderEventCreateManyInput[] = [];
+function buildContracts(now: Date) {
+  const today = todayInSaoPaulo(now);
+  const contracts: Prisma.ContractCreateManyInput[] = [];
+  const periods: Prisma.ContractPeriodCreateManyInput[] = [];
+  const events: Prisma.ContractEventCreateManyInput[] = [];
 
-  demoOrders.forEach((row, index) => {
-    const { type, brand, model, status } = row;
-    const orderId = randomUUID();
-    const deviceId = randomUUID();
-    const customerId = customers[row.customer].id;
-    const path = demoPath[status];
-    // Nada no futuro: a entrada fica algumas horas antes do momento atual.
-    const createdAt = new Date(now.getTime() - row.opened * DAY_MS - 3 * 60 * 60 * 1000);
-    const statusSince = path.length === 1 ? createdAt : new Date(now.getTime() - row.since * DAY_MS - 60 * 60 * 1000);
-    const at = (step: number) =>
-      new Date(
-        createdAt.getTime() +
-          ((statusSince.getTime() - createdAt.getTime()) * step) / Math.max(1, path.length - 1),
-      );
-    const event = { companyId: DEMO_COMPANY_ID, orderId };
+  for (const row of demoContracts) {
+    const id = randomUUID();
+    const authorId = demoPeople[row.owner ?? "GESTOR"].id;
+    const endsOn = addDays(today, row.endsIn);
+    // Períodos de um ano, contados do fim para trás.
+    const startsOn = addDays(addMonths(endsOn, -12), 1);
+    const cents = (reais: number) => Math.round(reais * 100);
+    const event = (type: Prisma.ContractEventCreateManyInput["type"], daysAgo: number, text?: string) =>
+      events.push({
+        companyId: DEMO_COMPANY_ID,
+        contractId: id,
+        type,
+        text,
+        authorId,
+        // Nunca no futuro.
+        createdAt: new Date(now.getTime() - daysAgo * DAY_MS - 60 * 60 * 1000),
+      });
 
-    devices.push({
-      id: deviceId,
-      companyId: DEMO_COMPANY_ID,
-      customerId,
-      type,
-      brand,
-      model,
-      search: searchable(`${type} ${brand} ${model}`),
-    });
-    orders.push({
-      id: orderId,
-      companyId: DEMO_COMPANY_ID,
-      number: FIRST_NUMBER + index,
-      requestId: orderId,
-      customerId,
-      deviceId,
-      issue: row.issue,
-      accessories: row.accessories,
-      diagnosis: row.diagnosis,
-      status,
-      statusSince,
-      assigneeId: row.assigned ? demoPeople.TECNICO.id : null,
-      createdById: demoPeople.ATENDENTE.id,
-      createdAt,
-    });
-    path.forEach((to, step) => {
-      const byDesk = ["RECEBIDO", "AGUARDANDO_APROVACAO", "EM_CONSERTO", "ENTREGUE", "DEVOLVIDO"].includes(to);
-      events.push({
-        ...event,
-        type: step === 0 ? "ABERTA" : "ETAPA",
-        from: step === 0 ? null : path[step - 1],
-        to,
-        text: to === "DEVOLUCAO_PENDENTE" ? row.reason : null,
-        authorId: byDesk ? demoPeople.ATENDENTE.id : demoPeople.TECNICO.id,
-        createdAt: at(step),
+    const age = 365 - row.endsIn;
+    if (row.previousAmount) {
+      const previousEnd = addDays(startsOn, -1);
+      periods.push({
+        contractId: id,
+        startsOn: toDate(addDays(addMonths(previousEnd, -12), 1)),
+        endsOn: toDate(previousEnd),
+        amountCents: cents(row.previousAmount),
+        billing: row.billing,
       });
+      event("CRIADO", age + 365);
+      event("RENOVADO", age + 20, `Novo fim: ${formatPlainDate(endsOn)}. Valor reajustado.`);
+    } else event("CRIADO", age);
+    if (row.renegotiating) event("RENEGOCIACAO", 4, row.renegotiating);
+    if (row.ending) event("ENCERRAMENTO", Math.max(8, 35 - row.endsIn), row.ending);
+    if (row.note) event("NOTA", 2, row.note);
+
+    contracts.push({
+      id,
+      companyId: DEMO_COMPANY_ID,
+      requestId: id,
+      title: row.title,
+      supplier: row.supplier,
+      category: row.category,
+      amountCents: cents(row.amount),
+      billing: row.billing,
+      startsOn: toDate(startsOn),
+      endsOn: toDate(endsOn),
+      noticeDays: row.noticeDays,
+      decideBy: toDate(decideBy(endsOn, row.noticeDays)),
+      autoRenews: row.autoRenews,
+      decision: row.ending ? "ENCERRAR" : row.renegotiating ? "RENEGOCIAR" : "NENHUMA",
+      ownerId: row.owner && demoPeople[row.owner].id,
+      search: searchable(`${row.title} ${row.supplier}`),
+      createdById: authorId,
     });
-    const during = path.length > 1 ? new Date((at(1).getTime() + at(Math.min(2, path.length - 1)).getTime()) / 2) : createdAt;
-    if (row.assigned)
-      events.push({
-        ...event,
-        type: "RESPONSAVEL",
-        text: demoPeople.TECNICO.name,
-        authorId: demoPeople.TECNICO.id,
-        createdAt: new Date(at(1).getTime() + 1),
-      });
-    if (row.diagnosis)
-      events.push({ ...event, type: "DIAGNOSTICO", text: row.diagnosis, authorId: demoPeople.TECNICO.id, createdAt: during });
-    if (row.note)
-      events.push({ ...event, type: "NOTA", text: row.note, authorId: demoPeople.ATENDENTE.id, createdAt: during });
-  });
-  return { customers, devices, orders, events };
+  }
+  return { contracts, periods, events };
 }
 
 const needsRestore = (company: { createdAt: Date } | null, now: Date) =>
@@ -135,23 +118,21 @@ async function restoreIfNeeded(now: Date) {
           update: { password: hash },
         });
       }
-      const { customers, devices, orders, events } = buildOrders(now);
       await tx.company.create({
         data: {
           id: DEMO_COMPANY_ID,
-          name: "Oficina Demonstração",
+          name: "Café Demonstração",
           phone: "(11) 90000-0000",
           createdAt: now,
-          nextOrderNumber: FIRST_NUMBER + orders.length,
           members: {
             create: (Object.keys(demoPeople) as Role[]).map((role) => ({ role, userId: demoPeople[role].id })),
           },
         },
       });
-      await tx.customer.createMany({ data: customers });
-      await tx.device.createMany({ data: devices });
-      await tx.order.createMany({ data: orders });
-      await tx.orderEvent.createMany({ data: events });
+      const { contracts, periods, events } = buildContracts(now);
+      await tx.contract.createMany({ data: contracts });
+      await tx.contractPeriod.createMany({ data: periods });
+      await tx.contractEvent.createMany({ data: events });
     },
     { maxWait: 10_000, timeout: 20_000 },
   );

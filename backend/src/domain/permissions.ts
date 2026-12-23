@@ -1,24 +1,18 @@
-export type Role = "DONO" | "ATENDENTE" | "TECNICO";
+export type Role = "ADMIN" | "GESTOR" | "LEITOR";
 
 /** Quem está agindo. Sempre montado a partir da sessão, nunca do navegador. */
 export type Actor = { userId: string; companyId: string; role: Role };
 
-const everyone: readonly Role[] = ["DONO", "ATENDENTE", "TECNICO"];
-const office: readonly Role[] = ["DONO", "ATENDENTE"];
-const owner: readonly Role[] = ["DONO"];
+const admin: readonly Role[] = ["ADMIN"];
+const managers: readonly Role[] = ["ADMIN", "GESTOR"];
 
 const rolesByPermission = {
-  "company.manage": owner,
-  "team.manage": owner,
-  "order.create": office,
-  "customer.viewContact": office,
-  "order.diagnose": everyone,
-  "quote.manage": office,
-  "money.view": office,
-  "order.work": everyone,
-  "order.sendToReturn": everyone,
-  "quote.recordAnswer": office,
-  "order.handOver": office,
+  "company.manage": admin,
+  "team.manage": admin,
+  /** Cadastrar, editar, anotar e decidir. */
+  "contract.manage": managers,
+  /** Valores e link do documento, que também mostra os valores. */
+  "contract.viewAmount": managers,
 } satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof rolesByPermission;

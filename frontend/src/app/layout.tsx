@@ -10,7 +10,7 @@ const heading = Barlow_Semi_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Bancada", template: "%s · Bancada" },
+  title: { default: "Vigente", template: "%s · Vigente" },
   description: "Ordens de serviço para assistências técnicas.",
 };
 

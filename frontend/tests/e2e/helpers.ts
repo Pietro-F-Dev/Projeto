@@ -35,7 +35,7 @@ export async function fillSignIn(page: Page, email: string, password = PASSWORD)
 export async function createCompany(page: Page, name = "TechFix") {
   await page.goto("/cadastrar");
   await fillSignUp(page, "Ana Dona", newEmail("ana"));
-  await page.getByLabel("Nome da assistência").fill(name);
+  await page.getByLabel("Nome da empresa").fill(name);
   await page.getByRole("button", { name: "Criar empresa" }).click();
   await page.getByText("Seu papel: Dono").waitFor();
 }

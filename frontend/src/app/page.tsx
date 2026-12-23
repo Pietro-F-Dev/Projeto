@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import "./home.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Bancada: ordens de serviço para assistências técnicas" },
+  title: { absolute: "Vigente: ordens de serviço para assistências técnicas" },
   description: "Entrada, diagnóstico, conserto e entrega de celulares e eletrônicos, com histórico de cada passo.",
 };
 
@@ -27,19 +27,19 @@ const onMat = cn(
 
 const roles = [
   {
-    role: "DONO",
+    role: "ADMIN",
     name: "Dono",
     text: "Vê tudo: ordens, equipe e dados da empresa. Convida pessoas por link e define o papel de cada uma.",
     action: "Entrar como dono",
   },
   {
-    role: "ATENDENTE",
+    role: "GESTOR",
     name: "Atendente",
     text: "Abre a ordem no balcão, encontra o cliente pelo telefone e registra a entrega.",
     action: "Entrar como atendente",
   },
   {
-    role: "TECNICO",
+    role: "LEITOR",
     name: "Técnico",
     text: "Escreve o diagnóstico e avança o conserto. O telefone do cliente não aparece para ele.",
     action: "Entrar como técnico",
@@ -52,7 +52,7 @@ export default function HomePage() {
       <div className="mat overflow-hidden">
         <div className="mat-ruler" />
         <header className={cn(wrap, "flex items-center justify-between gap-4 py-4")}>
-          <p className="font-heading text-2xl font-bold">Bancada</p>
+          <p className="font-heading text-2xl font-bold">Vigente</p>
           <nav aria-label="Principal" className="flex items-center gap-1 font-medium sm:gap-3">
             <a href="#servicos" className="px-3 py-2.5 hover:underline max-sm:hidden">Serviços</a>
             <a href="#planos" className="px-3 py-2.5 hover:underline">Planos</a>
@@ -65,7 +65,7 @@ export default function HomePage() {
               Cada conserto no lugar certo, da entrada à entrega.
             </h1>
             <p className="max-w-[46ch] text-lg text-white/85">
-              A Bancada organiza as ordens de serviço da sua assistência técnica: o que chegou, com quem está,
+              A Vigente organiza as ordens de serviço da sua assistência técnica: o que chegou, com quem está,
               o que falta e quem fez cada coisa.
             </p>
             <div className="flex flex-wrap gap-3">
@@ -141,7 +141,7 @@ export default function HomePage() {
             <article className="mat grid gap-6 overflow-hidden rounded-lg p-7 md:p-9">
               <div>
                 <h3 className="text-2xl font-bold">Pro</h3>
-                <p className="text-white/80">Para a assistência com balcão e bancada cheios.</p>
+                <p className="text-white/80">Para a assistência com balcão e vigente cheios.</p>
               </div>
               <Price value="49" large />
               <Features
@@ -187,7 +187,7 @@ export default function HomePage() {
         <div className="mat-ruler" />
         <div className={cn(wrap, "flex flex-wrap items-center justify-between gap-6 py-10")}>
           <div>
-            <p className="font-heading text-xl font-bold">Bancada</p>
+            <p className="font-heading text-xl font-bold">Vigente</p>
             <p className="text-white/80">Projeto de portfólio, com empresas e clientes fictícios na demonstração.</p>
           </div>
           <a href="https://github.com/Pietro-F-Dev/Projeto" className="py-2.5 font-medium underline">

@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { toActionState, type ActionState } from "@/lib/action-state";
 import { requireActor } from "@/lib/session";
-import { createInvite, revokeInvite, type InviteRole } from "@bancada/backend/server/invites";
-import { removeMember } from "@bancada/backend/server/team";
+import { createInvite, revokeInvite, type InviteRole } from "@vigente/backend/server/invites";
+import { removeMember } from "@vigente/backend/server/team";
 
 export async function createInviteAction(
   _: ActionState & { token?: string },

@@ -19,7 +19,7 @@ export default defineConfig({
           // Todos os arquivos dividem o mesmo banco.
           fileParallelism: false,
           env: {
-            DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:55433/bancada",
+            DATABASE_URL: "postgresql://postgres:postgres@127.0.0.1:55433/vigente",
             BETTER_AUTH_SECRET: "segredo-usado-somente-nos-testes-1234",
             BETTER_AUTH_URL: "http://localhost:3000",
           },

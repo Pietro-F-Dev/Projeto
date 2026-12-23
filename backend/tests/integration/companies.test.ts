@@ -10,7 +10,7 @@ test("criar empresa torna o usuário dono", async () => {
   const user = await createUser();
   const company = await createCompany(user.id, "  TechFix  ");
   expect(company.name).toBe("TechFix");
-  expect(await findActor(user.id)).toEqual({ userId: user.id, companyId: company.id, role: "DONO" });
+  expect(await findActor(user.id)).toEqual({ userId: user.id, companyId: company.id, role: "ADMIN" });
 });
 
 test("clique duplo cria uma única empresa", async () => {
@@ -32,8 +32,8 @@ test("usuário sem empresa não tem acesso interno", async () => {
 });
 
 test("dono altera só a própria empresa", async () => {
-  const { actor } = await createCompanyWith("DONO");
-  const { company: other } = await createCompanyWith("DONO");
+  const { actor } = await createCompanyWith("ADMIN");
+  const { company: other } = await createCompanyWith("ADMIN");
   expect(await updateCompany(actor, { name: "Nova", phone: " 11 99999-0000 " })).toMatchObject({
     name: "Nova",
     phone: "11 99999-0000",
@@ -42,6 +42,6 @@ test("dono altera só a própria empresa", async () => {
 });
 
 test("técnico não altera a empresa", async () => {
-  const { actor } = await createCompanyWith("TECNICO");
+  const { actor } = await createCompanyWith("LEITOR");
   await expect(updateCompany(actor, { name: "X" })).rejects.toMatchObject({ code: "FORBIDDEN" });
 });

@@ -13,13 +13,13 @@ test("dona convida técnico e depois remove o acesso", async ({ page, browser })
   await expectNoSideScroll(page);
   await page.getByRole("link", { name: "Criar conta" }).click();
   await fillSignUp(page, "Ana Dona", newEmail("ana"));
-  await page.getByLabel("Nome da assistência").fill("TechFix");
+  await page.getByLabel("Nome da empresa").fill("TechFix");
   await page.getByRole("button", { name: "Criar empresa" }).click();
   await expect(page.getByRole("heading", { name: "TechFix" })).toBeVisible();
   await expect(page.getByText("Seu papel: Dono")).toBeVisible();
 
   await page.getByRole("link", { name: "Equipe" }).click();
-  await page.getByLabel("Papel").selectOption("TECNICO");
+  await page.getByLabel("Papel").selectOption("LEITOR");
   await page.getByRole("button", { name: "Criar convite" }).click();
   const link = await page.getByLabel("Link do convite").inputValue();
   await expectNoSideScroll(page);

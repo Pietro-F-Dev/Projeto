@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { toActionState, type ActionState } from "@/lib/action-state";
 import { requireUser } from "@/lib/session";
-import { createCompany } from "@bancada/backend/server/companies";
+import { createCompany } from "@vigente/backend/server/companies";
 
 export async function createCompanyAction(_: ActionState, form: FormData): Promise<ActionState> {
   const user = await requireUser();

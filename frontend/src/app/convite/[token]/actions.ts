@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { toActionState, type ActionState } from "@/lib/action-state";
 import { requireUser } from "@/lib/session";
-import { acceptInvite } from "@bancada/backend/server/invites";
+import { acceptInvite } from "@vigente/backend/server/invites";
 
 export async function acceptInviteAction(token: string): Promise<ActionState> {
   const user = await requireUser();

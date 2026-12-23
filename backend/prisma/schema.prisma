@@ -8,20 +8,20 @@ datasource db {
 }
 
 model User {
-  id             String       @id
-  name           String
-  email          String
-  emailVerified  Boolean      @default(false)
-  image          String?
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-  sessions       Session[]
-  accounts       Account[]
-  membership     Membership?
-  invites        Invite[]
-  ordersOpened   Order[]      @relation("openedBy")
-  ordersAssigned Order[]      @relation("assignee")
-  orderEvents    OrderEvent[]
+  id               String          @id
+  name             String
+  email            String
+  emailVerified    Boolean         @default(false)
+  image            String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  membership       Membership?
+  invites          Invite[]
+  contractsCreated Contract[]      @relation("createdBy")
+  contractsOwned   Contract[]      @relation("owner")
+  contractEvents   ContractEvent[]
 
   @@unique([email])
   @@map("user")
@@ -86,24 +86,20 @@ model RateLimit {
 }
 
 enum Role {
-  DONO
-  ATENDENTE
-  TECNICO
+  ADMIN
+  GESTOR
+  LEITOR
 }
 
 model Company {
-  id              String       @id @default(uuid())
-  name            String
-  phone           String?
-  createdAt       DateTime     @default(now())
-  members         Membership[]
-  invites         Invite[]
-  customers       Customer[]
-  devices         Device[]
-  orders          Order[]
-  orderEvents     OrderEvent[]
-  /// Próximo número de ordem. Somar aqui trava a linha e impede repetição.
-  nextOrderNumber Int          @default(1)
+  id             String          @id @default(uuid())
+  name           String
+  phone          String?
+  createdAt      DateTime        @default(now())
+  members        Membership[]
+  invites        Invite[]
+  contracts      Contract[]
+  contractEvents ContractEvent[]
 
   @@map("company")
 }
@@ -140,109 +136,103 @@ model Invite {
   @@map("invite")
 }
 
-enum OrderStatus {
-  RECEBIDO
-  EM_ANALISE
-  AGUARDANDO_APROVACAO
-  EM_CONSERTO
-  PRONTO
-  DEVOLUCAO_PENDENTE
-  ENTREGUE
-  DEVOLVIDO
+enum Category {
+  IMOVEL
+  INTERNET_TELEFONE
+  SISTEMAS
+  SEGUROS
+  SERVICOS
+  EQUIPAMENTOS
+  OUTROS
 }
 
-enum OrderEventType {
-  ABERTA
-  ETAPA
-  RESPONSAVEL
-  DIAGNOSTICO
+enum Billing {
+  MENSAL
+  ANUAL
+}
+
+enum ContractDecision {
+  NENHUMA
+  RENEGOCIAR
+  ENCERRAR
+}
+
+enum ContractEventType {
+  CRIADO
+  EDITADO
+  RENOVADO
+  RENEGOCIACAO
+  ENCERRAMENTO
+  REABERTO
   NOTA
 }
 
-model Customer {
-  id        String   @id @default(uuid())
-  companyId String
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name      String
-  /// Só dígitos, com DDD.
-  phone     String
-  email     String?
-  /// Nome sem acento e em minúsculas, para a busca.
-  search    String
-  createdAt DateTime @default(now())
-  devices   Device[]
-  orders    Order[]
-
-  @@index([companyId, phone])
-  @@map("customer")
-}
-
-model Device {
-  id         String   @id @default(uuid())
-  companyId  String
-  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  customerId String
-  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  type       String
-  brand      String
-  model      String
-  serial     String?
-  search     String
-  orders     Order[]
-
-  @@index([companyId])
-  @@map("device")
-}
-
-model Order {
-  id           String       @id @default(uuid())
-  companyId    String
-  company      Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  number       Int
-  /// Gerado ao abrir o formulário: o mesmo envio repetido não cria outra ordem.
-  requestId    String
-  customerId   String
-  customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  deviceId     String
-  device       Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
-  issue        String
-  accessories  String?
-  diagnosis    String?
-  status       OrderStatus  @default(RECEBIDO)
-  statusSince  DateTime     @default(now())
+model Contract {
+  id          String           @id @default(uuid())
+  companyId   String
+  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  /// Gerado ao abrir o formulário: o mesmo envio repetido não cria outro contrato.
+  requestId   String
+  title       String
+  supplier    String
+  category    Category
+  /// Em centavos.
+  amountCents Int?
+  billing     Billing
+  /// Período atual. Dias do calendário, sem hora.
+  startsOn    DateTime         @db.Date
+  endsOn      DateTime         @db.Date
+  noticeDays  Int
+  /// endsOn menos noticeDays. Guardada para filtrar e ordenar no banco.
+  decideBy    DateTime         @db.Date
+  autoRenews  Boolean
+  decision    ContractDecision @default(NENHUMA)
+  ownerId     String?
+  owner       User?            @relation("owner", fields: [ownerId], references: [id])
+  documentUrl String?
+  notes       String?
+  /// Nome e fornecedor sem acento e em minúsculas, para a busca.
+  search      String
   /// Soma 1 a cada mudança, para perceber duas pessoas alterando ao mesmo tempo.
-  version      Int          @default(1)
-  assigneeId   String?
-  assignee     User?        @relation("assignee", fields: [assigneeId], references: [id])
-  warrantyOfId String?
-  warrantyOf   Order?       @relation("warranty", fields: [warrantyOfId], references: [id])
-  warranties   Order[]      @relation("warranty")
-  createdById  String
-  createdBy    User         @relation("openedBy", fields: [createdById], references: [id])
-  createdAt    DateTime     @default(now())
-  events       OrderEvent[]
+  version     Int              @default(1)
+  createdById String
+  createdBy   User             @relation("createdBy", fields: [createdById], references: [id])
+  createdAt   DateTime         @default(now())
+  periods     ContractPeriod[]
+  events      ContractEvent[]
 
-  @@unique([companyId, number])
   @@unique([companyId, requestId])
-  @@index([companyId, status])
-  @@map("service_order")
+  @@index([companyId, decideBy])
+  @@map("contract")
+}
+
+/// Períodos anteriores. Cada renovação guarda aqui o que valia antes.
+model ContractPeriod {
+  id          String   @id @default(uuid())
+  contractId  String
+  contract    Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  startsOn    DateTime @db.Date
+  endsOn      DateTime @db.Date
+  amountCents Int?
+  billing     Billing
+
+  @@index([contractId])
+  @@map("contract_period")
 }
 
 /// Histórico: só recebe linhas novas.
-model OrderEvent {
-  id        String         @id @default(uuid())
-  companyId String
-  company   Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  orderId   String
-  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  type      OrderEventType
-  from      OrderStatus?
-  to        OrderStatus?
-  text      String?
-  authorId  String
-  author    User           @relation(fields: [authorId], references: [id])
-  createdAt DateTime       @default(now())
+model ContractEvent {
+  id         String            @id @default(uuid())
+  companyId  String
+  company    Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  contractId String
+  contract   Contract          @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  type       ContractEventType
+  text       String?
+  authorId   String
+  author     User              @relation(fields: [authorId], references: [id])
+  createdAt  DateTime          @default(now())
 
-  @@index([orderId, createdAt])
-  @@map("order_event")
+  @@index([contractId, createdAt])
+  @@map("contract_event")
 }
