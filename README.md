@@ -1,3 +1,5 @@
+<img src="frontend/src/app/icon.svg" alt="" width="64">
+
 # Vigente
 
 Controle de contratos e vencimentos para pequenas empresas. Projeto de portfólio, com dados fictícios.

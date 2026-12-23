@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DemoButton } from "@/components/demo-button";
 import { DeadlineCalculator } from "@/components/home/deadline-calculator";
 import { ReportPreview } from "@/components/home/report-preview";
+import { Logo } from "@/components/logo";
 import { Steps } from "@/components/home/steps";
 import { YearBoard } from "@/components/home/year-board";
 import { buttonVariants } from "@/components/ui/button";
@@ -77,7 +78,7 @@ export default function HomePage() {
     <>
       <div className="bg-pine text-white">
         <header className={cn(wrap, "flex items-center justify-between gap-4 py-5")}>
-          <p className="text-xl font-semibold tracking-tight">Vigente</p>
+          <Logo />
           <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-3">
             <a href="#como-funciona" className="px-3 py-2.5 hover:underline max-sm:hidden">Como funciona</a>
             <a href="#planos" className="px-3 py-2.5 hover:underline">Planos</a>
@@ -218,8 +219,8 @@ export default function HomePage() {
 
       <footer className="bg-pine text-white">
         <div className={cn(wrap, "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-10")}>
-          <div>
-            <p className="text-xl font-semibold tracking-tight">Vigente</p>
+          <div className="grid gap-2">
+            <Logo />
             <p className="text-white/80">Projeto de portfólio. A empresa da demonstração é fictícia.</p>
           </div>
           <a href="https://github.com/Pietro-F-Dev/Projeto" className="py-2.5 underline underline-offset-4">

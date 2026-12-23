@@ -1,5 +1,6 @@
 import { DEMO_COMPANY_ID } from "@vigente/backend/domain/demo";
 import { DemoBanner } from "@/components/demo-banner";
+import { LogoMark } from "@/components/logo";
 import { MainNav } from "@/components/main-nav";
 import { SignOutButton } from "@/components/sign-out-button";
 import { can } from "@vigente/backend/domain/permissions";
@@ -22,7 +23,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       {actor.companyId === DEMO_COMPANY_ID && <DemoBanner role={actor.role} />}
       <header className="bg-pine text-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
-          <p className="min-w-0 truncate font-semibold">{company.name}</p>
+          <p className="flex min-w-0 items-center gap-2.5 font-semibold">
+            <LogoMark className="size-6" />
+            <span className="truncate">{company.name}</span>
+          </p>
           <SignOutButton />
           <div className="w-full sm:order-1">
             <MainNav links={links} />

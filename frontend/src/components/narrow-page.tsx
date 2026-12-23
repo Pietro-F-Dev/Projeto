@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 
 type Props = { title: string; intro?: string; children?: React.ReactNode };
 
@@ -7,8 +8,8 @@ export function NarrowPage({ title, intro, children }: Props) {
   return (
     <div className="grid flex-1 grid-cols-1 lg:grid-cols-2">
       <main className="flex flex-col px-5 py-6 sm:px-10">
-        <Link href="/" className="w-fit py-2 text-xl font-semibold tracking-tight">
-          Vigente
+        <Link href="/" className="w-fit py-2">
+          <Logo />
         </Link>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-7 py-10">
           <div className="grid gap-2">

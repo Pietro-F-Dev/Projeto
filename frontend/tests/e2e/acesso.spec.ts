@@ -20,3 +20,16 @@ test("o cadastro fala de empresa, e as telas de acesso cabem na largura", async 
   }
   await expect(page.getByText("Depois você cadastra a empresa e convida a equipe.")).toBeVisible();
 });
+
+test("a aba do navegador mostra o ícone da Vigente", async ({ page, request }) => {
+  await page.goto("/entrar");
+  for (const [selector, type] of [
+    ['link[rel="icon"][type="image/svg+xml"]', "image/svg+xml"],
+    ['link[rel="apple-touch-icon"]', "image/png"],
+  ]) {
+    const href = await page.locator(selector).getAttribute("href", { timeout: 5000 });
+    const response = await request.get(href!);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain(type);
+  }
+});
