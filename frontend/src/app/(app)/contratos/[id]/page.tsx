@@ -33,7 +33,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
         <SituationBadge situation={contract.situation} decision={contract.decision} />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-3xl font-bold wrap-anywhere">{contract.title}</h1>
+            <h1 className="text-2xl font-semibold wrap-anywhere">{contract.title}</h1>
             <p className="text-lg text-muted-foreground wrap-anywhere">{contract.supplier}</p>
           </div>
           {canManage && contract.situation !== "ENCERRADO" && (
@@ -70,7 +70,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div className="grid grid-cols-1 gap-6">
           <section className={card}>
-            <h2 className="text-xl font-bold">Dados do contrato</h2>
+            <h2 className="text-lg font-semibold">Dados do contrato</h2>
             <dl className="grid gap-4 sm:grid-cols-2 [&_dd]:wrap-anywhere [&_dt]:text-sm [&_dt]:text-muted-foreground">
               <Item label={contract.startsOn > today ? "Próximo período" : "Período"}>
                 {formatPlainDate(contract.startsOn)} a {formatPlainDate(contract.endsOn)}
@@ -95,7 +95,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
 
           {periods.length > 0 && (
             <section className={card}>
-              <h2 className="text-xl font-bold">Períodos anteriores</h2>
+              <h2 className="text-lg font-semibold">Períodos anteriores</h2>
               <ul className="divide-y border-t">
                 {periods.map((period) => (
                   <li key={period.id} className="flex flex-wrap justify-between gap-x-6 py-3">
@@ -117,7 +117,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
         </div>
 
         <section className={card}>
-          <h2 className="text-xl font-bold">Histórico</h2>
+          <h2 className="text-lg font-semibold">Histórico</h2>
           {canManage && <NoteForm id={contract.id} />}
           <ul aria-label="Histórico" className="divide-y border-t">
             {contract.events.map((event) => (

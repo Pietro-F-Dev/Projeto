@@ -1,0 +1,150 @@
+import { formatPlainDate } from "@vigente/backend/domain/dates";
+import { billingLabels, categoryLabels } from "@vigente/backend/domain/labels";
+import { getReport } from "@vigente/backend/server/reports";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BarList } from "@/components/charts/bar-list";
+import { ColumnChart } from "@/components/charts/column-chart";
+import { Stats } from "@/components/charts/stats";
+import { PrintButton } from "@/components/print-button";
+import { buttonVariants } from "@/components/ui/button";
+import { axisMoney, contracts, money, roundMoney, signedPercent } from "@/lib/format";
+import { requireActor } from "@/lib/session";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Relatórios" };
+
+export default async function ReportsPage({ searchParams }: PageProps<"/relatorios">) {
+  const actor = await requireActor();
+  const report = await getReport(actor, Number((await searchParams).ano));
+  const { year, years, contractCount, decisions, categories, months, totalCents, previousCents, suppliers, adjustments } = report;
+  const decided = decisions.RENOVADO + decisions.RENEGOCIACAO + decisions.ENCERRAMENTO;
+
+  return (
+    <div className="grid grid-cols-1 gap-12">
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+        <h1 className="text-2xl font-semibold">Relatório de {year}</h1>
+        <div className="flex flex-wrap items-center gap-3 print:hidden">
+          <nav aria-label="Ano" className="flex gap-1">
+            {years.map((option) => (
+              <Link
+                key={option}
+                href={`/relatorios?ano=${option}`}
+                aria-current={option === year ? "page" : undefined}
+                className="px-3 py-2.5 text-muted-foreground hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-primary aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+              >
+                {option}
+              </Link>
+            ))}
+          </nav>
+          <PrintButton />
+          <a href="/relatorios/exportar" download className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-base")}>
+            Baixar planilha
+          </a>
+        </div>
+      </div>
+
+      <Stats
+        items={[
+          ...(totalCents !== null
+            ? [
+                {
+                  label: "Custo no ano",
+                  value: roundMoney(totalCents),
+                  note: previousCents ? `${roundMoney(previousCents)} em ${year - 1}` : undefined,
+                },
+                { label: "Média por mês", value: roundMoney(totalCents / 12) },
+              ]
+            : []),
+          { label: "Contratos no ano", value: String(contractCount) },
+          { label: "Decisões registradas", value: String(decided) },
+        ]}
+      />
+
+      {contractCount === 0 && decided === 0 ? (
+        <p>Nenhum contrato em vigor em {year}.</p>
+      ) : (
+        <>
+          {months && (
+            <ColumnChart
+              title="Custo por mês"
+              description="Proporcional aos dias em vigor. Só entram períodos cadastrados: uma renovação futura não é prevista."
+              data={months.map(({ month, cents }) => ({ month, value: cents }))}
+              format={money}
+              formatAxis={axisMoney}
+              minTop={100}
+            />
+          )}
+
+          <div className={cn("grid grid-cols-1 gap-x-16 gap-y-12 md:grid-cols-2", suppliers && "lg:grid-cols-3")}>
+            <BarList
+              title={months ? "Custo por categoria" : "Contratos por categoria"}
+              rows={categories.map(({ category, count, cents }) => ({
+                key: category,
+                label: `${categoryLabels[category]}${cents === null ? "" : `, ${contracts(count)}`}`,
+                value: cents ?? count,
+                text: cents === null ? String(count) : money(cents),
+              }))}
+            />
+            {suppliers && (
+              <BarList
+                title="Maiores fornecedores"
+                rows={suppliers.map(({ name, cents }) => ({ key: name, label: name, value: cents, text: money(cents) }))}
+              />
+            )}
+            <BarList
+              title="Decisões registradas"
+              rows={[
+                { key: "RENOVADO", label: "Renovações", value: decisions.RENOVADO, text: String(decisions.RENOVADO) },
+                { key: "RENEGOCIACAO", label: "Renegociações iniciadas", value: decisions.RENEGOCIACAO, text: String(decisions.RENEGOCIACAO) },
+                { key: "ENCERRAMENTO", label: "Encerramentos", value: decisions.ENCERRAMENTO, text: String(decisions.ENCERRAMENTO) },
+              ]}
+            />
+          </div>
+
+          {adjustments && (
+            <section className="grid grid-cols-1 gap-4">
+              <div>
+                <h2 className="text-lg font-semibold">Reajustes nas renovações</h2>
+                <p className="text-sm text-muted-foreground">Valor antes e depois de cada período que começou em {year}.</p>
+              </div>
+              {adjustments.length === 0 ? (
+                <p className="border-y py-6">Nenhuma renovação com valor para comparar.</p>
+              ) : (
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Reajustes nas renovações">
+                  <table className="w-full text-left max-sm:text-sm">
+                    <thead className="text-sm text-muted-foreground">
+                      <tr>
+                        <th scope="col" className="py-2 pr-4 font-normal">Contrato</th>
+                        <th scope="col" className="py-2 pr-4 font-normal max-sm:hidden">Desde</th>
+                        <th scope="col" className="py-2 pr-4 text-right font-normal">Antes</th>
+                        <th scope="col" className="py-2 pr-4 text-right font-normal">Depois</th>
+                        <th scope="col" className="py-2 text-right font-normal">Reajuste</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {adjustments.map((row) => (
+                        <tr key={`${row.id}-${row.startsOn}`} className="border-t">
+                          <th scope="row" className="py-3 pr-4 font-medium">
+                            <Link href={`/contratos/${row.id}`} className="underline-offset-4 hover:underline">{row.title}</Link>
+                          </th>
+                          <td className="py-3 pr-4 tabular-nums max-sm:hidden">{formatPlainDate(row.startsOn)}</td>
+                          <td className="py-3 pr-4 text-right whitespace-nowrap tabular-nums">{money(row.previousCents)}</td>
+                          <td className="py-3 pr-4 text-right whitespace-nowrap tabular-nums">
+                            {money(row.currentCents)}
+                            <span className="max-sm:hidden"> {billingLabels[row.billing]}</span>
+                          </td>
+                          <td className="py-3 text-right font-medium tabular-nums">{signedPercent(row.percent)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

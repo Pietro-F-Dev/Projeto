@@ -1,30 +1,43 @@
-import { roleLabels } from "@vigente/backend/domain/labels";
-import { formatMoney } from "@vigente/backend/domain/money";
+import { roleLabels, situationLabels } from "@vigente/backend/domain/labels";
 import { can } from "@vigente/backend/domain/permissions";
 import { getCompany } from "@vigente/backend/server/companies";
 import { getDashboard } from "@vigente/backend/server/contract-search";
+import { getOverview } from "@vigente/backend/server/reports";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BarList } from "@/components/charts/bar-list";
+import { ColumnChart } from "@/components/charts/column-chart";
+import { Stats } from "@/components/charts/stats";
 import { ContractList } from "@/components/contract-list";
+import { situationColors } from "@/components/situation-badge";
 import { Timeline } from "@/components/timeline";
 import { buttonVariants } from "@/components/ui/button";
+import { axisMoney, contracts, money, roundMoney } from "@/lib/format";
 import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Painel" };
 
+const textLink = "w-fit py-1 font-medium text-primary underline underline-offset-4";
+
 export default async function DashboardPage() {
   const actor = await requireActor();
-  const [company, dashboard] = await Promise.all([getCompany(actor), getDashboard(actor)]);
+  const [company, dashboard, overview] = await Promise.all([
+    getCompany(actor),
+    getDashboard(actor),
+    getOverview(actor),
+  ]);
   const { registered, active, monthlyCents, urgent, urgentTotal, timeline, timelineTotal, today } = dashboard;
+  const { situations, deadlines, costs } = overview;
   const canManage = can(actor.role, "contract.manage");
+  const count = (name: string) => situations.find((row) => row.situation === name)?.count ?? 0;
 
   return (
-    <div className="grid grid-cols-1 gap-10">
+    <div className="grid grid-cols-1 gap-12">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="grid min-w-0 gap-1">
-          <h1 className="text-3xl font-bold wrap-anywhere">{company.name}</h1>
-          <p className="text-muted-foreground">Seu papel: {roleLabels[actor.role]}</p>
+          <h1 className="text-2xl font-semibold wrap-anywhere">{company.name}</h1>
+          <p className="text-sm text-muted-foreground">Seu papel: {roleLabels[actor.role]}</p>
         </div>
         {canManage && (
           <Link href="/contratos/novo" className={cn(buttonVariants(), "h-11 px-5 text-base")}>
@@ -34,46 +47,78 @@ export default async function DashboardPage() {
       </div>
 
       {registered === 0 ? (
-        <p className="rounded-md border border-dashed bg-card p-6">
+        <p className="border-y py-10">
           Nenhum contrato cadastrado.
           {canManage && " Comece por um que renova sozinho, como o aluguel ou a internet."}
         </p>
       ) : (
         <>
+          <Stats
+            items={[
+              ...(monthlyCents !== null
+                ? [{ label: "Custo por mês hoje", value: roundMoney(monthlyCents), note: `${roundMoney(monthlyCents * 12)} por ano neste ritmo` }]
+                : []),
+              { label: "Contratos vigentes", value: String(active) },
+              { label: "Para decidir em 30 dias", value: String(count("DECIDIR")) },
+              { label: "Prazo perdido ou vencido", value: String(count("PRAZO_PERDIDO") + count("VENCIDO")) },
+            ]}
+          />
+
           <section className="grid grid-cols-1 gap-4">
-            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
-              <h2 className="text-2xl font-bold">Decidir primeiro</h2>
-              <p className="text-muted-foreground">
-                {active === 1 ? "1 contrato vigente" : `${active} contratos vigentes`}
-                {monthlyCents !== null && (
-                  <>
-                    , somando <strong className="text-foreground">{formatMoney(monthlyCents)}</strong> por mês
-                  </>
-                )}
-              </p>
-            </div>
+            <h2 className="text-lg font-semibold">Decidir primeiro</h2>
             {urgent.length === 0 ? (
-              <p className="rounded-md border bg-card p-6">Nada para decidir nos próximos 30 dias.</p>
+              <p className="border-y py-6">Nada para decidir nos próximos 30 dias.</p>
             ) : (
               <ContractList contracts={urgent} label="Decidir primeiro" />
             )}
             {urgentTotal > urgent.length && (
-              <Link href="/contratos" className="font-medium text-primary underline">
+              <Link href="/contratos" className={textLink}>
                 Ver a lista completa, com {urgentTotal} para decidir
               </Link>
             )}
           </section>
+
+          <div className={cn("grid grid-cols-1 gap-x-16 gap-y-12", costs ? "lg:grid-cols-3" : "lg:grid-cols-2")}>
+            {costs && (
+              <ColumnChart
+                title="Custo já contratado"
+                description="Próximos 12 meses, sem prever renovações."
+                data={costs.map(({ month, cents }) => ({ month, value: cents }))}
+                format={money}
+                formatAxis={axisMoney}
+                minTop={100}
+              />
+            )}
+            <ColumnChart
+              title="Datas limite por mês"
+              description="Quantos contratos pedem decisão em cada mês."
+              data={deadlines.map(({ month, count }) => ({ month, value: count }))}
+              format={contracts}
+              formatAxis={(value) => String(value)}
+              minTop={2}
+            />
+            <BarList
+              title="Contratos por situação"
+              description="Clique em uma situação para ver a lista."
+              rows={situations.map(({ situation, count }) => ({
+                key: situation,
+                label: situationLabels[situation],
+                value: count,
+                text: String(count),
+                href: `/contratos?situacao=${situation}`,
+                color: situationColors[situation],
+              }))}
+            />
+          </div>
+
           {timeline.length > 0 && (
             <section className="grid grid-cols-1 gap-4">
-              <h2 className="text-2xl font-bold">Próximos 12 meses</h2>
+              <h2 className="text-lg font-semibold">Próximos 12 meses</h2>
               <Timeline contracts={timeline} today={today} />
               {timelineTotal > timeline.length && (
-                <p>
-                  Os {timeline.length} com data limite mais próxima.{" "}
-                  <Link href="/contratos" className="font-medium text-primary underline">
-                    Ver todos os contratos
-                  </Link>
-                </p>
+                <Link href="/contratos" className={textLink}>
+                  Ver todos os {timelineTotal} contratos em andamento
+                </Link>
               )}
             </section>
           )}

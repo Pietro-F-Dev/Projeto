@@ -59,7 +59,7 @@ export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLa
   const outdated = open.version !== version;
   return (
     <form {...formProps} className="grid max-w-xl grid-cols-1 gap-4 rounded-md border bg-card p-5">
-      <h2 className="text-xl font-bold">{labels[action].button}</h2>
+      <h2 className="text-lg font-semibold">{labels[action].button}</h2>
       <input type="hidden" name="action" value={action} />
       <input type="hidden" name="version" value={open.version} />
       {action === "RENOVAR" && (

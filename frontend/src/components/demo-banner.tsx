@@ -7,8 +7,8 @@ const roles: Role[] = ["ADMIN", "GESTOR", "LEITOR"];
 
 export function DemoBanner({ role }: { role: Role }) {
   return (
-    <aside aria-label="Demonstração" className="bg-accent text-accent-foreground">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 text-sm">
+    <aside aria-label="Demonstração" className="border-b bg-muted print:hidden">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 text-sm">
         <p className="max-w-prose">
           Você está na demonstração. Outros visitantes veem o que for escrito aqui, e tudo é restaurado
           todo dia. Não use dados reais.
@@ -29,7 +29,7 @@ export function DemoBanner({ role }: { role: Role }) {
                 value={option}
                 aria-pressed={option === role}
                 className={cn(
-                  "h-11 rounded-md px-3 font-medium outline-none hover:bg-card/60 focus-visible:ring-3 focus-visible:ring-ring",
+                  "h-11 rounded-md px-3 font-medium outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-ring",
                   option === role && "bg-card",
                 )}
               >

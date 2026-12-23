@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import "./globals.css";
 
-const body = Archivo({ variable: "--font-body", subsets: ["latin"], axes: ["wdth"] });
+const body = Archivo({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Vigente", template: "%s · Vigente" },

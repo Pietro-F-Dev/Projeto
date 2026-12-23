@@ -13,22 +13,23 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const links = [
     { href: "/painel", label: "Painel" },
     { href: "/contratos", label: "Contratos" },
+    { href: "/relatorios", label: "Relatórios" },
     ...(can(actor.role, "team.manage") ? [{ href: "/equipe", label: "Equipe" }] : []),
     ...(can(actor.role, "company.manage") ? [{ href: "/empresa", label: "Empresa" }] : []),
   ];
   return (
     <>
       {actor.companyId === DEMO_COMPANY_ID && <DemoBanner role={actor.role} />}
-      <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
-          <p className="min-w-0 truncate font-heading text-lg font-bold text-primary">{company.name}</p>
+      <header className="border-b print:hidden">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
+          <p className="min-w-0 truncate font-semibold">{company.name}</p>
           <SignOutButton />
           <div className="w-full sm:order-1">
             <MainNav links={links} />
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">{children}</main>
     </>
   );
 }

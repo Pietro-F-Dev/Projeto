@@ -42,7 +42,7 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
   return (
     <div className="grid grid-cols-1 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Contratos</h1>
+        <h1 className="text-2xl font-semibold">Contratos</h1>
         {can(actor.role, "contract.manage") && (
           <Link href="/contratos/novo" className={cn(buttonVariants(), "h-11 px-5 text-base")}>
             Novo contrato

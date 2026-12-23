@@ -2,24 +2,23 @@ import type { ContractDecision, Situation } from "@vigente/backend/domain/contra
 import { situationLabels } from "@vigente/backend/domain/labels";
 import { cn } from "@/lib/utils";
 
-const tones: Record<Situation, string> = {
-  DECIDIR: "bg-accent text-accent-foreground",
-  PRAZO_PERDIDO: "bg-destructive text-white",
-  VENCIDO: "bg-destructive text-white",
-  EM_DIA: "bg-secondary text-secondary-foreground",
-  ENCERRANDO: "border border-input",
-  ENCERRADO: "border text-muted-foreground",
+export const situationColors: Record<Situation, string> = {
+  DECIDIR: "bg-warning",
+  PRAZO_PERDIDO: "bg-destructive",
+  VENCIDO: "bg-destructive",
+  EM_DIA: "bg-primary",
+  ENCERRANDO: "bg-input",
+  ENCERRADO: "bg-input",
 };
-
-const shape = "inline-block rounded-sm px-2 py-0.5 text-sm font-semibold whitespace-nowrap";
 
 export function SituationBadge({ situation, decision }: { situation: Situation; decision: ContractDecision }) {
   return (
-    <span className="flex flex-wrap gap-1.5">
-      <span data-testid="situacao" className={cn(shape, tones[situation])}>
-        {situationLabels[situation]}
+    <span className="grid gap-0.5 text-sm">
+      <span className="flex items-center gap-2 font-medium whitespace-nowrap">
+        <span aria-hidden="true" className={cn("size-2.5 rounded-full", situationColors[situation])} />
+        <span data-testid="situacao">{situationLabels[situation]}</span>
       </span>
-      {decision === "RENEGOCIAR" && <span className={cn(shape, "border border-primary text-primary")}>Em renegociação</span>}
+      {decision === "RENEGOCIAR" && <span className="pl-4.5 text-muted-foreground">Em renegociação</span>}
     </span>
   );
 }

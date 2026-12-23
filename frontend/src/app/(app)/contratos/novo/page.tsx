@@ -12,7 +12,7 @@ export default async function NewContractPage() {
   if (!can(actor.role, "contract.manage")) return <NoAccess />;
   return (
     <div className="grid max-w-2xl grid-cols-1 gap-6">
-      <h1 className="text-3xl font-bold">Novo contrato</h1>
+      <h1 className="text-2xl font-semibold">Novo contrato</h1>
       <ContractForm people={await listAssignees(actor)} />
     </div>
   );

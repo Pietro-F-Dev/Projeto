@@ -13,7 +13,7 @@ export default async function CompanyPage() {
   const company = await getCompany(actor);
   return (
     <div className="grid gap-6">
-      <h1 className="text-3xl font-bold">Dados da empresa</h1>
+      <h1 className="text-2xl font-semibold">Dados da empresa</h1>
       <CompanyForm name={company.name} phone={company.phone ?? ""} />
     </div>
   );

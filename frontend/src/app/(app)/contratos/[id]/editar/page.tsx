@@ -18,7 +18,7 @@ export default async function EditContractPage({ params }: PageProps<"/contratos
   if (contract.situation === "ENCERRADO") return <p>Este contrato já foi encerrado e não pode ser editado.</p>;
   return (
     <div className="grid max-w-2xl grid-cols-1 gap-6">
-      <h1 className="text-3xl font-bold">Editar contrato</h1>
+      <h1 className="text-2xl font-semibold">Editar contrato</h1>
       <ContractForm
         people={people}
         contract={{

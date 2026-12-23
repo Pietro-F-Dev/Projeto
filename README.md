@@ -7,7 +7,7 @@ Um contrato que termina em 31/12, renova sozinho e pede 60 dias de aviso precisa
 
 **Situação:** etapa 1 de 3. Já existem cadastro, empresa, equipe por convite, permissões por papel,
 contratos com data limite, decisões (renovar, renegociar, encerrar), painel, linha do tempo de 12 meses,
-busca e histórico. Avisos por e-mail e envio de arquivos vêm na etapa 2; planos e publicação, na 3.
+busca, histórico, gráficos no painel, relatório por ano e planilha para baixar. Avisos por e-mail e envio de arquivos vêm na etapa 2; planos e publicação, na 3.
 
 ## Demonstração
 
@@ -24,8 +24,8 @@ na primeira entrada de cada dia. Convites, remoção de pessoas e dados da empre
 │   ├── src/lib/         sessão e utilidades
 │   └── tests/           testes no navegador
 └── backend/           regras e dados
-    ├── src/domain/      prazos, dinheiro, permissões e erros
-    ├── src/server/      login, empresa, equipe e contratos
+    ├── src/domain/      prazos, custos, dinheiro, permissões e erros
+    ├── src/server/      login, empresa, equipe, contratos e relatórios
     ├── prisma/          tabelas e migrações
     └── tests/           testes de regras e de banco
 ```
@@ -70,6 +70,8 @@ teste de navegador usa o Edge já instalado. Em outros sistemas, rode antes
 - **Situação calculada, não gravada:** "decidir em breve" ou "vencido" saem da data de hoje, então nunca
   ficam velhos. Um teste confere se o filtro do banco concorda com a regra.
 - **Datas sem hora:** prazos são dias do calendário em São Paulo, sem erro de fuso.
+- **Custo por dias em vigor:** o relatório divide o mês pelos dias de cada período, então uma renovação no
+  meio do mês não conta duas vezes.
 - **Dinheiro em centavos inteiros:** sem erro de arredondamento.
 - **Valores protegidos:** para o leitor, valores e link do documento nem saem do banco.
 

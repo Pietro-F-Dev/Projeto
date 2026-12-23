@@ -9,8 +9,8 @@ import { prisma } from "./db";
 import { escapeLike } from "./validation";
 
 const PAGE_SIZE = 30;
-const URGENT_LIMIT = 20;
-const TIMELINE_LIMIT = 14;
+const URGENT_LIMIT = 6;
+const TIMELINE_LIMIT = 10;
 
 const order = [{ decideBy: "asc" }, { endsOn: "asc" }, { id: "asc" }] satisfies Prisma.ContractOrderByWithRelationInput[];
 

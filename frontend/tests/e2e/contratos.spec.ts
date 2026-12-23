@@ -48,7 +48,7 @@ test("painel, busca e filtros", async ({ page }) => {
   const urgent = page.getByRole("list", { name: "Decidir primeiro" });
   await expect(urgent.getByRole("listitem")).toHaveCount(1);
   await expect(urgent).toContainText("Aluguel da loja");
-  await expect(page.getByText(/R\$\s6\.400,00/)).toBeVisible();
+  await expect(page.getByText(/^R\$\s6\.400$/)).toBeVisible();
   await expect(page.getByRole("list", { name: "Próximos 12 meses" }).getByRole("listitem")).toHaveCount(2);
   expect(await sideScroll(page)).toBe(0);
 

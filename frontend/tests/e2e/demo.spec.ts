@@ -7,7 +7,7 @@ test("conta demo abre com um clique e troca de papel", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Café Demonstração" })).toBeVisible();
   await expect(page.getByText("Seu papel: Administrador")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Decidir primeiro" })).toBeVisible();
-  await expect(page.getByText(/por mês/)).toBeVisible();
+  await expect(page.getByText("Custo por mês hoje")).toBeVisible();
   await expect(page.getByRole("list", { name: "Próximos 12 meses" })).toBeVisible();
   expect(await sideScroll(page)).toBe(0);
 
@@ -17,7 +17,7 @@ test("conta demo abre com um clique e troca de papel", async ({ page }) => {
 
   await page.getByRole("button", { name: "Leitor", exact: true }).click();
   await expect(page.getByText("Seu papel: Leitor")).toBeVisible();
-  await expect(page.getByText(/por mês/)).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText("R$");
   await page.getByRole("link", { name: /Aluguel da loja Centro/ }).first().click();
   await expect(page.getByRole("heading", { name: "Dados do contrato" })).toBeVisible();
   await expect(page.locator("body")).not.toContainText("R$");
@@ -50,5 +50,6 @@ test("a página inicial calcula a data limite e mostra os planos", async ({ page
   await expect(page.getByLabel("Dias de aviso")).toHaveValue("45");
   await expect(page.getByRole("heading", { name: "Grátis" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Pro" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Empresa" })).toBeVisible();
   expect(await sideScroll(page)).toBe(0);
 });

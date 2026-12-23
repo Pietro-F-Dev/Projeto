@@ -28,7 +28,7 @@ export default async function TeamPage() {
   return (
     <div className="grid grid-cols-1 gap-10">
       <section className="grid grid-cols-1 gap-4">
-        <h1 className="text-3xl font-bold">Equipe</h1>
+        <h1 className="text-2xl font-semibold">Equipe</h1>
         <ul className={list}>
           {team.map((member) => (
             <li key={member.userId} className={row}>
@@ -53,7 +53,7 @@ export default async function TeamPage() {
 
       <section className="grid grid-cols-1 gap-4">
         <div className="grid gap-1">
-          <h2 className="text-xl font-bold">Convidar alguém</h2>
+          <h2 className="text-lg font-semibold">Convidar alguém</h2>
           <p className="text-muted-foreground">
             Crie um link e envie por onde preferir. Ele vale por 7 dias e serve para uma pessoa.
           </p>
@@ -63,7 +63,7 @@ export default async function TeamPage() {
 
       {invites.length > 0 && (
         <section className="grid grid-cols-1 gap-4">
-          <h2 className="text-xl font-bold">Convites pendentes</h2>
+          <h2 className="text-lg font-semibold">Convites pendentes</h2>
           <ul className={list}>
             {invites.map((invite) => (
               <li key={invite.id} className={row}>

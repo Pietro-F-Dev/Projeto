@@ -69,35 +69,35 @@ export function DeadlineCalculator({ today: builtOn }: { today: PlainDate }) {
         <Field name="amount" label="Valor por mês, em reais" inputMode="decimal" maxLength={14} value={values.amount} onChange={change} />
       </div>
 
-      <div className="grid content-center gap-6 rounded-md bg-primary p-6 text-primary-foreground sm:p-9">
+      <div className="grid content-center gap-6 border-t pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
         {limit && end ? (
           <>
             <div role="status">
-              <p className="text-lg">{left < 0 ? "O prazo para avisar passou em" : "Decida até"}</p>
-              <p className="font-heading text-5xl font-extrabold tracking-tight text-accent tabular-nums [font-stretch:115%] sm:text-7xl">
+              <p className="text-muted-foreground">{left < 0 ? "O prazo para avisar passou em" : "Decida até"}</p>
+              <p className="text-5xl font-semibold tracking-tight sm:text-6xl">
                 {formatPlainDate(limit)}
               </p>
-              <p className="mt-2 text-lg">
+              <p className="mt-2">
                 {left > 0 ? `Faltam ${days(left)}` : left === 0 ? "É hoje" : `Foi há ${days(-left)}`}
                 {left > 0 && notice ? `, não ${days(daysBetween(today, end))}` : ""}.
               </p>
             </div>
             <div aria-hidden="true">
-              <div className="relative h-8 bg-accent">
+              <div className="relative h-3 bg-warning">
                 <span
-                  className="absolute inset-y-0 left-0 bg-white transition-[width] duration-500 motion-reduce:transition-none"
+                  className="absolute inset-y-0 left-0 bg-primary transition-[width] duration-500 motion-reduce:transition-none"
                   style={{ width: `${green}%` }}
                 />
               </div>
-              <div className="mt-2 flex justify-between text-sm">
+              <div className="mt-2 flex justify-between text-sm text-muted-foreground">
                 <span>Hoje</span>
                 <span>Fim, {formatPlainDate(end)}</span>
               </div>
             </div>
             {cents !== null && cents > 0 && (
-              <p className="max-w-[52ch] text-lg">
+              <p className="max-w-[52ch] text-muted-foreground">
                 Perder essa data em um contrato que renova por 12 meses compromete mais{" "}
-                <strong>{formatMoney(cents * 12)}</strong>.
+                <strong className="font-semibold text-foreground">{formatMoney(cents * 12)}</strong>.
               </p>
             )}
           </>
