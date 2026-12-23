@@ -1,0 +1,9 @@
+/** Texto sem acento, em minúsculas e com espaços simples, para comparar buscas. */
+export function searchable(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, " ");
+}

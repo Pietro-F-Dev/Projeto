@@ -63,3 +63,13 @@ test("quem já tem conta entra pelo convite e não o perde", async ({ page, brow
   await tech.getByRole("button", { name: "Entrar na equipe" }).click();
   await expect(tech.getByText("Seu papel: Técnico")).toBeVisible();
 });
+
+test("erro de validação mantém o que foi digitado", async ({ page }) => {
+  await createCompany(page);
+  await page.getByRole("link", { name: "Empresa" }).click();
+  await page.getByLabel("Nome da assistência").fill("   ");
+  await page.getByLabel("Telefone").fill("11 98765-4321");
+  await page.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText("Informe um nome com até 80 caracteres.")).toBeVisible();
+  await expect(page.getByLabel("Telefone")).toHaveValue("11 98765-4321");
+});

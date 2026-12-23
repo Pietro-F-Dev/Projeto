@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import { auth } from "../../src/server/auth";
+import { prisma } from "../../src/server/db";
 import { resetDb } from "./helpers";
 
 beforeEach(resetDb);
@@ -43,4 +44,13 @@ test("bloqueia a sexta tentativa em um minuto", async () => {
 test("o bloqueio de uma pessoa não atinge outra conexão", async () => {
   for (let i = 0; i < 6; i++) await signIn("x@exemplo.test", "errada-1234");
   expect((await signIn("x@exemplo.test", "errada-1234", "198.51.100.7")).status).toBe(401);
+});
+
+test("recusa nome vazio ou longo demais, mesmo sem passar pela tela", async () => {
+  const send = (name: string, email: string) =>
+    post("/sign-up/email", { name, email, password: "senha-segura-1" });
+  expect((await send("   ", "vazio@exemplo.test")).status).toBe(400);
+  expect((await send("a".repeat(81), "longo@exemplo.test")).status).toBe(400);
+  expect((await send("  Ana  ", "ana@exemplo.test")).status).toBe(200);
+  expect((await prisma.user.findMany()).map((user) => user.name)).toEqual(["Ana"]);
 });

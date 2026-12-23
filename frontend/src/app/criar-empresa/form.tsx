@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState } from "react";
 import { Field, FormError } from "@/components/field";
 import { Button } from "@/components/ui/button";
+import { useServerForm } from "@/lib/use-server-form";
 import { createCompanyAction } from "./actions";
 
 export function CreateCompanyForm() {
-  const [state, action, pending] = useActionState(createCompanyAction, {});
+  const { state, pending, formProps } = useServerForm(createCompanyAction);
   return (
-    <form action={action} className="grid gap-5">
+    <form {...formProps} className="grid gap-5">
       <Field name="name" label="Nome da assistência" autoComplete="organization" maxLength={80} required />
       <FormError message={state.error} />
       <Button type="submit" className="h-11 text-base" disabled={pending}>
