@@ -6,12 +6,12 @@ import { useServerForm } from "@/lib/use-server-form";
 import { createCompanyAction } from "./actions";
 
 export function CreateCompanyForm() {
-  const { state, pending, formProps } = useServerForm(createCompanyAction);
+  const { state, pending, disabled, formProps } = useServerForm(createCompanyAction);
   return (
     <form {...formProps} className="grid gap-5">
       <Field name="name" label="Nome da assistência" autoComplete="organization" maxLength={80} required />
       <FormError message={state.error} />
-      <Button type="submit" className="h-11 text-base" disabled={pending}>
+      <Button type="submit" className="h-11 text-base" disabled={disabled}>
         {pending ? "Criando empresa…" : "Criar empresa"}
       </Button>
     </form>

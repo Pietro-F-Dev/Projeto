@@ -97,3 +97,15 @@ test("técnico não abre ordem nem busca clientes", async () => {
   await expect(openOrder(actor, { requestId: randomUUID() })).rejects.toMatchObject({ code: "FORBIDDEN" });
   await expect(findCustomers(actor, "Carla")).rejects.toMatchObject({ code: "FORBIDDEN" });
 });
+
+test("encontra o cliente pelo telefone com código do país", async () => {
+  const { actor } = await createCompanyWith("DONO");
+  await openOrder(actor);
+  expect(await findCustomers(actor, "+55 11 98765-4321")).toHaveLength(1);
+});
+
+test("quebra de linha conta como um caractere, como na tela", async () => {
+  const { actor } = await createCompanyWith("DONO");
+  await openOrder(actor, { issue: `${"a".repeat(998)}\r\n${"b".repeat(1001)}` });
+  expect((await prisma.order.findFirstOrThrow()).issue).toBe(`${"a".repeat(998)}\n${"b".repeat(1001)}`);
+});

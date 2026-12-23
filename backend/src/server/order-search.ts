@@ -1,6 +1,8 @@
 import "server-only";
+import { calendarDaysBetween } from "../domain/dates";
 import { isFinal, isStale, orderStatuses, type OrderStatus } from "../domain/order-status";
 import { can, type Actor } from "../domain/permissions";
+import { normalizePhone } from "../domain/phone";
 import { searchable } from "../domain/text";
 import type { Prisma } from "../generated/prisma/client";
 import { prisma } from "./db";
@@ -9,7 +11,6 @@ import { escapeLike } from "./validation";
 
 const BOARD_LIMIT = 50;
 const PAGE_SIZE = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const cardFields = {
   number: true,
@@ -28,7 +29,7 @@ function toCard(order: Prisma.OrderGetPayload<{ select: typeof cardFields }>, no
     deviceName: `${order.device.brand} ${order.device.model}`,
     customerName: order.customer.name,
     assigneeName: order.assignee?.name ?? null,
-    ageDays: Math.max(0, Math.floor((now.getTime() - order.createdAt.getTime()) / DAY_MS)),
+    ageDays: calendarDaysBetween(order.createdAt, now),
     stale: isStale(order.status, order.statusSince, now),
   };
 }
@@ -70,7 +71,8 @@ function matching(actor: Actor, query: string): Prisma.OrderWhereInput {
   // O técnico não tem acesso ao contato, então a busca não pode revelar por outro caminho.
   if (can(actor.role, "customer.viewContact")) {
     options.push({ customer: { search: { contains } } });
-    if (digits.length >= 3 && !/\p{L}/u.test(text)) options.push({ customer: { phone: { contains: digits } } });
+    if (digits.length >= 3 && !/\p{L}/u.test(text))
+      options.push({ customer: { phone: { contains: normalizePhone(digits) ?? digits } } });
   }
   return { OR: options };
 }

@@ -18,7 +18,7 @@ export function OrderSearch(props: Props) {
 }
 
 function Search({ hint, children, onClear }: Props & { onClear: () => void }) {
-  const { state, pending, formProps } = useServerForm(searchOrdersAction);
+  const { state, disabled, formProps } = useServerForm(searchOrdersAction);
   const { result } = state;
   return (
     <div className="grid grid-cols-1 gap-6">
@@ -35,7 +35,7 @@ function Search({ hint, children, onClear }: Props & { onClear: () => void }) {
             aria-describedby="query-dica"
             className="h-11 min-w-0 flex-1 basis-52 bg-card text-base"
           />
-          <Button type="submit" className="h-11 px-5 text-base" disabled={pending}>
+          <Button type="submit" className="h-11 px-5 text-base" disabled={disabled}>
             Buscar
           </Button>
         </div>

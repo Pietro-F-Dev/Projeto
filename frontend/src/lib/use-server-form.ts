@@ -1,26 +1,34 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { unstable_rethrow } from "next/navigation";
+import { startTransition, useActionState, useSyncExternalStore } from "react";
 import type { ActionState } from "./action-state";
+
+const noChanges = () => () => {};
 
 /**
  * Formulário ligado a uma ação de servidor, sem perder o que foi digitado.
  *
  * O React limpa os campos depois de `action`, até quando há erro. Enviar pelo
- * `onSubmit` evita isso. O `action` fica para quem envia antes de a página
- * terminar de carregar.
+ * `onSubmit` evita isso. Os botões usam `disabled`, que também vale até a página
+ * terminar de carregar: antes disso, o envio pularia o `onSubmit` e as confirmações.
  */
 export function useServerForm<State extends ActionState>(
   serverAction: (state: Awaited<State>, form: FormData) => Promise<State>,
 ) {
+  const loaded = useSyncExternalStore(noChanges, () => true, () => false);
   const [state, action, pending] = useActionState(async (previous: Awaited<State>, form: FormData) => {
+    // Sem isto, um erro pareceria uma gravação nova e limparia o campo.
+    const kept = { savedAt: previous.savedAt };
     try {
-      return await serverAction(previous, form);
+      return { ...kept, ...(await serverAction(previous, form)) };
     } catch (error) {
-      // Sem internet, o fetch falha com TypeError. O resto segue para o Next.
-      if (error instanceof TypeError)
-        return { error: "Sem conexão. Verifique sua internet e tente de novo." } as State;
-      throw error;
+      unstable_rethrow(error); // redirecionamentos do Next
+      const message =
+        error instanceof TypeError
+          ? "Sem conexão. Verifique sua internet e tente de novo."
+          : "Não foi possível concluir. O que você digitou continua aqui: tente de novo.";
+      return { ...kept, error: message } as State;
     }
   }, {} as Awaited<State>);
 
@@ -32,5 +40,5 @@ export function useServerForm<State extends ActionState>(
       startTransition(() => action(form));
     },
   };
-  return { state, pending, formProps };
+  return { state, pending, disabled: pending || !loaded, formProps };
 }

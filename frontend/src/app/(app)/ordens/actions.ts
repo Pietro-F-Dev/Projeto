@@ -44,15 +44,18 @@ export async function createOrderAction(_: ActionState, form: FormData): Promise
     }));
   });
   if (state.error) return state;
+  revalidatePath("/painel");
   redirect(`/ordens/${number}`);
 }
 
 async function change(number: number, run: () => Promise<void>): Promise<ActionState> {
-  return toActionState(async () => {
+  const state = await toActionState(async () => {
     await run();
-    revalidatePath(`/ordens/${number}`);
     return { savedAt: Date.now() };
   });
+  // Também quando há erro: num conflito, a pessoa já recebe a versão atual sem recarregar.
+  revalidatePath(`/ordens/${number}`);
+  return state;
 }
 
 export async function changeStatusAction(number: number, _: ActionState, form: FormData) {

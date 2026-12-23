@@ -187,7 +187,7 @@ async function updateOrder(
   const conflict = () =>
     new AppError(
       "CONFLICT",
-      "Outra pessoa alterou esta ordem. Recarregue a página para ver a versão atual.",
+      "Outra pessoa alterou esta ordem. A página já mostra a versão atual: confira e tente de novo.",
     );
   await prisma.$transaction(async (tx) => {
     const order = await tx.order.findUnique({
@@ -242,14 +242,15 @@ export async function assignOrder(
   await updateOrder(actor, number, input.version, async (status, tx) => {
     assertOpen(status);
     if (!input.userId) return { data: { assigneeId: null }, event: { type: "RESPONSAVEL", text: null } };
-    const member = await tx.membership.findFirst({
-      where: { userId: input.userId, companyId: actor.companyId },
-      select: { user: { select: { name: true } } },
-    });
+    // FOR SHARE segura a remoção desta pessoa até a atribuição terminar, e vice-versa.
+    const [member] = await tx.$queryRaw<{ name: string }[]>`
+      SELECT u."name" FROM "membership" m JOIN "user" u ON u."id" = m."userId"
+      WHERE m."userId" = ${input.userId} AND m."companyId" = ${actor.companyId}
+      FOR SHARE OF m`;
     if (!member) throw new AppError("INVALID", "Escolha alguém da equipe.");
     return {
       data: { assigneeId: input.userId },
-      event: { type: "RESPONSAVEL", text: member.user.name },
+      event: { type: "RESPONSAVEL", text: member.name },
     };
   });
 }

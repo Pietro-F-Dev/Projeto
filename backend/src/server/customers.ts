@@ -1,5 +1,6 @@
 import "server-only";
 import type { Actor } from "../domain/permissions";
+import { normalizePhone } from "../domain/phone";
 import { searchable } from "../domain/text";
 import { assertCan } from "./actor";
 import { prisma } from "./db";
@@ -15,7 +16,7 @@ export async function findCustomers(actor: Actor, query: string) {
   return prisma.customer.findMany({
     where: {
       companyId: actor.companyId,
-      ...(byPhone ? { phone: { contains: digits } } : { search: { contains: escapeLike(text) } }),
+      ...(byPhone ? { phone: { contains: normalizePhone(digits) ?? digits } } : { search: { contains: escapeLike(text) } }),
     },
     select: { id: true, name: true, phone: true },
     orderBy: { name: "asc" },

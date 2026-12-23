@@ -125,3 +125,15 @@ test("pagina de 30 em 30 e corrige página impossível", async () => {
   for (const page of [99, 1e20]) expect((await searchOrders(actor, { page })).page).toBe(2);
   for (const page of [0, -3, NaN, 1.5]) expect((await searchOrders(actor, { page })).page).toBe(1);
 });
+
+test("busca aceita telefone com código do país", async () => {
+  const { owner } = await setup();
+  expect(await numbers(owner, "+55 11 98765-4321")).toEqual([1]);
+});
+
+test("painel e busca não entregam o contato ao técnico", async () => {
+  const { tech } = await setup();
+  const seen = JSON.stringify([await getBoard(tech), await searchOrders(tech, {})]);
+  expect(seen).toContain("João Conceição");
+  expect(seen).not.toMatch(/98765|34567890|carla@/);
+});

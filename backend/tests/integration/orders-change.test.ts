@@ -173,3 +173,15 @@ test("guarda diagnóstico e recusa texto vazio ou longo demais", async () => {
     await expect(addNote(tech, 1, text)).rejects.toMatchObject({ code: "INVALID" });
   }
 });
+
+test("não atribui a quem está sendo removido naquele instante", async () => {
+  const { owner, tech } = await setup();
+  let assigning: Promise<unknown> = Promise.resolve();
+  await prisma.$transaction(async (tx) => {
+    await tx.membership.delete({ where: { userId: tech.userId } });
+    assigning = assignOrder(owner, 1, { userId: tech.userId, version: 1 }).catch((error) => error);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  });
+  expect(await assigning).toMatchObject({ code: "INVALID" });
+  expect((await getOrder(owner, 1)).assignee).toBeNull();
+});

@@ -26,9 +26,10 @@ const questions: Partial<Record<OrderStatus, string>> = {
 };
 
 export function StatusActions({ number, version, actions }: OrderRef & { actions: OrderStatus[] }) {
-  const { state, pending, formProps } = useServerForm(changeStatusAction.bind(null, number));
+  const { state, disabled, formProps } = useServerForm(changeStatusAction.bind(null, number));
   const [askingReason, setAskingReason] = useState(false);
-  if (actions.length === 0) return null;
+  // A etapa pode ter mudado por outra pessoa: o aviso continua, mesmo sem botões.
+  if (actions.length === 0) return <FormError message={state.error} />;
 
   if (askingReason && actions.includes("DEVOLUCAO_PENDENTE"))
     return (
@@ -38,7 +39,7 @@ export function StatusActions({ number, version, actions }: OrderRef & { actions
         <TextAreaField name="reason" label="Motivo da devolução" maxLength={500} required autoFocus />
         <FormError message={state.error} />
         <div className="flex gap-3">
-          <Button type="submit" className="h-11 px-4 text-base" disabled={pending}>
+          <Button type="submit" className="h-11 px-4 text-base" disabled={disabled}>
             Confirmar
           </Button>
           <Button type="button" variant="outline" className="h-11 px-4 text-base" onClick={() => setAskingReason(false)}>
@@ -67,7 +68,7 @@ export function StatusActions({ number, version, actions }: OrderRef & { actions
             >
               <input type="hidden" name="version" value={version} />
               <input type="hidden" name="to" value={to} />
-              <Button type="submit" className="h-11 px-4 text-base" disabled={pending}>
+              <Button type="submit" className="h-11 px-4 text-base" disabled={disabled}>
                 {actionLabels[to]}
               </Button>
             </form>
@@ -85,7 +86,7 @@ export function AssignForm({
   assigneeId,
   people,
 }: OrderRef & { assigneeId: string | null; people: { id: string; name: string }[] }) {
-  const { state, pending, formProps } = useServerForm(assignOrderAction.bind(null, number));
+  const { state, disabled, formProps } = useServerForm(assignOrderAction.bind(null, number));
   return (
     <form {...formProps} className="grid gap-3">
       <input type="hidden" name="version" value={version} />
@@ -107,7 +108,7 @@ export function AssignForm({
         </NativeSelect>
       </div>
       <FormError message={state.error} />
-      <Button type="submit" variant="outline" className="h-11 justify-self-start px-4" disabled={pending}>
+      <Button type="submit" variant="outline" className="h-11 justify-self-start px-4" disabled={disabled}>
         Salvar responsável
       </Button>
     </form>
@@ -115,13 +116,59 @@ export function AssignForm({
 }
 
 export function DiagnosisForm({ number, version, diagnosis }: OrderRef & { diagnosis: string }) {
-  const { state, pending, formProps } = useServerForm(saveDiagnosisAction.bind(null, number));
+  const { state, pending, disabled, formProps } = useServerForm(saveDiagnosisAction.bind(null, number));
+  // `base` é o texto salvo que a pessoa viu ao escrever. A página pode se atualizar no meio
+  // (uma nota basta), e aí a versão nova não pode autorizar a troca de um texto que ela não viu.
+  const [base, setBase] = useState(diagnosis);
+  const [text, setText] = useState(diagnosis);
+  const untouched = text === base || text.trim() === diagnosis;
+  if (diagnosis !== base && untouched) {
+    setBase(diagnosis);
+    setText(diagnosis);
+  }
+  const changed = diagnosis !== base && !untouched;
+
   return (
     <form {...formProps} className="grid gap-3">
       <input type="hidden" name="version" value={version} />
-      <TextAreaField name="diagnosis" label="Diagnóstico" defaultValue={diagnosis} maxLength={2000} required />
+      <TextAreaField
+        name="diagnosis"
+        label="Diagnóstico"
+        value={text}
+        onChange={(event) => setText(event.currentTarget.value)}
+        readOnly={pending}
+        maxLength={2000}
+        required
+      />
+      {changed && (
+        <div role="alert" className="grid gap-3 rounded-md bg-accent p-4 text-accent-foreground">
+          <p className="font-medium">O diagnóstico mudou enquanto você escrevia. O texto atual é:</p>
+          <p className="whitespace-pre-wrap wrap-anywhere">{diagnosis}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button type="button" variant="outline" className="h-11 px-4" onClick={() => setBase(diagnosis)}>
+              Continuar com o meu
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 px-4"
+              onClick={() => {
+                setBase(diagnosis);
+                setText(diagnosis);
+              }}
+            >
+              Usar o texto atual
+            </Button>
+          </div>
+        </div>
+      )}
       <FormError message={state.error} />
-      <Button type="submit" variant="outline" className="h-11 justify-self-start px-4" disabled={pending}>
+      <Button
+        type="submit"
+        variant="outline"
+        className="h-11 justify-self-start px-4"
+        disabled={disabled || changed}
+      >
         Salvar diagnóstico
       </Button>
     </form>
@@ -129,12 +176,12 @@ export function DiagnosisForm({ number, version, diagnosis }: OrderRef & { diagn
 }
 
 export function NoteForm({ number }: { number: number }) {
-  const { state, pending, formProps } = useServerForm(addNoteAction.bind(null, number));
+  const { state, disabled, formProps } = useServerForm(addNoteAction.bind(null, number));
   return (
     <form {...formProps} className="grid gap-3">
       <TextAreaField key={state.savedAt} name="note" label="Nova nota" rows={2} maxLength={2000} required />
       <FormError message={state.error} />
-      <Button type="submit" variant="outline" className="h-11 justify-self-start px-4" disabled={pending}>
+      <Button type="submit" variant="outline" className="h-11 justify-self-start px-4" disabled={disabled}>
         Adicionar nota
       </Button>
     </form>

@@ -53,7 +53,7 @@ export default async function OrderPage({ params }: PageProps<"/ordens/[number]"
         )}
       </div>
 
-      <StatusActions key={order.status} number={number} version={order.version} actions={order.actions} />
+      <StatusActions number={number} version={order.version} actions={order.actions} />
       {order.status === "EM_ANALISE" && (
         <p className="text-sm text-muted-foreground">O orçamento chega na próxima fase do projeto.</p>
       )}

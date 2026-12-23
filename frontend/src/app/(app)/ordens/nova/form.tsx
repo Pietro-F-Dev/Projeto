@@ -22,7 +22,7 @@ const newRequestId = () =>
 export function NewOrderForm({ warranty }: { warranty?: Warranty }) {
   // Um código por formulário aberto: enviar duas vezes não cria duas ordens.
   const [requestId] = useState(newRequestId);
-  const { state, pending, formProps } = useServerForm((previous: ActionState, form) => {
+  const { state, pending, disabled, formProps } = useServerForm((previous: ActionState, form) => {
     form.set("requestId", requestId);
     return createOrderAction(previous, form);
   });
@@ -77,7 +77,7 @@ export function NewOrderForm({ warranty }: { warranty?: Warranty }) {
 
       <div className="grid gap-3">
         <FormError message={state.error} />
-        <Button type="submit" className="h-11 px-5 text-base sm:justify-self-start" disabled={pending}>
+        <Button type="submit" className="h-11 px-5 text-base sm:justify-self-start" disabled={disabled}>
           {pending ? "Abrindo ordem…" : "Abrir ordem"}
         </Button>
       </div>

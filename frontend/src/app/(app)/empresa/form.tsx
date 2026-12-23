@@ -6,7 +6,7 @@ import { useServerForm } from "@/lib/use-server-form";
 import { updateCompanyAction } from "./actions";
 
 export function CompanyForm({ name, phone }: { name: string; phone: string }) {
-  const { state, pending, formProps } = useServerForm(updateCompanyAction);
+  const { state, pending, disabled, formProps } = useServerForm(updateCompanyAction);
   return (
     <form {...formProps} className="grid max-w-md gap-5">
       <Field name="name" label="Nome da assistência" defaultValue={name} maxLength={80} required />
@@ -15,7 +15,7 @@ export function CompanyForm({ name, phone }: { name: string; phone: string }) {
       <p role="status" className="text-sm empty:hidden">
         {state.success}
       </p>
-      <Button type="submit" className="h-11 justify-self-start px-5 text-base" disabled={pending}>
+      <Button type="submit" className="h-11 justify-self-start px-5 text-base" disabled={disabled}>
         {pending ? "Salvando…" : "Salvar"}
       </Button>
     </form>
