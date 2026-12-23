@@ -52,7 +52,7 @@ test("quem já tem empresa não troca, e o convite continua válido", async () =
   expect(await getInvite(token)).not.toBeNull();
 });
 
-test("dono de outra empresa não vê nem revoga convite", async () => {
+test("administrador de outra empresa não vê nem revoga convite", async () => {
   const { actor } = await createCompanyWith("ADMIN");
   const { actor: outsider } = await createCompanyWith("ADMIN");
   const { id } = await createInvite(actor, "LEITOR");
@@ -60,7 +60,7 @@ test("dono de outra empresa não vê nem revoga convite", async () => {
   await expect(revokeInvite(outsider, id)).rejects.toMatchObject({ code: "NOT_FOUND" });
 });
 
-test("atendente não convida", async () => {
+test("gestor não convida", async () => {
   const { actor } = await createCompanyWith("GESTOR");
   await expect(createInvite(actor, "LEITOR")).rejects.toMatchObject({ code: "FORBIDDEN" });
 });

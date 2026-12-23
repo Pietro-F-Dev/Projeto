@@ -1,17 +1,18 @@
-# Bancada
+# Vigente
 
-Sistema de ordens de serviço para assistências técnicas de celulares e eletrônicos. Projeto de
-portfólio, com dados fictícios.
+Controle de contratos e vencimentos para pequenas empresas. Projeto de portfólio, com dados fictícios.
 
-**Situação:** fase 2 de 5. Já existem cadastro, empresa, equipe por convite, permissões por papel e as
-ordens de serviço: entrada do aparelho, etapas, responsável, diagnóstico, histórico, painel e busca.
-O conserto só começa com orçamento aprovado, que chega na fase 3. Até lá, pela tela, uma ordem vai até
-"Em análise" ou segue para devolução.
+A ideia central: a data que importa não é a do vencimento, é a **data limite para avisar o fornecedor**.
+Um contrato que termina em 31/12, renova sozinho e pede 60 dias de aviso precisa ser decidido até 01/11.
+
+**Situação:** etapa 1 de 3. Já existem cadastro, empresa, equipe por convite, permissões por papel,
+contratos com data limite, decisões (renovar, renegociar, encerrar), painel, linha do tempo de 12 meses,
+busca e histórico. Avisos por e-mail e envio de arquivos vêm na etapa 2; planos e publicação, na 3.
 
 ## Demonstração
 
-Na página inicial, **Entrar com a conta demo** abre uma assistência fictícia com 25 ordens, sem cadastro.
-Dá para trocar entre dono, atendente e técnico. Os visitantes compartilham os mesmos dados, restaurados
+Na página inicial, **Entrar com a conta demo** abre um café fictício com 25 contratos, sem cadastro. Dá
+para trocar entre administrador, gestor e leitor. Os visitantes compartilham os mesmos dados, restaurados
 na primeira entrada de cada dia. Convites, remoção de pessoas e dados da empresa ficam desativados nela.
 
 ## Organização
@@ -23,13 +24,13 @@ na primeira entrada de cada dia. Convites, remoção de pessoas e dados da empre
 │   ├── src/lib/         sessão e utilidades
 │   └── tests/           testes no navegador
 └── backend/           regras e dados
-    ├── src/domain/      permissões, etapas da ordem e erros
-    ├── src/server/      login, empresa, equipe, clientes e ordens
+    ├── src/domain/      prazos, dinheiro, permissões e erros
+    ├── src/server/      login, empresa, equipe e contratos
     ├── prisma/          tabelas e migrações
     └── tests/           testes de regras e de banco
 ```
 
-O frontend importa o backend como um pacote (`@bancada/backend`), e os dois são publicados juntos, em
+O frontend importa o backend como um pacote (`@vigente/backend`), e os dois são publicados juntos, em
 um só site. O backend não conhece as telas. Todos os comandos rodam na pasta principal.
 
 ## Rodar no seu computador
@@ -43,14 +44,14 @@ Precisa do Node.js 24 ou mais novo. **Não precisa de Docker:** o PostgreSQL vem
 4. Em outro, crie as tabelas: `npm run db:migrate`
 5. Abra o site: `npm run dev` e acesse http://localhost:3000
 
-No Windows, use uma pasta de caminho curto, como `C:\projetos\bancada`. O PostgreSQL não abre
+No Windows, use uma pasta de caminho curto, como `C:\projetos\vigente`. O PostgreSQL não abre
 arquivos com caminho de 260 caracteres ou mais.
 
 ## Testar
 
 | Comando | O que confere |
 |---|---|
-| `npm run test:unit` | Regras puras, como permissões |
+| `npm run test:unit` | Regras puras, como prazos e permissões |
 | `npm run test:integration` | Serviços com um PostgreSQL de verdade |
 | `npm run test:e2e` | Percurso completo no navegador, em computador e celular |
 | `npm run lint` e `npm run typecheck` | Estilo e tipos |
@@ -65,9 +66,12 @@ teste de navegador usa o Edge já instalado. Em outros sistemas, rode antes
 - **Permissão no servidor:** cada página e serviço confere o papel, lido do banco a cada requisição.
 - **Convites:** o banco guarda só o resumo do código, e abrir o link não o consome.
 - **Disputas resolvidas no banco:** campos únicos e atualizações condicionais evitam duplicidade. Se
-  duas pessoas alteram a mesma ordem, a segunda é avisada para recarregar.
-- **Etapas numa tabela:** o que não está nela é proibido, e os testes conferem os 64 pares.
-- **Contato protegido:** para o técnico, o telefone do cliente nem sai do banco.
+  duas pessoas alteram a mesmo contrato, a segunda é avisada e não perde o que escreveu.
+- **Situação calculada, não gravada:** "decidir em breve" ou "vencido" saem da data de hoje, então nunca
+  ficam velhos. Um teste confere se o filtro do banco concorda com a regra.
+- **Datas sem hora:** prazos são dias do calendário em São Paulo, sem erro de fuso.
+- **Dinheiro em centavos inteiros:** sem erro de arredondamento.
+- **Valores protegidos:** para o leitor, valores e link do documento nem saem do banco.
 
 ## Tecnologias
 

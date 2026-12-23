@@ -37,7 +37,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/c
       />
     );
 
-  const intro = `Você foi convidado para trabalhar como ${roleLabels[invite.role].toLowerCase()}.`;
+  const intro = `Você foi convidado para participar como ${roleLabels[invite.role].toLowerCase()}.`;
   if (user)
     return (
       <NarrowPage title={`Entre na ${invite.companyName}`} intro={intro}>

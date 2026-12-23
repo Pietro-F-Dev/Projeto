@@ -12,7 +12,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const company = await getCompany(actor);
   const links = [
     { href: "/painel", label: "Painel" },
-    { href: "/ordens", label: "Ordens" },
+    { href: "/contratos", label: "Contratos" },
     ...(can(actor.role, "team.manage") ? [{ href: "/equipe", label: "Equipe" }] : []),
     ...(can(actor.role, "company.manage") ? [{ href: "/empresa", label: "Empresa" }] : []),
   ];

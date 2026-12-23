@@ -8,15 +8,15 @@ async function expectNoSideScroll(page: Page) {
   expect(extra).toBe(0);
 }
 
-test("dona convida técnico e depois remove o acesso", async ({ page, browser }) => {
+test("administradora convida leitor e depois remove o acesso", async ({ page, browser }) => {
   await page.goto("/");
   await expectNoSideScroll(page);
   await page.getByRole("link", { name: "Criar conta" }).click();
-  await fillSignUp(page, "Ana Dona", newEmail("ana"));
-  await page.getByLabel("Nome da empresa").fill("TechFix");
+  await fillSignUp(page, "Ana Lima", newEmail("ana"));
+  await page.getByLabel("Nome da empresa").fill("Padaria Sol");
   await page.getByRole("button", { name: "Criar empresa" }).click();
-  await expect(page.getByRole("heading", { name: "TechFix" })).toBeVisible();
-  await expect(page.getByText("Seu papel: Dono")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Padaria Sol" })).toBeVisible();
+  await expect(page.getByText("Seu papel: Administrador")).toBeVisible();
 
   await page.getByRole("link", { name: "Equipe" }).click();
   await page.getByLabel("Papel").selectOption("LEITOR");
@@ -24,15 +24,15 @@ test("dona convida técnico e depois remove o acesso", async ({ page, browser })
   const link = await page.getByLabel("Link do convite").inputValue();
   await expectNoSideScroll(page);
 
-  const tech = await newPerson(browser, page);
-  await tech.goto(link);
-  await fillSignUp(tech, "Beto Técnico", newEmail("beto"));
-  await tech.getByRole("button", { name: "Entrar na equipe" }).click();
-  await expect(tech.getByRole("heading", { name: "TechFix" })).toBeVisible();
-  await expect(tech.getByText("Seu papel: Técnico")).toBeVisible();
-  await expect(tech.getByRole("link", { name: "Equipe" })).toHaveCount(0);
-  await tech.goto("/equipe");
-  await expect(tech.getByText("Você não tem acesso a esta página.")).toBeVisible();
+  const guest = await newPerson(browser, page);
+  await guest.goto(link);
+  await fillSignUp(guest, "Beto Reis", newEmail("beto"));
+  await guest.getByRole("button", { name: "Entrar na equipe" }).click();
+  await expect(guest.getByRole("heading", { name: "Padaria Sol" })).toBeVisible();
+  await expect(guest.getByText("Seu papel: Leitor")).toBeVisible();
+  await expect(guest.getByRole("link", { name: "Equipe" })).toHaveCount(0);
+  await guest.goto("/equipe");
+  await expect(guest.getByText("Você não tem acesso a esta página.")).toBeVisible();
 
   const late = await newPerson(browser, page);
   await late.goto(link);
@@ -40,10 +40,10 @@ test("dona convida técnico e depois remove o acesso", async ({ page, browser })
 
   await page.reload();
   page.on("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Remover Beto Técnico" }).click();
-  await expect(page.getByText("Beto Técnico")).toHaveCount(0);
-  await tech.reload();
-  await expect(tech).toHaveURL(/\/criar-empresa$/);
+  await page.getByRole("button", { name: "Remover Beto Reis" }).click();
+  await expect(page.getByText("Beto Reis")).toHaveCount(0);
+  await guest.reload();
+  await expect(guest).toHaveURL(/\/criar-empresa$/);
 });
 
 test("quem parou antes de criar a empresa continua de onde parou", async ({ page }) => {

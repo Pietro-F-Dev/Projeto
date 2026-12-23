@@ -1,4 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
+import { addDays, todayInSaoPaulo } from "@vigente/backend/domain/dates";
 import { test as base, type Browser, type Page } from "@playwright/test";
 
 export const PASSWORD = "senha-de-teste-1";
@@ -32,41 +33,44 @@ export async function fillSignIn(page: Page, email: string, password = PASSWORD)
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
 }
 
-export async function createCompany(page: Page, name = "TechFix") {
+export async function createCompany(page: Page, name = "Padaria Sol") {
   await page.goto("/cadastrar");
-  await fillSignUp(page, "Ana Dona", newEmail("ana"));
+  await fillSignUp(page, "Ana Lima", newEmail("ana"));
   await page.getByLabel("Nome da empresa").fill(name);
   await page.getByRole("button", { name: "Criar empresa" }).click();
-  await page.getByText("Seu papel: Dono").waitFor();
+  await page.getByText("Seu papel: Administrador").waitFor();
 }
 
 /** Cria um convite pela tela e devolve a página da pessoa que entrou na equipe. */
-export async function inviteTech(browser: Browser, owner: Page, name = "Beto Técnico") {
-  await owner.goto("/equipe");
-  await owner.getByRole("button", { name: "Criar convite" }).click();
-  const link = await owner.getByLabel("Link do convite").inputValue();
-  const tech = await newPerson(browser, owner);
-  await tech.goto(link);
-  await fillSignUp(tech, name, newEmail("tecnico"));
-  await tech.getByRole("button", { name: "Entrar na equipe" }).click();
-  await tech.getByText("Seu papel: Técnico").waitFor();
-  return tech;
+export async function invite(browser: Browser, admin: Page, role: "GESTOR" | "LEITOR", name: string) {
+  await admin.goto("/equipe");
+  await admin.getByLabel("Papel").selectOption(role);
+  await admin.getByRole("button", { name: "Criar convite" }).click();
+  const link = await admin.getByLabel("Link do convite").inputValue();
+  const person = await newPerson(browser, admin);
+  await person.goto(link);
+  await fillSignUp(person, name, newEmail("convidado"));
+  await person.getByRole("button", { name: "Entrar na equipe" }).click();
+  await person.getByText(/Seu papel/).waitFor();
+  return person;
 }
 
-export async function fillDevice(page: Page, model = "iPhone 12") {
-  await page.getByLabel("Tipo de aparelho").fill("Celular");
-  await page.getByLabel("Marca").fill("Apple");
-  await page.getByLabel("Modelo").fill(model);
-  await page.getByLabel("Defeito relatado").fill("Tela trincada");
+export const daysFromNow = (days: number) => addDays(todayInSaoPaulo(), days);
+
+export async function fillContract(page: Page, { title = "Aluguel da loja", endsIn = 40, notice = 30 } = {}) {
+  await page.getByLabel("Nome do contrato").fill(title);
+  await page.getByLabel("Fornecedor").fill("Imobiliária São Bento");
+  await page.getByLabel("Valor em reais").fill("3.200,00");
+  await page.getByLabel("Início").fill(daysFromNow(endsIn - 364));
+  await page.getByLabel("Fim", { exact: true }).fill(daysFromNow(endsIn));
+  await page.getByLabel("Dias de aviso").fill(String(notice));
 }
 
-export async function openOrder(page: Page, number = 1) {
-  await page.goto("/ordens/nova");
-  await page.getByLabel("Nome do cliente").fill("João Conceição");
-  await page.getByLabel("Telefone").fill("(11) 98765-4321");
-  await fillDevice(page);
-  await page.getByRole("button", { name: "Abrir ordem" }).click();
-  await page.getByRole("heading", { name: `Ordem nº ${number}` }).waitFor();
+export async function addContract(page: Page, options?: Parameters<typeof fillContract>[1]) {
+  await page.goto("/contratos/novo");
+  await fillContract(page, options);
+  await page.getByRole("button", { name: "Cadastrar contrato" }).click();
+  await page.getByRole("heading", { name: "Dados do contrato" }).waitFor();
 }
 
 export async function sideScroll(page: Page) {

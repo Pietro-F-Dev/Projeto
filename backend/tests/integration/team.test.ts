@@ -20,7 +20,7 @@ test("pessoa removida perde o acesso, mas a conta permanece", async () => {
   expect(await prisma.user.findUnique({ where: { id: tech.id } })).not.toBeNull();
 });
 
-test("o dono não pode ser removido", async () => {
+test("o administrador não pode ser removido", async () => {
   const { actor } = await createCompanyWith("ADMIN");
   await expect(removeMember(actor, actor.userId)).rejects.toMatchObject({ code: "INVALID" });
 });
@@ -32,7 +32,7 @@ test("não remove pessoa de outra empresa", async () => {
   expect(await findActor(user.id)).not.toBeNull();
 });
 
-test("técnico não vê nem gerencia a equipe", async () => {
+test("leitor não vê nem gerencia a equipe", async () => {
   const { actor } = await createCompanyWith("LEITOR");
   await expect(listTeam(actor)).rejects.toMatchObject({ code: "FORBIDDEN" });
 });

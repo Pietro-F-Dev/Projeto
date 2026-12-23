@@ -1,194 +1,182 @@
+import { todayInSaoPaulo } from "@vigente/backend/domain/dates";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoButton } from "@/components/demo-button";
-import { HeroBench } from "@/components/home/hero-bench";
-import { ServiceExamples } from "@/components/home/service-examples";
+import { DeadlineCalculator } from "@/components/home/deadline-calculator";
+import { YearPlanner } from "@/components/home/year-planner";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import "./home.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Vigente: ordens de serviço para assistências técnicas" },
-  description: "Entrada, diagnóstico, conserto e entrega de celulares e eletrônicos, com histórico de cada passo.",
+  title: { absolute: "Vigente: contratos e vencimentos para pequenas empresas" },
+  description: "Saiba até quando dá para renovar, renegociar ou encerrar cada contrato da sua empresa.",
 };
+
+/** A calculadora parte do dia de hoje, então a página é refeita a cada hora. */
+export const revalidate = 3600;
 
 const wrap = "mx-auto w-full max-w-6xl px-5";
 const big = "h-12 rounded-md px-6 text-base font-semibold";
-const amber = cn(
-  buttonVariants(),
-  big,
-  "bg-accent text-accent-foreground hover:bg-accent/85 focus-visible:ring-accent/60",
-);
-const onMat = cn(
-  buttonVariants({ variant: "outline" }),
-  big,
-  "border-white/45 bg-transparent text-white hover:bg-white/10 hover:text-white",
-);
+const solid = cn(buttonVariants(), big);
+const outline = cn(buttonVariants({ variant: "outline" }), big, "border-input");
 
 const roles = [
   {
     role: "ADMIN",
-    name: "Dono",
-    text: "Vê tudo: ordens, equipe e dados da empresa. Convida pessoas por link e define o papel de cada uma.",
-    action: "Entrar como dono",
+    name: "Administrador",
+    text: "Vê tudo: contratos, valores, equipe e dados da empresa. Convida pessoas por link.",
+    action: "Entrar como administrador",
   },
   {
     role: "GESTOR",
-    name: "Atendente",
-    text: "Abre a ordem no balcão, encontra o cliente pelo telefone e registra a entrega.",
-    action: "Entrar como atendente",
+    name: "Gestor",
+    text: "Cadastra contratos, acompanha os prazos e registra cada decisão com o motivo.",
+    action: "Entrar como gestor",
   },
   {
     role: "LEITOR",
-    name: "Técnico",
-    text: "Escreve o diagnóstico e avança o conserto. O telefone do cliente não aparece para ele.",
-    action: "Entrar como técnico",
+    name: "Leitor",
+    text: "Consulta prazos e histórico. Valores e documentos não aparecem para ele.",
+    action: "Entrar como leitor",
   },
 ] as const;
 
 export default function HomePage() {
   return (
     <>
-      <div className="mat overflow-hidden">
-        <div className="mat-ruler" />
-        <header className={cn(wrap, "flex items-center justify-between gap-4 py-4")}>
-          <p className="font-heading text-2xl font-bold">Vigente</p>
-          <nav aria-label="Principal" className="flex items-center gap-1 font-medium sm:gap-3">
-            <a href="#servicos" className="px-3 py-2.5 hover:underline max-sm:hidden">Serviços</a>
-            <a href="#planos" className="px-3 py-2.5 hover:underline">Planos</a>
-            <Link href="/entrar" className="px-3 py-2.5 hover:underline">Entrar</Link>
-          </nav>
-        </header>
-        <div className={cn(wrap, "grid grid-cols-1 items-center gap-10 pt-8 pb-16 lg:grid-cols-[1.05fr_1fr] lg:pt-10 lg:pb-20")}>
-          <div className="grid justify-items-start gap-6">
-            <h1 className="text-5xl leading-[1.02] font-bold text-balance sm:text-6xl xl:text-7xl">
-              Cada conserto no lugar certo, da entrada à entrega.
-            </h1>
-            <p className="max-w-[46ch] text-lg text-white/85">
-              A Vigente organiza as ordens de serviço da sua assistência técnica: o que chegou, com quem está,
-              o que falta e quem fez cada coisa.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <DemoButton className={amber} />
-              <Link href="/cadastrar" className={onMat}>Criar conta</Link>
-            </div>
-            <p className="text-white/75">A demonstração abre com 25 ordens fictícias e não pede cadastro.</p>
-          </div>
-          <HeroBench />
-        </div>
-      </div>
+      <header className={cn(wrap, "flex items-center justify-between gap-4 py-4")}>
+        <p className="font-heading text-2xl font-extrabold [font-stretch:115%]">Vigente</p>
+        <nav aria-label="Principal" className="flex items-center gap-1 font-medium sm:gap-3">
+          <a href="#calculadora" className="px-3 py-2.5 hover:underline max-sm:hidden">Calculadora</a>
+          <a href="#planos" className="px-3 py-2.5 hover:underline">Planos</a>
+          <Link href="/entrar" className="px-3 py-2.5 hover:underline">Entrar</Link>
+        </nav>
+      </header>
 
       <main>
-        <section id="servicos" className={cn(wrap, "grid scroll-mt-6 grid-cols-1 gap-8 py-20")}>
-          <div className="grid gap-3">
-            <h2 className="text-4xl font-bold text-balance">Veja um conserto por dentro</h2>
-            <p className="max-w-[60ch] text-lg text-muted-foreground">
-              Escolha um serviço para acompanhar a troca e ver um exemplo de orçamento. Cada assistência define
-              os próprios valores.
-            </p>
+        <section className={cn(wrap, "grid grid-cols-1 gap-10 pt-8 pb-20 lg:pt-12")}>
+          <div className="grid grid-cols-1 items-end gap-x-14 gap-y-6 lg:grid-cols-[1.5fr_1fr]">
+            <h1 className="text-5xl leading-none font-extrabold text-balance sm:text-6xl xl:text-7xl">
+              Saiba até quando dá para decidir.
+            </h1>
+            <div className="grid justify-items-start gap-5">
+              <p className="max-w-[46ch] text-lg">
+                Todo contrato tem um dia para avisar que você vai sair, e ele chega antes do vencimento. A Vigente
+                calcula essa data e mostra o que decidir primeiro.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <DemoButton className={solid} />
+                <Link href="/cadastrar" className={outline}>Criar conta</Link>
+              </div>
+            </div>
           </div>
-          <ServiceExamples />
+          <YearPlanner />
         </section>
 
-        <section className="border-y bg-card">
-          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-16")}>
-            <div className="grid content-start gap-3">
-              <h2 className="text-4xl font-bold text-balance">Cada pessoa vê o que precisa</h2>
-              <p className="max-w-[48ch] text-lg text-muted-foreground">
-                Entre na demonstração com um dos três papéis e compare. Dá para trocar lá dentro.
+        <section id="calculadora" className="scroll-mt-6 border-y bg-card">
+          <div className={cn(wrap, "grid grid-cols-1 gap-10 py-20")}>
+            <div className="grid gap-3">
+              <h2 className="text-4xl font-bold text-balance">Qual é a sua data limite?</h2>
+              <p className="max-w-[60ch] text-lg text-muted-foreground">
+                Escolha um exemplo ou use os números de um contrato seu. Nada do que você digitar aqui é enviado.
               </p>
             </div>
-            <ul className="divide-y border-y">
-              {roles.map(({ role, name, text, action }) => (
-                <li key={role} className="grid items-center gap-x-6 gap-y-3 py-6 sm:grid-cols-[7rem_1fr_auto]">
-                  <h3 className="text-2xl font-bold">{name}</h3>
-                  <p className="max-w-[52ch]">{text}</p>
-                  <DemoButton
-                    role={role}
-                    className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-base")}
-                  >
-                    {action}
-                  </DemoButton>
-                </li>
-              ))}
-            </ul>
+            <DeadlineCalculator today={todayInSaoPaulo()} />
           </div>
         </section>
 
-        <section id="planos" className={cn(wrap, "grid scroll-mt-6 grid-cols-1 gap-8 py-20")}>
-          <div className="grid gap-3">
-            <h2 className="text-4xl font-bold">Planos</h2>
-            <p className="max-w-[60ch] text-lg text-muted-foreground">
-              Comece sem pagar e mude quando a oficina crescer. As assinaturas ainda não abriram: por
-              enquanto, toda conta usa o sistema sem custo.
+        <section className={cn(wrap, "grid grid-cols-1 gap-10 py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-16")}>
+          <div className="grid content-start gap-3">
+            <h2 className="text-4xl font-bold text-balance">Cada pessoa vê o que precisa</h2>
+            <p className="max-w-[48ch] text-lg text-muted-foreground">
+              A demonstração é um café fictício com 25 contratos e não pede cadastro. Entre com um dos três papéis
+              e compare.
             </p>
           </div>
-          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[1fr_1.35fr]">
-            <article className="grid gap-6 rounded-lg border bg-card p-7">
-              <div>
-                <h3 className="text-2xl font-bold">Grátis</h3>
-                <p className="text-muted-foreground">Para quem trabalha sozinho ou em dupla.</p>
-              </div>
-              <Price value="0" />
-              <Features items={["2 pessoas na equipe", "30 ordens novas por mês", "Painel, busca e histórico completos"]} />
-              <Link
-                href="/cadastrar"
-                className={cn(buttonVariants({ variant: "outline" }), big)}
-              >
-                Começar no Grátis
-              </Link>
-            </article>
-            <article className="mat grid gap-6 overflow-hidden rounded-lg p-7 md:p-9">
-              <div>
-                <h3 className="text-2xl font-bold">Pro</h3>
-                <p className="text-white/80">Para a assistência com balcão e vigente cheios.</p>
-              </div>
-              <Price value="49" large />
-              <Features
-                items={[
-                  "Equipe sem limite de pessoas",
-                  "Ordens sem limite",
-                  "Tudo do Grátis",
-                  "Ao voltar para o Grátis, nenhum dado se perde",
-                ]}
-              />
-              <DemoButton className={cn(amber, "w-full")}>Conhecer na demonstração</DemoButton>
-            </article>
+          <ul className="divide-y border-y">
+            {roles.map(({ role, name, text, action }) => (
+              <li key={role} className="grid items-center gap-x-6 gap-y-3 py-6 sm:grid-cols-[10rem_1fr] xl:grid-cols-[10rem_1fr_auto]">
+                <h3 className="text-xl font-bold">{name}</h3>
+                <p className="max-w-[52ch]">{text}</p>
+                <DemoButton
+                  role={role}
+                  className={cn(buttonVariants({ variant: "outline" }), "h-11 border-input px-4 text-base sm:max-xl:col-start-2")}
+                >
+                  {action}
+                </DemoButton>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="planos" className="scroll-mt-6 border-t bg-card">
+          <div className={cn(wrap, "grid grid-cols-1 gap-8 py-20")}>
+            <div className="grid gap-3">
+              <h2 className="text-4xl font-bold">Planos</h2>
+              <p className="max-w-[60ch] text-lg text-muted-foreground">
+                As assinaturas ainda não abriram. Por enquanto, toda conta usa o sistema sem custo e sem limite.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[1fr_1.35fr]">
+              <article className="grid gap-6 rounded-md border border-input p-7">
+                <div>
+                  <h3 className="text-2xl font-bold">Grátis</h3>
+                  <p className="text-muted-foreground">Para sair da planilha.</p>
+                </div>
+                <Price value="0" />
+                <Features items={["2 pessoas na equipe", "15 contratos ativos", "Painel, decisões e histórico completos"]} />
+                <Link href="/cadastrar" className={outline}>Começar no Grátis</Link>
+              </article>
+              <article className="grid gap-6 rounded-md bg-accent p-7 text-accent-foreground md:p-9">
+                <div>
+                  <h3 className="text-2xl font-bold">Pro</h3>
+                  <p>Para quem tem muitos fornecedores e mais gente decidindo.</p>
+                </div>
+                <Price value="49" large />
+                <Features
+                  items={[
+                    "Equipe sem limite de pessoas",
+                    "Contratos sem limite",
+                    "Tudo do Grátis",
+                    "Ao voltar para o Grátis, nenhum dado se perde",
+                  ]}
+                />
+                <DemoButton className={cn(solid, "w-full")}>Conhecer na demonstração</DemoButton>
+              </article>
+            </div>
           </div>
         </section>
 
-        <section className="border-t bg-card">
+        <section className="border-t">
           <div className={cn(wrap, "grid grid-cols-1 gap-10 py-20 md:grid-cols-2 md:gap-16")}>
             <div className="grid content-start gap-4">
               <h2 className="text-3xl font-bold">O que já funciona</h2>
               <Features
                 items={[
-                  "Entrada do aparelho, com cliente reconhecido pelo telefone",
-                  "Etapas, responsável, diagnóstico e notas internas",
-                  "Histórico com autor e hora de cada mudança",
-                  "Painel por etapa e busca, no computador e no celular",
+                  "Data limite calculada pelo fim e pelos dias de aviso",
+                  "Renovar, renegociar ou encerrar, com motivo e autor",
+                  "Linha do tempo de 12 meses e valor comprometido por mês",
+                  "Períodos anteriores guardados a cada renovação",
                 ]}
               />
             </div>
             <div className="grid content-start gap-4">
               <h2 className="text-3xl font-bold">O que vem a seguir</h2>
               <ul className="grid gap-3 text-muted-foreground">
-                <li>Orçamento com peças e mão de obra</li>
-                <li>Link para o cliente acompanhar e aprovar pelo celular</li>
-                <li>Mensagem pronta para enviar no WhatsApp</li>
-                <li>Fotos do aparelho na entrada</li>
+                <li>Aviso por e-mail antes de cada data limite</li>
+                <li>Envio do arquivo do contrato</li>
+                <li>Assinatura do plano Pro</li>
               </ul>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="mat">
-        <div className="mat-ruler" />
+      <footer className="bg-primary text-primary-foreground">
         <div className={cn(wrap, "flex flex-wrap items-center justify-between gap-6 py-10")}>
           <div>
             <p className="font-heading text-xl font-bold">Vigente</p>
-            <p className="text-white/80">Projeto de portfólio, com empresas e clientes fictícios na demonstração.</p>
+            <p>Projeto de portfólio. A empresa e os fornecedores da demonstração são fictícios.</p>
           </div>
           <a href="https://github.com/Pietro-F-Dev/Projeto" className="py-2.5 font-medium underline">
             Ver o código no GitHub

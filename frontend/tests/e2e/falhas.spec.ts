@@ -49,19 +49,19 @@ test("quem já tem conta entra pelo convite e não o perde", async ({ page, brow
   const link = await page.getByLabel("Link do convite").inputValue();
 
   const email = newEmail("duda");
-  const tech = await newPerson(browser, page);
-  await tech.goto("/cadastrar");
-  await fillSignUp(tech, "Duda", email);
-  await tech.getByRole("button", { name: "Sair" }).click();
-  await expect(tech).toHaveURL(/\/entrar$/);
+  const guest = await newPerson(browser, page);
+  await guest.goto("/cadastrar");
+  await fillSignUp(guest, "Duda", email);
+  await guest.getByRole("button", { name: "Sair" }).click();
+  await expect(guest).toHaveURL(/\/entrar$/);
 
-  await tech.goto(link);
-  await tech.getByRole("link", { name: "Entre" }).click();
+  await guest.goto(link);
+  await guest.getByRole("link", { name: "Entre" }).click();
   // Espera a troca de tela: antes disso, os campos visíveis ainda são os do cadastro.
-  await tech.getByRole("button", { name: "Entrar", exact: true }).waitFor();
-  await fillSignIn(tech, email);
-  await tech.getByRole("button", { name: "Entrar na equipe" }).click();
-  await expect(tech.getByText("Seu papel: Técnico")).toBeVisible();
+  await guest.getByRole("button", { name: "Entrar", exact: true }).waitFor();
+  await fillSignIn(guest, email);
+  await guest.getByRole("button", { name: "Entrar na equipe" }).click();
+  await expect(guest.getByText("Seu papel: Gestor")).toBeVisible();
 });
 
 test("erro de validação mantém o que foi digitado", async ({ page }) => {

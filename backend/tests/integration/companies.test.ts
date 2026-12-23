@@ -6,7 +6,7 @@ import { createCompanyWith, createUser, resetDb } from "./helpers";
 
 beforeEach(resetDb);
 
-test("criar empresa torna o usuário dono", async () => {
+test("criar empresa torna o usuário administrador", async () => {
   const user = await createUser();
   const company = await createCompany(user.id, "  TechFix  ");
   expect(company.name).toBe("TechFix");
@@ -31,7 +31,7 @@ test("usuário sem empresa não tem acesso interno", async () => {
   expect(await findActor((await createUser()).id)).toBeNull();
 });
 
-test("dono altera só a própria empresa", async () => {
+test("administrador altera só a própria empresa", async () => {
   const { actor } = await createCompanyWith("ADMIN");
   const { company: other } = await createCompanyWith("ADMIN");
   expect(await updateCompany(actor, { name: "Nova", phone: " 11 99999-0000 " })).toMatchObject({
@@ -41,7 +41,7 @@ test("dono altera só a própria empresa", async () => {
   expect((await prisma.company.findUniqueOrThrow({ where: { id: other.id } })).name).toBe("Empresa");
 });
 
-test("técnico não altera a empresa", async () => {
+test("leitor não altera a empresa", async () => {
   const { actor } = await createCompanyWith("LEITOR");
   await expect(updateCompany(actor, { name: "X" })).rejects.toMatchObject({ code: "FORBIDDEN" });
 });

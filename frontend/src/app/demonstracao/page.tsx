@@ -19,7 +19,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demonstraca
   return (
     <NarrowPage
       title="Demonstração"
-      intro="Uma assistência fictícia, com 25 ordens. Escolha com que papel quer entrar; dá para trocar depois."
+      intro="Um café fictício com 25 contratos. Escolha com que papel quer entrar; dá para trocar depois."
     >
       {notice && (
         <p role="alert" className="rounded-md bg-accent p-4 text-accent-foreground">
@@ -32,9 +32,9 @@ export default async function DemoPage({ searchParams }: PageProps<"/demonstraca
         </Link>
       ) : (
         <div className="grid gap-3">
-          <DemoButton role="ADMIN" className={button}>Entrar como dono</DemoButton>
-          <DemoButton role="GESTOR" className={button}>Entrar como atendente</DemoButton>
-          <DemoButton role="LEITOR" className={button}>Entrar como técnico</DemoButton>
+          <DemoButton role="ADMIN" className={button}>Entrar como administrador</DemoButton>
+          <DemoButton role="GESTOR" className={button}>Entrar como gestor</DemoButton>
+          <DemoButton role="LEITOR" className={button}>Entrar como leitor</DemoButton>
         </div>
       )}
     </NarrowPage>
