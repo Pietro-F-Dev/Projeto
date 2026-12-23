@@ -1,0 +1,35 @@
+name: Verificação
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: Estilo e tipos
+            comando: npm run lint && npm run typecheck
+          - nome: Regras
+            comando: npm run test:unit
+          - nome: Banco
+            comando: npm run test:integration
+          - nome: Navegador
+            comando: npx -w frontend playwright install --with-deps chromium && npm run test:e2e
+    name: ${{ matrix.nome }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: ${{ matrix.comando }}

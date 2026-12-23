@@ -1,0 +1,37 @@
+# dependências
+node_modules/
+
+# gerado ao compilar e testar
+.next/
+*.tsbuildinfo
+next-env.d.ts
+/backend/src/generated/
+test-results/
+playwright-report/
+coverage/
+
+# segredos (só o modelo, sem valores, vai para o GitHub)
+.env*
+!.env.example
+*.pem
+*.key
+
+# banco local
+.local-db*/
+
+# registros e hospedagem
+*.log
+.vercel/
+
+# material de trabalho, fica só no computador
+/docs/
+.claude/
+.superpowers/
+AGENTS.md
+CLAUDE.md
+
+# editor e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

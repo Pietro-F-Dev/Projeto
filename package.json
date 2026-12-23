@@ -1,0 +1,23 @@
+{
+  "name": "bancada",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "dev": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "db:dev": "npm run db:dev -w backend",
+    "db:migrate": "npm run db:migrate -w backend",
+    "lint": "eslint",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w frontend",
+    "test:unit": "npm run test:unit -w backend",
+    "test:integration": "npm run test:integration -w backend",
+    "test:e2e": "npm run test:e2e -w frontend"
+  },
+  "devDependencies": {
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "typescript": "^5"
+  }
+}

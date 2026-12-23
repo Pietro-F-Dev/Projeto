@@ -1,0 +1,89 @@
+import type { Metadata } from "next";
+import { NoAccess } from "@/components/no-access";
+import { roleLabels } from "@bancada/backend/domain/labels";
+import { can } from "@bancada/backend/domain/permissions";
+import { requireActor } from "@/lib/session";
+import { listPendingInvites } from "@bancada/backend/server/invites";
+import { listTeam } from "@bancada/backend/server/team";
+import { removeMemberAction, revokeInviteAction } from "./actions";
+import { ConfirmButton } from "./confirm-button";
+import { InviteForm } from "./invite-form";
+
+export const metadata: Metadata = { title: "Equipe" };
+
+const dateFormat = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Sao_Paulo",
+});
+
+const list = "divide-y rounded-lg border bg-card";
+const row = "flex items-center justify-between gap-4 p-4";
+
+export default async function TeamPage() {
+  const actor = await requireActor();
+  if (!can(actor.role, "team.manage")) return <NoAccess />;
+  const [team, invites] = await Promise.all([listTeam(actor), listPendingInvites(actor)]);
+
+  return (
+    <div className="grid grid-cols-1 gap-10">
+      <section className="grid grid-cols-1 gap-4">
+        <h1 className="text-3xl font-bold">Equipe</h1>
+        <ul className={list}>
+          {team.map((member) => (
+            <li key={member.userId} className={row}>
+              <div className="min-w-0">
+                <p className="truncate font-medium">{member.name}</p>
+                <p className="truncate text-sm text-muted-foreground">
+                  {roleLabels[member.role]} · {member.email}
+                </p>
+              </div>
+              {member.role !== "DONO" && (
+                <ConfirmButton
+                  action={removeMemberAction.bind(null, member.userId)}
+                  question={`Remover ${member.name} da equipe? O acesso termina na hora.`}
+                  label="Remover"
+                  description={`Remover ${member.name}`}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="grid grid-cols-1 gap-4">
+        <div className="grid gap-1">
+          <h2 className="text-xl font-bold">Convidar alguém</h2>
+          <p className="text-muted-foreground">
+            Crie um link e envie por onde preferir. Ele vale por 7 dias e serve para uma pessoa.
+          </p>
+        </div>
+        <InviteForm />
+      </section>
+
+      {invites.length > 0 && (
+        <section className="grid grid-cols-1 gap-4">
+          <h2 className="text-xl font-bold">Convites pendentes</h2>
+          <ul className={list}>
+            {invites.map((invite) => (
+              <li key={invite.id} className={row}>
+                <div>
+                  <p className="font-medium">{roleLabels[invite.role]}</p>
+                  <p className="text-sm text-muted-foreground">
+                    Vale até {dateFormat.format(invite.expiresAt)}
+                  </p>
+                </div>
+                <ConfirmButton
+                  action={revokeInviteAction.bind(null, invite.id)}
+                  question="Revogar este convite? O link deixa de funcionar."
+                  label="Revogar"
+                  description={`Revogar convite de ${roleLabels[invite.role].toLowerCase()}`}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

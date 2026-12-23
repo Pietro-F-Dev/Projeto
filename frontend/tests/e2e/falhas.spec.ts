@@ -1,0 +1,65 @@
+import { expect } from "@playwright/test";
+import { createCompany, fillSignIn, fillSignUp, newEmail, newPerson, PASSWORD, test } from "./helpers";
+
+test.describe("antes de o JavaScript carregar", () => {
+  test.use({ javaScriptEnabled: false });
+  test("a senha nunca vai para o endereço", async ({ page }) => {
+    for (const [path, button] of [["/entrar", "Entrar"], ["/cadastrar", "Criar conta"]]) {
+      await page.goto(path);
+      if (path === "/cadastrar") await page.getByLabel("Seu nome").fill("Ana");
+      await page.getByLabel("E-mail").fill("ana@exemplo.test");
+      await page.getByLabel("Senha").fill(PASSWORD);
+      await page.getByRole("button", { name: button }).click();
+      await page.waitForLoadState();
+      expect(page.url()).not.toContain("senha");
+    }
+  });
+});
+
+test("falha ao sair é avisada", async ({ page }) => {
+  await createCompany(page);
+  await page.route("**/api/auth/sign-out", (route) => route.fulfill({ status: 500, body: "{}" }));
+  await page.getByRole("button", { name: "Sair" }).click();
+  await expect(page.getByText("Não foi possível sair. Tente de novo.")).toBeVisible();
+  await expect(page).toHaveURL(/\/painel$/);
+});
+
+test("falha do servidor não culpa a senha", async ({ page }) => {
+  await page.route("**/api/auth/sign-in/email", (route) => route.fulfill({ status: 500, body: "{}" }));
+  await page.goto("/entrar");
+  await fillSignIn(page, "ana@exemplo.test");
+  await expect(page.getByText("Não foi possível entrar agora. Tente de novo em instantes.")).toBeVisible();
+});
+
+test("erros inesperados aparecem em português", async ({ page, context }) => {
+  await page.goto("/endereco-que-nao-existe");
+  await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
+  await createCompany(page);
+  await page.getByRole("link", { name: "Equipe" }).click();
+  await page.getByRole("button", { name: "Criar convite" }).waitFor();
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Criar convite" }).click();
+  await expect(page.getByRole("heading", { name: "Algo deu errado" })).toBeVisible();
+});
+
+test("quem já tem conta entra pelo convite e não o perde", async ({ page, browser }) => {
+  await createCompany(page);
+  await page.getByRole("link", { name: "Equipe" }).click();
+  await page.getByRole("button", { name: "Criar convite" }).click();
+  const link = await page.getByLabel("Link do convite").inputValue();
+
+  const email = newEmail("duda");
+  const tech = await newPerson(browser, page);
+  await tech.goto("/cadastrar");
+  await fillSignUp(tech, "Duda", email);
+  await tech.getByRole("button", { name: "Sair" }).click();
+  await expect(tech).toHaveURL(/\/entrar$/);
+
+  await tech.goto(link);
+  await tech.getByRole("link", { name: "Entre" }).click();
+  // Espera a troca de tela: antes disso, os campos visíveis ainda são os do cadastro.
+  await tech.getByRole("button", { name: "Entrar", exact: true }).waitFor();
+  await fillSignIn(tech, email);
+  await tech.getByRole("button", { name: "Entrar na equipe" }).click();
+  await expect(tech.getByText("Seu papel: Técnico")).toBeVisible();
+});
