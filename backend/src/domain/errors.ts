@@ -2,6 +2,7 @@ export type AppErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "INVALID"
+  | "CONFLICT"
   | "ALREADY_MEMBER"
   | "INVITE_UNAVAILABLE";
 
