@@ -35,6 +35,7 @@
   --color-mint: var(--mint);
   --color-lemon: var(--lemon);
   --color-blush: var(--blush);
+  --color-tomato: var(--tomato);
   --color-sky: var(--sky);
   --color-chart-blue: var(--chart-blue);
   --color-chart-blue-light: var(--chart-blue-light);
@@ -66,6 +67,7 @@
   --mint: oklch(0.915 0.045 155);
   --lemon: oklch(0.94 0.085 95);
   --blush: oklch(0.92 0.04 30);
+  --tomato: oklch(0.7 0.165 32);
   --sky: oklch(0.925 0.035 235);
   --chart-blue: #1a6fa8;
   --chart-blue-light: oklch(0.76 0.1 240);
@@ -154,6 +156,18 @@
   }
 }
 
+/* Área escura: os mesmos componentes, com textos claros. */
+.on-pine {
+  --foreground: oklch(1 0 0);
+  --muted-foreground: oklch(0.86 0.025 155);
+  color: var(--foreground);
+}
+/* Fundo de ponta a ponta sem sair da coluna do conteúdo nem criar rolagem lateral. */
+.full-bleed {
+  box-shadow: 0 0 0 100vmax var(--pine);
+  clip-path: inset(0 -100vmax);
+}
+
 /* Página inicial. O estado final é o normal: as animações só dizem de onde ele vem. */
 .board-hatch {
   background: repeating-linear-gradient(135deg, var(--highlight) 0 5px, oklch(0.75 0.15 85) 5px 10px);
@@ -163,6 +177,7 @@
   .step-circle { animation: step-circle 0.7s ease-out backwards; }
   .step-pick { animation: step-fade 0.25s ease-out backwards; }
   .step-rise { animation: step-rise 0.45s ease-out backwards; }
+  .bar-grow-x { animation: bar-grow-x 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   .bar-grow { animation: bar-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   [data-seen="false"] :is(.step-type, .step-circle, .step-pick, .step-rise, .bar-grow) {
     animation-play-state: paused;
@@ -172,4 +187,5 @@
 @keyframes step-circle { from { stroke-dashoffset: 1; } }
 @keyframes step-fade { from { opacity: 0; } }
 @keyframes step-rise { from { opacity: 0; translate: 0 0.75rem; } }
+@keyframes bar-grow-x { from { scale: 0 1; } }
 @keyframes bar-grow { from { scale: 1 0; } }

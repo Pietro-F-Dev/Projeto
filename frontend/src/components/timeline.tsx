@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const monthName = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
 
-/** Doze meses a partir do mês atual. Verde: vigente. Amarelo: depois da data limite. */
+/** Doze meses a partir do mês atual, para fundo escuro. Verde: vigente. Listrado: depois da data limite. */
 export function Timeline({ contracts, today }: { contracts: ContractRow[]; today: PlainDate }) {
   const start = `${today.slice(0, 7)}-01`;
   const end = addMonths(start, 12);
@@ -15,13 +15,13 @@ export function Timeline({ contracts, today }: { contracts: ContractRow[]; today
   const months = Array.from({ length: 12 }, (_, i) => addMonths(start, i));
 
   return (
-    <div>
-      <div className="relative md:ml-60">
-        <div aria-hidden="true" className="relative h-6 text-sm text-muted-foreground">
+    <div className="relative">
+      <div className="md:ml-48">
+        <div aria-hidden="true" className="relative h-7 text-xs text-muted-foreground">
           {months.map((month, i) => (
             <span
               key={month}
-              className={cn("absolute", i % 3 !== 0 && "max-md:hidden")}
+              className={cn("absolute border-l border-white/20 pb-2 pl-1.5", i % 3 !== 0 && "max-md:hidden")}
               style={{ left: `${position(month)}%` }}
             >
               {monthName.format(new Date(`${month}T00:00:00Z`)).replace(".", "")}
@@ -29,8 +29,15 @@ export function Timeline({ contracts, today }: { contracts: ContractRow[]; today
           ))}
         </div>
       </div>
-      <ul aria-label="Próximos 12 meses" className="grid gap-3">
-        {contracts.map((contract) => {
+      <div className="relative">
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-y-2 right-0 left-0 z-10 md:left-48">
+        <span className="absolute inset-y-0 w-0.5 md:bg-highlight" style={{ left: `${position(today)}%` }}>
+          <span className="absolute -top-1 -left-[5px] size-3 rounded-full bg-highlight" />
+        </span>
+      </div>
+      <ul aria-label="Próximos 12 meses" className="relative grid gap-2.5">
+        {contracts.map((contract, i) => {
+          const delay = { animationDelay: `${i * 0.05}s` };
           const from = position(contract.startsOn);
           // O último dia também conta.
           const to = position(addDays(contract.endsOn, 1));
@@ -40,33 +47,35 @@ export function Timeline({ contracts, today }: { contracts: ContractRow[]; today
             <li key={contract.id}>
               <Link
                 href={`/contratos/${contract.id}`}
-                className="grid items-center gap-1 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring md:grid-cols-[15rem_1fr] md:gap-0"
+                className="grid items-center gap-1 rounded-sm outline-none focus-visible:ring-3 hover:underline focus-visible:ring-highlight md:grid-cols-[12rem_1fr] md:gap-0"
               >
                 <span className="truncate pr-4 text-sm">
                   {contract.title}
                   <span className="sr-only">. {deadlineText(contract)}</span>
                 </span>
-                <span aria-hidden="true" className="relative block h-4 rounded-sm bg-muted">
+                <span aria-hidden="true" className="relative block h-6 overflow-hidden rounded-md bg-white/10">
                   <span
-                    className={cn("absolute inset-y-0", closing ? "bg-input" : "bg-primary")}
-                    style={{ left: `${from}%`, width: `${limit - from}%` }}
+                    className={cn("bar-grow-x absolute inset-y-0 origin-left rounded-l-md", closing ? "bg-white/35" : "bg-leaf")}
+                    style={{ left: `${from}%`, width: `${limit - from}%`, ...delay }}
                   />
                   <span
-                    className={cn("absolute inset-y-0", closing ? "bg-input" : "bg-warning")}
-                    style={{ left: `${limit}%`, width: `${to - limit}%` }}
+                    className={cn("bar-grow-x absolute inset-y-0 origin-left rounded-r-md", closing ? "bg-white/35" : "board-hatch")}
+                    style={{ left: `${limit}%`, width: `${to - limit}%`, ...delay }}
                   />
-                  <span className="absolute inset-y-[-8px] w-px bg-foreground" style={{ left: `${position(today)}%` }} />
+                  {/* No celular o nome fica em cima da barra, e a linha contínua o cortaria. */}
+                  <span className="absolute inset-y-0 w-0.5 bg-highlight ring-1 ring-pine md:hidden" style={{ left: `${position(today)}%` }} />
                 </span>
               </Link>
             </li>
           );
         })}
       </ul>
+      </div>
       <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
-        <Key className="bg-primary">Ainda dá para decidir</Key>
-        <Key className="bg-warning">Tarde demais para avisar</Key>
-        <Key className="bg-input">A encerrar</Key>
-        <Key className="h-3 w-px rounded-none bg-foreground">Hoje, {formatPlainDate(today)}</Key>
+        <Key className="bg-leaf">Ainda dá para decidir</Key>
+        <Key className="board-hatch">Tarde demais para avisar</Key>
+        <Key className="bg-white/35">A encerrar</Key>
+        <Key className="h-3 w-0.5 bg-highlight">Hoje, {formatPlainDate(today)}</Key>
       </p>
     </div>
   );
@@ -75,7 +84,7 @@ export function Timeline({ contracts, today }: { contracts: ContractRow[]; today
 function Key({ className, children }: { className: string; children: React.ReactNode }) {
   return (
     <span className="flex items-center gap-2">
-      <span aria-hidden="true" className={cn("size-2.5 rounded-full", className)} />
+      <span aria-hidden="true" className={cn("size-3 rounded-sm", className)} />
       {children}
     </span>
   );
