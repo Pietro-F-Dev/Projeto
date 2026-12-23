@@ -29,7 +29,7 @@ export async function fillSignUp(page: Page, name: string, email: string) {
 export async function fillSignIn(page: Page, email: string, password = PASSWORD) {
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(password);
-  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
 }
 
 export async function createCompany(page: Page, name = "TechFix") {

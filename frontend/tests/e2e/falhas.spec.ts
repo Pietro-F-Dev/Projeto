@@ -9,7 +9,7 @@ test.describe("antes de o JavaScript carregar", () => {
       if (path === "/cadastrar") await page.getByLabel("Seu nome").fill("Ana");
       await page.getByLabel("E-mail").fill("ana@exemplo.test");
       await page.getByLabel("Senha").fill(PASSWORD);
-      await page.getByRole("button", { name: button }).click();
+      await page.getByRole("button", { name: button, exact: true }).click();
       await page.waitForLoadState();
       expect(page.url()).not.toContain("senha");
     }

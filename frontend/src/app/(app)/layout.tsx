@@ -1,3 +1,5 @@
+import { DEMO_COMPANY_ID } from "@bancada/backend/domain/demo";
+import { DemoBanner } from "@/components/demo-banner";
 import { MainNav } from "@/components/main-nav";
 import { SignOutButton } from "@/components/sign-out-button";
 import { can } from "@bancada/backend/domain/permissions";
@@ -16,6 +18,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ];
   return (
     <>
+      {actor.companyId === DEMO_COMPANY_ID && <DemoBanner role={actor.role} />}
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
           <p className="min-w-0 truncate font-heading text-lg font-bold text-primary">{company.name}</p>

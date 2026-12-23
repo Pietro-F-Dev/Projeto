@@ -2,7 +2,7 @@ import "server-only";
 import { AppError } from "../domain/errors";
 import { isFinal, orderStatuses } from "../domain/order-status";
 import type { Actor } from "../domain/permissions";
-import { assertCan } from "./actor";
+import { assertCan, assertNotDemo } from "./actor";
 import { prisma } from "./db";
 
 export async function listTeam(actor: Actor) {
@@ -18,6 +18,7 @@ export async function listTeam(actor: Actor) {
 /** Apaga só o vínculo. A conta fica, para o histórico das ordens continuar com o nome. */
 export async function removeMember(actor: Actor, userId: string): Promise<void> {
   assertCan(actor, "team.manage");
+  assertNotDemo(actor);
   if (userId === actor.userId) throw new AppError("INVALID", "O dono não pode ser removido.");
   const { companyId } = actor;
   await prisma.$transaction(async (tx) => {

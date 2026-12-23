@@ -1,0 +1,47 @@
+import { roleLabels } from "@bancada/backend/domain/labels";
+import type { Role } from "@bancada/backend/domain/permissions";
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+const roles: Role[] = ["DONO", "ATENDENTE", "TECNICO"];
+
+export function DemoBanner({ role }: { role: Role }) {
+  return (
+    <aside aria-label="Demonstração" className="bg-accent text-accent-foreground">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 text-sm">
+        <p className="max-w-prose">
+          Você está na demonstração. Outros visitantes veem o que for escrito aqui, e tudo é restaurado
+          todo dia. Não use dados reais.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <form
+            action="/demonstracao/entrar"
+            method="post"
+            className="flex items-center gap-1"
+            aria-label="Ver como"
+          >
+            <span className="mr-1">Ver como</span>
+            {roles.map((option) => (
+              <button
+                key={option}
+                type="submit"
+                name="papel"
+                value={option}
+                aria-pressed={option === role}
+                className={cn(
+                  "h-11 rounded-md px-3 font-medium outline-none hover:bg-card/60 focus-visible:ring-3 focus-visible:ring-ring",
+                  option === role && "bg-card",
+                )}
+              >
+                {roleLabels[option]}
+              </button>
+            ))}
+          </form>
+          <Link href="/" className="font-medium underline">
+            Voltar ao início
+          </Link>
+        </div>
+      </div>
+    </aside>
+  );
+}

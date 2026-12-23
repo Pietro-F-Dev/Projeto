@@ -8,6 +8,12 @@ ordens de serviço: entrada do aparelho, etapas, responsável, diagnóstico, his
 O conserto só começa com orçamento aprovado, que chega na fase 3. Até lá, pela tela, uma ordem vai até
 "Em análise" ou segue para devolução.
 
+## Demonstração
+
+Na página inicial, **Entrar com a conta demo** abre uma assistência fictícia com 25 ordens, sem cadastro.
+Dá para trocar entre dono, atendente e técnico. Os visitantes compartilham os mesmos dados, restaurados
+na primeira entrada de cada dia. Convites, remoção de pessoas e dados da empresa ficam desativados nela.
+
 ## Organização
 
 ```

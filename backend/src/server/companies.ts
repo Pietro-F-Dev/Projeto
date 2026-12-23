@@ -3,7 +3,7 @@ import { z } from "zod";
 import { AppError } from "../domain/errors";
 import type { Actor } from "../domain/permissions";
 import { Prisma } from "../generated/prisma/client";
-import { assertCan } from "./actor";
+import { assertCan, assertNotDemo } from "./actor";
 import { prisma } from "./db";
 
 const nameSchema = z.string().trim().min(1).max(80);
@@ -39,6 +39,7 @@ export function getCompany(actor: Actor) {
 
 export async function updateCompany(actor: Actor, input: { name: string; phone?: string }) {
   assertCan(actor, "company.manage");
+  assertNotDemo(actor);
   const name = parseName(input.name);
   const phone = phoneSchema.safeParse(input.phone);
   if (!phone.success) throw new AppError("INVALID", "Informe um telefone com até 30 caracteres.");

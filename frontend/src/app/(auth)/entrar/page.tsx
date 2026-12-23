@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { SignInForm } from "@/components/auth-forms";
+import { DemoButton } from "@/components/demo-button";
 import { NarrowPage } from "@/components/narrow-page";
 
 export const metadata: Metadata = { title: "Entrar" };
@@ -15,6 +18,10 @@ export default function SignInPage() {
           Criar conta
         </Link>
       </p>
+      <div className="grid gap-3 border-t pt-6">
+        <p className="text-sm text-muted-foreground">Só quer conhecer? Não precisa de cadastro.</p>
+        <DemoButton className={cn(buttonVariants({ variant: "outline" }), "h-11 w-full text-base")} />
+      </div>
     </NarrowPage>
   );
 }
