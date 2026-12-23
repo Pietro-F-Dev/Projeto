@@ -12,7 +12,7 @@ import { createInviteAction } from "./actions";
 export function InviteForm() {
   const [state, action, pending] = useActionState(createInviteAction, {});
   return (
-    <div className="grid grid-cols-1 gap-5 rounded-lg border bg-card p-5">
+    <div className="grid grid-cols-1 gap-5 rounded-xl bg-card p-5">
       <form action={action} className="flex flex-wrap items-end gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="role">Papel</Label>

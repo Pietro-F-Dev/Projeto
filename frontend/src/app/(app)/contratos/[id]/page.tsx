@@ -16,7 +16,7 @@ import { DecisionPanel, NoteForm } from "./panels";
 
 export const metadata: Metadata = { title: "Contrato" };
 
-const card = "grid grid-cols-1 content-start gap-5 rounded-md border bg-card p-5";
+const card = "grid grid-cols-1 content-start gap-5 rounded-xl bg-card p-5";
 
 export default async function ContractPage({ params }: PageProps<"/contratos/[id]">) {
   const actor = await requireActor();

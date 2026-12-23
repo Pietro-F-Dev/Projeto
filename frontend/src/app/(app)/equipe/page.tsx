@@ -17,7 +17,7 @@ const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
 });
 
-const list = "divide-y rounded-lg border bg-card";
+const list = "divide-y rounded-xl bg-card";
 const row = "flex items-center justify-between gap-4 p-4";
 
 export default async function TeamPage() {

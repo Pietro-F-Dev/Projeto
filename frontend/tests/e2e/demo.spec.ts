@@ -39,6 +39,16 @@ test("quem já tem conta não perde a sessão", async ({ page }) => {
 test("a página inicial calcula a data limite e mostra os planos", async ({ page }) => {
   await page.goto("/");
   expect(await sideScroll(page)).toBe(0);
+  const slider = page.getByRole("slider", { name: "Arraste para andar no ano" });
+  await slider.fill("0");
+  await expect(page.getByText("1 de janeiro", { exact: true })).toBeVisible();
+  await expect(page.getByText("Nada para decidir agora")).toBeVisible();
+  await slider.fill("229");
+  await expect(page.getByText("Decidir hoje")).toBeVisible();
+  await slider.fill("230");
+  await expect(page.getByText("1 prazo perdido")).toBeVisible();
+  await page.getByRole("button", { name: "Clínica" }).click();
+  await expect(page.getByRole("list", { name: "Custo por categoria, Clínica" })).toContainText("Equipamentos, 41%");
   await page.getByLabel("O contrato termina em").fill("2099-12-31");
   await page.getByLabel("Dias de aviso").fill("60");
   await page.getByLabel("Valor por mês").fill("1.000,00");
@@ -49,7 +59,7 @@ test("a página inicial calcula a data limite e mostra os planos", async ({ page
   await page.getByRole("button", { name: "Seguro" }).click();
   await expect(page.getByLabel("Dias de aviso")).toHaveValue("45");
   await expect(page.getByRole("heading", { name: "Grátis" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Pro" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Empresa" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pro", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Empresa", exact: true })).toBeVisible();
   expect(await sideScroll(page)).toBe(0);
 });

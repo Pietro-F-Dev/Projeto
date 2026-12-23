@@ -7,7 +7,7 @@ const roles: Role[] = ["ADMIN", "GESTOR", "LEITOR"];
 
 export function DemoBanner({ role }: { role: Role }) {
   return (
-    <aside aria-label="Demonstração" className="border-b bg-muted print:hidden">
+    <aside aria-label="Demonstração" className="bg-lemon text-accent-foreground print:hidden">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 text-sm">
         <p className="max-w-prose">
           Você está na demonstração. Outros visitantes veem o que for escrito aqui, e tudo é restaurado

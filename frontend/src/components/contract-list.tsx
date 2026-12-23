@@ -5,12 +5,12 @@ import { SituationBadge } from "./situation-badge";
 
 export function ContractList({ contracts, label }: { contracts: ContractRow[]; label: string }) {
   return (
-    <ul aria-label={label} className="divide-y border-y">
+    <ul aria-label={label} className="divide-y overflow-hidden rounded-xl bg-card">
       {contracts.map((contract) => (
         <li key={contract.id}>
           <Link
             href={`/contratos/${contract.id}`}
-            className="grid gap-x-6 gap-y-2 py-4 outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring md:grid-cols-[1fr_1.2fr_10rem]  md:items-center"
+            className="grid gap-x-6 gap-y-2 px-5 py-4 outline-none hover:bg-mint/50 focus-visible:ring-3 focus-visible:ring-ring focus-visible:ring-inset sm:px-6 md:grid-cols-[1fr_1.2fr_10rem]  md:items-center"
           >
             <span className="grid min-w-0">
               <span className="font-semibold wrap-anywhere">{contract.title}</span>

@@ -43,7 +43,7 @@ export function DeadlineCalculator({ today: builtOn }: { today: PlainDate }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
       <div className="grid content-start gap-5">
         <div role="group" aria-label="Exemplos" className="flex flex-wrap gap-2">
           {examples.map((example) => (
@@ -69,12 +69,12 @@ export function DeadlineCalculator({ today: builtOn }: { today: PlainDate }) {
         <Field name="amount" label="Valor por mês, em reais" inputMode="decimal" maxLength={14} value={values.amount} onChange={change} />
       </div>
 
-      <div className="grid content-center gap-6 border-t pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
+      <div className="grid content-center gap-6 rounded-xl bg-lemon p-6 text-accent-foreground sm:p-9">
         {limit && end ? (
           <>
             <div role="status">
-              <p className="text-muted-foreground">{left < 0 ? "O prazo para avisar passou em" : "Decida até"}</p>
-              <p className="text-5xl font-semibold tracking-tight sm:text-6xl">
+              <p>{left < 0 ? "O prazo para avisar passou em" : "Decida até"}</p>
+              <p className="text-5xl font-semibold tracking-tight text-pine sm:text-7xl">
                 {formatPlainDate(limit)}
               </p>
               <p className="mt-2">
@@ -83,19 +83,19 @@ export function DeadlineCalculator({ today: builtOn }: { today: PlainDate }) {
               </p>
             </div>
             <div aria-hidden="true">
-              <div className="relative h-3 bg-warning">
+              <div className="relative h-4 overflow-hidden rounded-full bg-warning">
                 <span
                   className="absolute inset-y-0 left-0 bg-primary transition-[width] duration-500 motion-reduce:transition-none"
                   style={{ width: `${green}%` }}
                 />
               </div>
-              <div className="mt-2 flex justify-between text-sm text-muted-foreground">
+              <div className="mt-2 flex justify-between text-sm">
                 <span>Hoje</span>
                 <span>Fim, {formatPlainDate(end)}</span>
               </div>
             </div>
             {cents !== null && cents > 0 && (
-              <p className="max-w-[52ch] text-muted-foreground">
+              <p className="max-w-[52ch]">
                 Perder essa data em um contrato que renova por 12 meses compromete mais{" "}
                 <strong className="font-semibold text-foreground">{formatMoney(cents * 12)}</strong>.
               </p>

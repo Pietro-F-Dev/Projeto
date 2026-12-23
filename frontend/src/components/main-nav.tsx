@@ -12,7 +12,7 @@ export function MainNav({ links }: { links: { href: string; label: string }[] })
           key={href}
           href={href}
           aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}
-          className="px-3 py-2.5 max-sm:px-1.5 max-sm:text-sm whitespace-nowrap text-muted-foreground first:pl-0! hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-primary aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+          className="px-3 py-2.5 max-sm:px-1.5 max-sm:text-sm whitespace-nowrap text-white/75 first:pl-0! hover:text-white aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:underline aria-[current=page]:decoration-highlight aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
         >
           {label}
         </Link>

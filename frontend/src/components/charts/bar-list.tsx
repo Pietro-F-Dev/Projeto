@@ -22,7 +22,7 @@ export function BarList({ title, description, rows }: { title: string; descripti
               )}
               <span className="font-medium whitespace-nowrap tabular-nums">{text}</span>
             </span>
-            <span aria-hidden="true" className="h-2 bg-muted">
+            <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-r bg-pine/10">
               <span className={`block h-full rounded-r ${color}`} style={{ width: `${(value / max) * 100}%` }} />
             </span>
           </li>

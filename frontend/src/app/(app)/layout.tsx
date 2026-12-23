@@ -20,7 +20,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       {actor.companyId === DEMO_COMPANY_ID && <DemoBanner role={actor.role} />}
-      <header className="border-b print:hidden">
+      <header className="bg-pine text-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
           <p className="min-w-0 truncate font-semibold">{company.name}</p>
           <SignOutButton />
@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
     </>
   );
 }

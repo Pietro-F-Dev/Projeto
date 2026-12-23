@@ -6,6 +6,7 @@ import Link from "next/link";
 import { BarList } from "@/components/charts/bar-list";
 import { ColumnChart } from "@/components/charts/column-chart";
 import { Stats } from "@/components/charts/stats";
+import { Panel } from "@/components/panel";
 import { PrintButton } from "@/components/print-button";
 import { buttonVariants } from "@/components/ui/button";
 import { axisMoney, contracts, money, roundMoney, signedPercent } from "@/lib/format";
@@ -21,7 +22,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
   const decided = decisions.RENOVADO + decisions.RENEGOCIACAO + decisions.ENCERRAMENTO;
 
   return (
-    <div className="grid grid-cols-1 gap-12">
+    <div className="grid grid-cols-1 gap-8">
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <h1 className="text-2xl font-semibold">Relatório de {year}</h1>
         <div className="flex flex-wrap items-center gap-3 print:hidden">
@@ -52,32 +53,33 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
                   label: "Custo no ano",
                   value: roundMoney(totalCents),
                   note: previousCents ? `${roundMoney(previousCents)} em ${year - 1}` : undefined,
+                  tone: "pine" as const,
                 },
-                { label: "Média por mês", value: roundMoney(totalCents / 12) },
+                { label: "Média por mês", value: roundMoney(totalCents / 12), tone: "mint" as const },
               ]
             : []),
-          { label: "Contratos no ano", value: String(contractCount) },
-          { label: "Decisões registradas", value: String(decided) },
+          { label: "Contratos no ano", value: String(contractCount), tone: "mint" },
+          { label: "Decisões registradas", value: String(decided), tone: "lemon" },
         ]}
       />
 
       {contractCount === 0 && decided === 0 ? (
-        <p>Nenhum contrato em vigor em {year}.</p>
+        <p className="rounded-xl bg-card p-6">Nenhum contrato em vigor em {year}.</p>
       ) : (
         <>
           {months && (
-            <ColumnChart
+            <Panel><ColumnChart
               title="Custo por mês"
               description="Proporcional aos dias em vigor. Só entram períodos cadastrados: uma renovação futura não é prevista."
               data={months.map(({ month, cents }) => ({ month, value: cents }))}
               format={money}
               formatAxis={axisMoney}
               minTop={100}
-            />
+            /></Panel>
           )}
 
-          <div className={cn("grid grid-cols-1 gap-x-16 gap-y-12 md:grid-cols-2", suppliers && "lg:grid-cols-3")}>
-            <BarList
+          <div className={cn("grid grid-cols-1 gap-4 md:grid-cols-2", suppliers && "lg:grid-cols-3")}>
+            <Panel tone="mint"><BarList
               title={months ? "Custo por categoria" : "Contratos por categoria"}
               rows={categories.map(({ category, count, cents }) => ({
                 key: category,
@@ -85,31 +87,31 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
                 value: cents ?? count,
                 text: cents === null ? String(count) : money(cents),
               }))}
-            />
+            /></Panel>
             {suppliers && (
-              <BarList
+              <Panel tone="sky"><BarList
                 title="Maiores fornecedores"
-                rows={suppliers.map(({ name, cents }) => ({ key: name, label: name, value: cents, text: money(cents) }))}
-              />
+                rows={suppliers.map(({ name, cents }) => ({ key: name, label: name, value: cents, text: money(cents), color: "bg-chart-blue" }))}
+              /></Panel>
             )}
-            <BarList
+            <Panel tone="lemon"><BarList
               title="Decisões registradas"
               rows={[
                 { key: "RENOVADO", label: "Renovações", value: decisions.RENOVADO, text: String(decisions.RENOVADO) },
-                { key: "RENEGOCIACAO", label: "Renegociações iniciadas", value: decisions.RENEGOCIACAO, text: String(decisions.RENEGOCIACAO) },
-                { key: "ENCERRAMENTO", label: "Encerramentos", value: decisions.ENCERRAMENTO, text: String(decisions.ENCERRAMENTO) },
+                { key: "RENEGOCIACAO", label: "Renegociações iniciadas", value: decisions.RENEGOCIACAO, text: String(decisions.RENEGOCIACAO), color: "bg-warning" },
+                { key: "ENCERRAMENTO", label: "Encerramentos", value: decisions.ENCERRAMENTO, text: String(decisions.ENCERRAMENTO), color: "bg-input" },
               ]}
-            />
+            /></Panel>
           </div>
 
           {adjustments && (
-            <section className="grid grid-cols-1 gap-4">
+            <Panel><section className="grid grid-cols-1 gap-4">
               <div>
                 <h2 className="text-lg font-semibold">Reajustes nas renovações</h2>
                 <p className="text-sm text-muted-foreground">Valor antes e depois de cada período que começou em {year}.</p>
               </div>
               {adjustments.length === 0 ? (
-                <p className="border-y py-6">Nenhuma renovação com valor para comparar.</p>
+                <p className="border-t pt-4">Nenhuma renovação com valor para comparar.</p>
               ) : (
                 <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Reajustes nas renovações">
                   <table className="w-full text-left max-sm:text-sm">
@@ -141,7 +143,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
                   </table>
                 </div>
               )}
-            </section>
+            </section></Panel>
           )}
         </>
       )}

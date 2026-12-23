@@ -28,7 +28,9 @@ export function SignOutButton() {
       <Button variant="ghost" className="h-11 px-3" disabled={pending} onClick={signOut}>
         Sair
       </Button>
-      <FormError message={failed ? "Não foi possível sair. Tente de novo." : null} />
+      <span className="rounded-md bg-card px-2 has-[p:empty]:hidden">
+        <FormError message={failed ? "Não foi possível sair. Tente de novo." : null} />
+      </span>
     </span>
   );
 }

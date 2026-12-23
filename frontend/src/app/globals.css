@@ -29,6 +29,15 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-warning: var(--warning);
+  --color-pine: var(--pine);
+  --color-leaf: var(--leaf);
+  --color-highlight: var(--highlight);
+  --color-mint: var(--mint);
+  --color-lemon: var(--lemon);
+  --color-blush: var(--blush);
+  --color-sky: var(--sky);
+  --color-chart-blue: var(--chart-blue);
+  --color-chart-blue-light: var(--chart-blue-light);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -49,26 +58,36 @@
 }
 
 :root {
-  /* Quase tudo é branco e tinta. Cor só com significado: verde vigente, amarelo decidir, vermelho passou. */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.22 0.015 155);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.015 155);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.015 155);
-  --primary: oklch(0.42 0.09 155);
+  /* Paleta do Vigente: pinho, folha, menta, marca-texto, tomate e petróleo.
+     Verde é o que está vigente, amarelo pede decisão, vermelho passou do prazo. */
+  --pine: oklch(0.29 0.055 162);
+  --leaf: oklch(0.76 0.135 155);
+  --highlight: oklch(0.86 0.165 92);
+  --mint: oklch(0.915 0.045 155);
+  --lemon: oklch(0.94 0.085 95);
+  --blush: oklch(0.92 0.04 30);
+  --sky: oklch(0.925 0.035 235);
+  --chart-blue: #1a6fa8;
+  --chart-blue-light: oklch(0.76 0.1 240);
+  --background: oklch(0.957 0.018 155);
+  --foreground: oklch(0.24 0.035 162);
+  --card: oklch(0.995 0.003 155);
+  --card-foreground: oklch(0.24 0.035 162);
+  --popover: oklch(0.995 0.003 155);
+  --popover-foreground: oklch(0.24 0.035 162);
+  --primary: oklch(0.47 0.105 158);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.965 0.006 155);
-  --secondary-foreground: oklch(0.22 0.015 155);
-  --muted: oklch(0.965 0.005 155);
-  --muted-foreground: oklch(0.49 0.015 155);
-  --accent: oklch(0.965 0.045 95);
-  --accent-foreground: oklch(0.3 0.04 95);
-  --warning: oklch(0.8 0.15 85);
-  --destructive: oklch(0.53 0.19 28);
-  --border: oklch(0.92 0.005 155);
-  --input: oklch(0.76 0.01 155);
-  --ring: oklch(0.55 0.11 155);
+  --secondary: oklch(0.93 0.03 155);
+  --secondary-foreground: oklch(0.29 0.055 162);
+  --muted: oklch(0.935 0.018 155);
+  --muted-foreground: oklch(0.45 0.03 160);
+  --accent: oklch(0.94 0.085 95);
+  --accent-foreground: oklch(0.31 0.05 95);
+  --warning: oklch(0.79 0.155 82);
+  --destructive: oklch(0.53 0.185 30);
+  --border: oklch(0.89 0.02 155);
+  --input: oklch(0.74 0.03 155);
+  --ring: oklch(0.6 0.12 158);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -135,18 +154,22 @@
   }
 }
 
-/* Página inicial: a linha de hoje atravessa o ano uma vez. Sem movimento, fica no lugar final. */
+/* Página inicial. O estado final é o normal: as animações só dizem de onde ele vem. */
+.board-hatch {
+  background: repeating-linear-gradient(135deg, var(--highlight) 0 5px, oklch(0.75 0.15 85) 5px 10px);
+}
 @media (prefers-reduced-motion: no-preference) {
-  .planner-today {
-    animation: planner-sweep 2.4s ease-out backwards;
+  .step-type { animation: step-type 0.6s steps(18) backwards; }
+  .step-circle { animation: step-circle 0.7s ease-out backwards; }
+  .step-pick { animation: step-fade 0.25s ease-out backwards; }
+  .step-rise { animation: step-rise 0.45s ease-out backwards; }
+  .bar-grow { animation: bar-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  [data-seen="false"] :is(.step-type, .step-circle, .step-pick, .step-rise, .bar-grow) {
+    animation-play-state: paused;
   }
-  .planner-flag {
-    animation: planner-flag 0.4s 2.2s ease-out backwards;
-  }
 }
-@keyframes planner-sweep {
-  from { left: 0; }
-}
-@keyframes planner-flag {
-  from { opacity: 0; }
-}
+@keyframes step-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes step-circle { from { stroke-dashoffset: 1; } }
+@keyframes step-fade { from { opacity: 0; } }
+@keyframes step-rise { from { opacity: 0; translate: 0 0.75rem; } }
+@keyframes bar-grow { from { scale: 1 0; } }

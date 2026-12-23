@@ -84,7 +84,7 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
       {contracts.length > 0 ? (
         <ContractList contracts={contracts} label="Contratos" />
       ) : (
-        !filtered && <p className="rounded-md border border-dashed bg-card p-6">Nenhum contrato em andamento.</p>
+        !filtered && <p className="rounded-xl bg-card p-6">Nenhum contrato em andamento.</p>
       )}
       {!filtered && (
         <p>

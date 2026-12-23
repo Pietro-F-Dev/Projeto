@@ -159,7 +159,7 @@ function Form({ people, contract, onRestart }: Props & { onRestart: () => void }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid grid-cols-1 gap-5 rounded-md border bg-card p-5">
+    <section className="grid grid-cols-1 gap-5 rounded-xl bg-card p-5">
       <h2 className="text-lg font-semibold">{title}</h2>
       {children}
     </section>

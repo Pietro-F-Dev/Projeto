@@ -46,7 +46,7 @@ export function Timeline({ contracts, today }: { contracts: ContractRow[]; today
                   {contract.title}
                   <span className="sr-only">. {deadlineText(contract)}</span>
                 </span>
-                <span aria-hidden="true" className="relative block h-3 bg-muted">
+                <span aria-hidden="true" className="relative block h-4 rounded-sm bg-muted">
                   <span
                     className={cn("absolute inset-y-0", closing ? "bg-input" : "bg-primary")}
                     style={{ left: `${from}%`, width: `${limit - from}%` }}
