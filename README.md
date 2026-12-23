@@ -3,8 +3,10 @@
 Sistema de ordens de serviço para assistências técnicas de celulares e eletrônicos. Projeto de
 portfólio, com dados fictícios.
 
-**Situação:** fase 1 de 5. Já existem cadastro, empresa, equipe por convite e permissões por papel.
-As ordens de serviço chegam na fase 2.
+**Situação:** fase 2 de 5. Já existem cadastro, empresa, equipe por convite, permissões por papel e as
+ordens de serviço: entrada do aparelho, etapas, responsável, diagnóstico, histórico, painel e busca.
+O conserto só começa com orçamento aprovado, que chega na fase 3. Até lá, pela tela, uma ordem vai até
+"Em análise" ou segue para devolução.
 
 ## Organização
 
@@ -15,8 +17,8 @@ As ordens de serviço chegam na fase 2.
 │   ├── src/lib/         sessão e utilidades
 │   └── tests/           testes no navegador
 └── backend/           regras e dados
-    ├── src/domain/      permissões e erros
-    ├── src/server/      login, empresa, convites e equipe
+    ├── src/domain/      permissões, etapas da ordem e erros
+    ├── src/server/      login, empresa, equipe, clientes e ordens
     ├── prisma/          tabelas e migrações
     └── tests/           testes de regras e de banco
 ```
@@ -56,7 +58,10 @@ teste de navegador usa o Edge já instalado. Em outros sistemas, rode antes
 - **Empresas isoladas:** todo serviço recebe a empresa a partir da sessão, nunca do navegador.
 - **Permissão no servidor:** cada página e serviço confere o papel, lido do banco a cada requisição.
 - **Convites:** o banco guarda só o resumo do código, e abrir o link não o consome.
-- **Disputas resolvidas no banco:** campos únicos e atualizações condicionais evitam duplicidade.
+- **Disputas resolvidas no banco:** campos únicos e atualizações condicionais evitam duplicidade. Se
+  duas pessoas alteram a mesma ordem, a segunda é avisada para recarregar.
+- **Etapas numa tabela:** o que não está nela é proibido, e os testes conferem os 64 pares.
+- **Contato protegido:** para o técnico, o telefone do cliente nem sai do banco.
 
 ## Tecnologias
 

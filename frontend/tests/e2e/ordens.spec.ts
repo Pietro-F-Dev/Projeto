@@ -93,3 +93,34 @@ test("ordem que não existe mostra página não encontrada", async ({ page }) =>
     await expect(page.getByRole("heading", { name: "Página não encontrada" })).toBeVisible();
   }
 });
+
+test("painel, lista e busca encontram a ordem", async ({ page }) => {
+  await createCompany(page);
+  await expect(page.getByText("Nenhuma ordem em andamento.")).toBeVisible();
+  await openOrder(page);
+  await page.getByRole("link", { name: "Painel" }).click();
+  await expect(page.getByRole("heading", { name: "Recebido" })).toBeVisible();
+  const card = page.getByRole("link", { name: /nº 1/ });
+  await expect(card).toContainText("João Conceição");
+  expect(await sideScroll(page)).toBe(0);
+
+  await page.getByRole("link", { name: "Ordens", exact: true }).click();
+  await expect(card).toBeVisible();
+  expect(await sideScroll(page)).toBe(0);
+  await page.getByLabel("Buscar ordem").fill("conceicao");
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await expect(page.getByText("1 ordem encontrada")).toBeVisible();
+  await expect(card).toBeVisible();
+  expect(page.url()).not.toContain("conceicao");
+  await page.getByLabel("Buscar ordem").fill("notebook");
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await expect(page.getByText("Nenhuma ordem encontrada")).toBeVisible();
+  await page.getByRole("button", { name: "Limpar busca" }).click();
+  await expect(card).toBeVisible();
+
+  await page.getByLabel("Etapa").selectOption({ label: "Entregue" });
+  await page.getByRole("button", { name: "Filtrar" }).click();
+  await expect(page.getByText("Nenhuma ordem por aqui.")).toBeVisible();
+  await expect(page).toHaveURL(/etapa=ENTREGUE/);
+  await card.waitFor({ state: "detached" });
+});

@@ -2,6 +2,7 @@
 
 import type { OrderStatus } from "@bancada/backend/domain/order-status";
 import { findCustomers } from "@bancada/backend/server/customers";
+import { searchOrders } from "@bancada/backend/server/order-search";
 import {
   addNote,
   assignOrder,
@@ -88,4 +89,13 @@ export async function saveDiagnosisAction(number: number, _: ActionState, form: 
 export async function addNoteAction(number: number, _: ActionState, form: FormData) {
   const actor = await requireActor();
   return change(number, () => addNote(actor, number, text(form, "note")));
+}
+
+export type SearchState = ActionState & { result?: Awaited<ReturnType<typeof searchOrders>> };
+
+export async function searchOrdersAction(_: SearchState, form: FormData): Promise<SearchState> {
+  const actor = await requireActor();
+  const query = text(form, "query").trim();
+  // Busca vazia volta para a lista normal.
+  return query ? { result: await searchOrders(actor, { query }) } : {};
 }

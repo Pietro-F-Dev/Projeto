@@ -10,13 +10,14 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const company = await getCompany(actor);
   const links = [
     { href: "/painel", label: "Painel" },
+    { href: "/ordens", label: "Ordens" },
     ...(can(actor.role, "team.manage") ? [{ href: "/equipe", label: "Equipe" }] : []),
     ...(can(actor.role, "company.manage") ? [{ href: "/empresa", label: "Empresa" }] : []),
   ];
   return (
     <>
       <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-4 py-2">
           <p className="min-w-0 truncate font-heading text-lg font-bold text-primary">{company.name}</p>
           <SignOutButton />
           <div className="w-full sm:order-1">
@@ -24,7 +25,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">{children}</main>
     </>
   );
 }
