@@ -46,6 +46,10 @@ export function addMonths(date: PlainDate, months: number): PlainDate {
 
 /** Fim do período seguinte, com a mesma duração: um ano vira mais um ano. */
 export function nextPeriodEnd(startsOn: PlainDate, endsOn: PlainDate): PlainDate {
+  // Um ano escrito como 01/01 a 01/01.
+  const years = Number(endsOn.slice(0, 4)) - Number(startsOn.slice(0, 4));
+  if (years > 0 && startsOn.slice(5) === endsOn.slice(5)) return addMonths(endsOn, years * 12);
+
   const nextStart = addDays(endsOn, 1);
   const months =
     (Number(nextStart.slice(0, 4)) - Number(startsOn.slice(0, 4))) * 12 +

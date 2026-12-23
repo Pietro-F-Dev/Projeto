@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { beforeEach, expect, test } from "vitest";
+import { DEMO_COMPANY_ID, demoPeople } from "../../src/domain/demo";
 import type { Actor } from "../../src/domain/permissions";
 import {
   addNote,
@@ -8,7 +9,9 @@ import {
   getContract,
   updateContract,
 } from "../../src/server/contracts";
+import { listContracts } from "../../src/server/contract-search";
 import { prisma } from "../../src/server/db";
+import { enterDemo } from "../../src/server/demo";
 import { listAssignees, removeMember } from "../../src/server/team";
 import { addContract, contractInput, createCompanyWith, joinCompany, resetDb } from "./helpers";
 
@@ -154,7 +157,7 @@ test("renovar abre outro período e guarda o anterior", async () => {
   ).rejects.toMatchObject({ code: "INVALID" });
 });
 
-test("encerrar exige motivo e pode ser desfeito até o fim", async () => {
+test("encerrar exige motivo e pode ser desfeito", async () => {
   const { admin, id } = await setup();
   await expect(decideContract(admin, id, { action: "ENCERRAR", version: 1, reason: " " }, now)).rejects.toMatchObject({ code: "INVALID" });
   await decideContract(admin, id, { action: "ENCERRAR", version: 1, reason: "Mudança de endereço" }, now);
@@ -164,11 +167,13 @@ test("encerrar exige motivo e pode ser desfeito até o fim", async () => {
 
   await decideContract(admin, id, { action: "ENCERRAR", version: 3, reason: "Agora sim" }, now);
   const later = new Date("2028-01-01T15:00:00Z");
-  expect(await getContract(admin, id, later)).toMatchObject({ situation: "ENCERRADO", actions: [] });
-  await expect(decideContract(admin, id, { action: "REABRIR", version: 4 }, later)).rejects.toMatchObject({ code: "INVALID" });
+  expect(await getContract(admin, id, later)).toMatchObject({ situation: "ENCERRADO", actions: ["REABRIR"] });
   await expect(updateContract(admin, id, 4, contractInput(), later)).rejects.toMatchObject({ code: "INVALID" });
   await addNote(admin, id, "Chaves devolvidas");
   expect((await getContract(admin, id, later)).events[0].text).toBe("Chaves devolvidas");
+  // Encerrar por engano um contrato que já terminou também tem volta.
+  await decideContract(admin, id, { action: "REABRIR", version: 4 }, later);
+  expect(await getContract(admin, id, later)).toMatchObject({ situation: "VENCIDO" });
 });
 
 test("remover alguém da equipe solta os contratos e mantém o histórico", async () => {
@@ -193,4 +198,45 @@ test("não entrega o contrato a quem está sendo removido naquele instante", asy
     await new Promise((resolve) => setTimeout(resolve, 400));
   });
   expect(await creating).toMatchObject({ code: "INVALID" });
+});
+
+test("reenviar com correção depois de uma resposta perdida avisa, em vez de fingir que salvou", async () => {
+  const { actor } = await createCompanyWith("ADMIN");
+  const requestId = randomUUID();
+  await createContract(actor, requestId, contractInput({ amount: "500" }));
+  await expect(createContract(actor, requestId, contractInput({ amount: "650" }))).rejects.toMatchObject({ code: "CONFLICT" });
+  expect(await prisma.contract.count()).toBe(1);
+});
+
+test("renovação por engano pode ser desfeita, e o início não invade o período anterior", async () => {
+  const { admin, id } = await setup();
+  await decideContract(admin, id, { action: "RENOVAR", version: 1, endsOn: "2028-12-31", amount: "9.000" }, now);
+  await expect(updateContract(admin, id, 2, contractInput(), now)).rejects.toMatchObject({ code: "INVALID" });
+  await decideContract(admin, id, { action: "DESFAZER_RENOVACAO", version: 2 }, now);
+  expect(await getContract(admin, id, now)).toMatchObject({
+    startsOn: "2027-01-01",
+    endsOn: "2027-12-31",
+    decideBy: "2027-11-01",
+    money: { amountCents: 320000 },
+    periods: [],
+    actions: ["RENOVAR", "RENEGOCIAR", "ENCERRAR"],
+  });
+  // Depois que o novo período começa, não há mais o que desfazer.
+  await decideContract(admin, id, { action: "RENOVAR", version: 3, endsOn: "2028-12-31", amount: "" }, now);
+  const later = new Date("2028-02-01T15:00:00Z");
+  await expect(decideContract(admin, id, { action: "DESFAZER_RENOVACAO", version: 4 }, later)).rejects.toMatchObject({ code: "INVALID" });
+});
+
+test("caractere nulo não derruba o cadastro nem a busca", async () => {
+  const { actor } = await createCompanyWith("ADMIN");
+  const { id } = await addContract(actor, { title: "Alu\0guel", notes: "a\0b" });
+  expect(await getContract(actor, id, now)).toMatchObject({ title: "Aluguel", notes: "ab" });
+  expect((await listContracts(actor, { query: "\0" }, now)).total).toBe(1);
+});
+
+test("a demonstração pública não aceita links", async () => {
+  await enterDemo("ADMIN");
+  const demo: Actor = { userId: demoPeople.ADMIN.id, companyId: DEMO_COMPANY_ID, role: "ADMIN" };
+  await expect(addContract(demo, { documentUrl: "https://exemplo.test" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  await addContract(demo);
 });

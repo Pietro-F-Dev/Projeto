@@ -61,6 +61,12 @@ test("leitor não recebe valores no painel nem na lista", async () => {
   expect(JSON.stringify([dashboard, await listContracts(reader, {}, now)])).not.toMatch(/amount|320000/i);
 });
 
+test("encerrados saem da lista comum, mas a busca os encontra", async () => {
+  const admin = await setup();
+  expect(titles((await listContracts(admin, {}, now)).contracts)).not.toContain("Encerrado");
+  expect(titles((await listContracts(admin, { query: "encerrado" }, now)).contracts)).toEqual(["Encerrado"]);
+});
+
 test("busca por nome e fornecedor, com símbolos como texto", async () => {
   const admin = await setup();
   const find = async (query: string) => titles((await listContracts(admin, { query }, now)).contracts);

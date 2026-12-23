@@ -84,7 +84,16 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
       {contracts.length > 0 ? (
         <ContractList contracts={contracts} label="Contratos" />
       ) : (
-        !filtered && <p className="rounded-md border border-dashed bg-card p-6">Nenhum contrato cadastrado.</p>
+        !filtered && <p className="rounded-md border border-dashed bg-card p-6">Nenhum contrato em andamento.</p>
+      )}
+      {!filtered && (
+        <p>
+          Contratos já encerrados ficam em{" "}
+          <Link href="/contratos?situacao=ENCERRADO" className="font-medium text-primary underline">
+            Encerrados
+          </Link>
+          .
+        </p>
       )}
       {pages > 1 && (
         <nav aria-label="Páginas" className="flex flex-wrap items-center gap-3">

@@ -36,6 +36,8 @@ test("sugere o próximo período com a mesma duração", () => {
   expect(nextPeriodEnd("2026-01-01", "2026-12-31")).toBe("2027-12-31");
   expect(nextPeriodEnd("2026-03-15", "2026-09-14")).toBe("2027-03-14");
   expect(nextPeriodEnd("2027-03-01", "2028-02-29")).toBe("2029-02-28");
+  // Muita gente escreve um ano como 01/01 a 01/01.
+  expect(nextPeriodEnd("2026-01-01", "2027-01-01")).toBe("2028-01-01");
   expect(nextPeriodEnd("2026-01-01", "2026-01-10")).toBe("2026-01-20");
 });
 

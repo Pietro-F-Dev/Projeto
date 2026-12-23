@@ -133,8 +133,33 @@ test("decisão repetida sobre versão antiga mantém o motivo escrito", async ({
   await other.getByRole("button", { name: "Marcar renegociação" }).click();
   await expect(other.getByText("Em renegociação")).toBeVisible();
   await page.getByRole("button", { name: "Confirmar encerramento" }).click();
-  await expect(page.getByText(/Outra pessoa alterou este contrato/)).toBeVisible();
+  await expect(page.getByText(/O contrato mudou desde que você abriu/)).toBeVisible();
+  await expect(page.getByLabel("Motivo do encerramento")).toHaveValue("Vamos mudar");
+  await page.getByRole("button", { name: "Usar os dados atuais" }).click();
   await expect(page.getByLabel("Motivo do encerramento")).toHaveValue("Vamos mudar");
   await page.getByRole("button", { name: "Confirmar encerramento" }).click();
   await expect(page.getByTestId("situacao")).toHaveText("A encerrar");
+});
+
+test("renovar não usa valor antigo depois que um colega o mudou", async ({ page, context }) => {
+  await createCompany(page);
+  await addContract(page);
+  const other = await context.newPage();
+  await other.goto(`${page.url()}/editar`);
+  await page.getByRole("button", { name: "Renovar" }).click();
+  await other.getByLabel("Valor em reais").fill("4.000,00");
+  await other.getByRole("button", { name: "Salvar alterações" }).click();
+  await expect(other.getByText(/4\.000,00 por mês/)).toBeVisible();
+  // A nota atualiza a página, mas o formulário aberto ainda é o antigo.
+  await page.getByLabel("Nova nota").fill("Oi");
+  await page.getByRole("button", { name: "Adicionar nota" }).click();
+  await expect(page.getByText(/4\.000,00 por mês/)).toBeVisible();
+  await expect(page.getByText(/O contrato mudou desde que você abriu/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirmar renovação" })).toBeDisabled();
+  await page.getByRole("button", { name: "Usar os dados atuais" }).click();
+  await expect(page.getByLabel("Novo valor")).toHaveValue("4000,00");
+  await page.getByRole("button", { name: "Confirmar renovação" }).click();
+  await page.getByRole("button", { name: "Desfazer renovação" }).click();
+  await page.getByRole("button", { name: "Confirmar", exact: true }).click();
+  await expect(page.getByTestId("situacao")).toHaveText("Decidir em breve");
 });

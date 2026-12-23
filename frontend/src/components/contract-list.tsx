@@ -10,7 +10,7 @@ export function ContractList({ contracts, label }: { contracts: ContractRow[]; l
         <li key={contract.id}>
           <Link
             href={`/contratos/${contract.id}`}
-            className="grid gap-x-6 gap-y-2 p-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring md:grid-cols-[1.2fr_1.5fr_auto] md:items-center"
+            className="grid gap-x-6 gap-y-2 p-4 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring md:grid-cols-[1fr_1.2fr_10rem] xl:grid-cols-[1fr_1.2fr_17rem] md:items-center"
           >
             <span className="grid min-w-0">
               <span className="text-lg font-semibold wrap-anywhere">{contract.title}</span>

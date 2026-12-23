@@ -63,8 +63,8 @@ export function Timeline({ contracts, today }: { contracts: ContractRow[]; today
         })}
       </ul>
       <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        <Key className="bg-primary">Dá para decidir</Key>
-        <Key className="bg-accent">Prazo de aviso já passou</Key>
+        <Key className="bg-primary">Ainda dá para decidir</Key>
+        <Key className="bg-accent">Tarde demais para avisar</Key>
         <Key className="bg-input">A encerrar</Key>
         <Key className="w-0.5 bg-foreground">Hoje, {formatPlainDate(today)}</Key>
       </p>

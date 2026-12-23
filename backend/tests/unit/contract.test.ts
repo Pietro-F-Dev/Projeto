@@ -36,8 +36,9 @@ test("renegociar não esconde o prazo, e encerrar tira da lista", () => {
 test("decisões possíveis em cada momento", () => {
   expect(availableDecisions("DECIDIR", "NENHUMA")).toEqual(["RENOVAR", "RENEGOCIAR", "ENCERRAR"]);
   expect(availableDecisions("VENCIDO", "RENEGOCIAR")).toEqual(["RENOVAR", "ENCERRAR"]);
+  expect(availableDecisions("EM_DIA", "NENHUMA", true)).toEqual(["RENOVAR", "RENEGOCIAR", "ENCERRAR", "DESFAZER_RENOVACAO"]);
   expect(availableDecisions("ENCERRANDO", "ENCERRAR")).toEqual(["REABRIR"]);
-  expect(availableDecisions("ENCERRADO", "ENCERRAR")).toEqual([]);
+  expect(availableDecisions("ENCERRADO", "ENCERRAR")).toEqual(["REABRIR"]);
 });
 
 test("lê valores como se escreve no Brasil", () => {

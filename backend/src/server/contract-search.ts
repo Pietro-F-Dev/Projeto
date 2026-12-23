@@ -77,7 +77,10 @@ export async function listContracts(
 ) {
   const today = todayInSaoPaulo(now);
   const text = searchable((input.query ?? "").slice(0, 100));
+  const filtered = Boolean(text || input.situation || input.category || input.mine);
   const where: Prisma.ContractWhereInput = {
+    // Sem filtro, os encerrados não tomam o lugar do que ainda corre.
+    ...(!filtered && { NOT: whereSituation("ENCERRADO", today) }),
     ...(input.situation && whereSituation(input.situation, today)),
     companyId: actor.companyId,
     category: input.category,
@@ -108,12 +111,14 @@ export async function getDashboard(actor: Actor, now = new Date()) {
   };
   const running = { startsOn: { lte: toDate(today) }, endsOn: { gte: toDate(today) } };
   const seesMoney = can(actor.role, "contract.viewAmount");
-  const [registered, urgentTotal, urgent, timeline, active, current, earlier] = await Promise.all([
+  const timelineWhere: Prisma.ContractWhereInput = { companyId, endsOn: { gte: toDate(today) } };
+  const [registered, urgentTotal, urgent, timelineTotal, timeline, active, current, earlier] = await Promise.all([
     prisma.contract.count({ where: { companyId } }),
     prisma.contract.count({ where: urgentWhere }),
     prisma.contract.findMany({ where: urgentWhere, select: rowFields, orderBy: order, take: URGENT_LIMIT }),
+    prisma.contract.count({ where: timelineWhere }),
     prisma.contract.findMany({
-      where: { companyId, endsOn: { gte: toDate(today) } },
+      where: timelineWhere,
       select: rowFields,
       orderBy: order,
       take: TIMELINE_LIMIT,
@@ -136,6 +141,7 @@ export async function getDashboard(actor: Actor, now = new Date()) {
     active,
     urgentTotal,
     urgent: urgent.map((contract) => toRow(contract, today)),
+    timelineTotal,
     timeline: timeline.map((contract) => toRow(contract, today)),
     /** Quanto os contratos vigentes custam por mês. Os anuais entram divididos por 12. */
     monthlyCents: seesMoney

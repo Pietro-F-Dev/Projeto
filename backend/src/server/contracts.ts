@@ -11,6 +11,7 @@ import {
   type DecisionAction,
 } from "../domain/contract";
 import { addDays, formatPlainDate, parsePlainDate, todayInSaoPaulo, type PlainDate } from "../domain/dates";
+import { isDemoUser } from "../domain/demo";
 import { AppError } from "../domain/errors";
 import { parseMoney } from "../domain/money";
 import { can, type Actor } from "../domain/permissions";
@@ -83,7 +84,7 @@ function parseUrl(value: unknown): string | null {
   return text;
 }
 
-function parseContract(input: ContractInput) {
+function parseContract(actor: Actor, input: ContractInput) {
   const title = requiredText(input.title, 100, "Informe o nome do contrato, com até 100 caracteres.");
   const supplier = requiredText(input.supplier, 100, "Informe o fornecedor, com até 100 caracteres.");
   if (!categories.includes(input.category)) throw invalid("Escolha a categoria.");
@@ -94,6 +95,10 @@ function parseContract(input: ContractInput) {
   const { noticeDays } = input;
   if (!Number.isInteger(noticeDays) || noticeDays < 0 || noticeDays > 365)
     throw invalid("Os dias de aviso vão de 0 a 365.");
+  const documentUrl = parseUrl(input.documentUrl);
+  // Qualquer visitante abre a demonstração: um link ali poderia levar os outros a um golpe.
+  if (documentUrl && isDemoUser(actor.userId))
+    throw new AppError("FORBIDDEN", "Links de documento ficam desativados na demonstração.");
   return {
     title,
     supplier,
@@ -106,7 +111,7 @@ function parseContract(input: ContractInput) {
     decideBy: toDate(decideBy(endsOn, noticeDays)),
     autoRenews: input.autoRenews === true,
     ownerId: input.ownerId || null,
-    documentUrl: parseUrl(input.documentUrl),
+    documentUrl,
     notes: optionalText(input.notes, 2000, "As observações podem ter até 2000 caracteres."),
     search: searchable(`${title} ${supplier}`),
   };
@@ -128,7 +133,7 @@ export async function createContract(
   assertCan(actor, "contract.manage");
   const { companyId, userId } = actor;
   requiredText(requestId, 100, "Recarregue a página e tente de novo.");
-  const data = parseContract(input);
+  const data = parseContract(actor, input);
   try {
     return await prisma.$transaction(async (tx) => {
       await assertMember(tx, companyId, data.ownerId);
@@ -146,10 +151,16 @@ export async function createContract(
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
     // O mesmo envio chegou duas vezes: devolve o contrato que já foi criado.
-    return prisma.contract.findUniqueOrThrow({
+    const saved = await prisma.contract.findUniqueOrThrow({
       where: { companyId_requestId: { companyId, requestId } },
-      select: { id: true },
     });
+    // A resposta se perdeu e a pessoa corrigiu algo antes de reenviar: não dá para fingir que salvou.
+    if (changedFields(saved, data).length > 0)
+      throw new AppError(
+        "CONFLICT",
+        "O envio anterior já tinha salvado este contrato, com os dados de antes. Abra-o em Contratos para corrigir.",
+      );
+    return { id: saved.id };
   }
 }
 
@@ -188,7 +199,9 @@ export async function getContract(actor: Actor, id: string, now = new Date()) {
   if (!contract) throw notFound();
   const { amountCents, documentUrl, periods, events, ...rest } = contract;
   const dates = { endsOn: toPlain(contract.endsOn), decideBy: toPlain(contract.decideBy) };
-  const situation = getSituation({ decision: contract.decision, ...dates }, todayInSaoPaulo(now));
+  const today = todayInSaoPaulo(now);
+  const situation = getSituation({ decision: contract.decision, ...dates }, today);
+  const renewedAhead = periods.length > 0 && toPlain(contract.startsOn) > today;
   return {
     ...rest,
     ...dates,
@@ -201,7 +214,7 @@ export async function getContract(actor: Actor, id: string, now = new Date()) {
       endsOn: toPlain(period.endsOn),
     })),
     events: events.map(({ author, ...event }) => ({ ...event, authorName: author.name })),
-    actions: can(actor.role, "contract.manage") ? availableDecisions(situation, contract.decision) : [],
+    actions: can(actor.role, "contract.manage") ? availableDecisions(situation, contract.decision, renewedAhead) : [],
   };
 }
 
@@ -258,6 +271,14 @@ const fieldNames = {
   notes: "observações",
 } as const;
 
+function changedFields(contract: Prisma.ContractModel, data: ReturnType<typeof parseContract>) {
+  const fields = Object.keys(fieldNames) as (keyof typeof fieldNames)[];
+  return fields.filter((field) => contract[field]?.valueOf() !== data[field]?.valueOf());
+}
+
+const lastPeriod = (tx: Tx, contractId: string) =>
+  tx.contractPeriod.findFirst({ where: { contractId }, orderBy: { startsOn: "desc" } });
+
 export async function updateContract(
   actor: Actor,
   id: string,
@@ -266,12 +287,16 @@ export async function updateContract(
   now = new Date(),
 ): Promise<void> {
   assertCan(actor, "contract.manage");
-  const data = parseContract(input);
+  const data = parseContract(actor, input);
   await changeContract(actor, id, version, async (contract, tx) => {
     if (situationOf(contract, now) === "ENCERRADO") throw invalid("Este contrato já foi encerrado.");
-    const fields = Object.keys(fieldNames) as (keyof typeof fieldNames)[];
-    const changed = fields.filter((field) => contract[field]?.valueOf() !== data[field]?.valueOf());
+    const changed = changedFields(contract, data);
     if (changed.length === 0) return null;
+    if (changed.includes("startsOn")) {
+      const previous = await lastPeriod(tx, id);
+      if (previous && data.startsOn <= previous.endsOn)
+        throw invalid(`O início precisa ser depois de ${formatPlainDate(toPlain(previous.endsOn))}, fim do período anterior.`);
+    }
     if (changed.includes("ownerId")) await assertMember(tx, actor.companyId, data.ownerId);
     // Só os nomes dos campos: o leitor vê o histórico, mas não os valores.
     const text = changed.map((field) => fieldNames[field]).join(", ");
@@ -288,7 +313,9 @@ export async function decideContract(
   assertCan(actor, "contract.manage");
   const { action } = input;
   await changeContract(actor, id, input.version, async (contract, tx) => {
-    const allowed = availableDecisions(situationOf(contract, now), contract.decision);
+    const previous = await lastPeriod(tx, id);
+    const renewedAhead = previous !== null && toPlain(contract.startsOn) > todayInSaoPaulo(now);
+    const allowed = availableDecisions(situationOf(contract, now), contract.decision, renewedAhead);
     if (!decisionActions.includes(action) || !allowed.includes(action))
       throw invalid("Esta decisão não está disponível agora.");
 
@@ -296,6 +323,21 @@ export async function decideContract(
     if (action === "RENEGOCIAR")
       return { data: { decision: "RENEGOCIAR" }, event: { type: "RENEGOCIACAO", text: reason } };
     if (action === "REABRIR") return { data: { decision: "NENHUMA" }, event: { type: "REABERTO", text: reason } };
+    if (action === "DESFAZER_RENOVACAO" && previous) {
+      await tx.contractPeriod.delete({ where: { id: previous.id } });
+      const { startsOn, endsOn, amountCents, billing } = previous;
+      return {
+        data: {
+          decision: "NENHUMA",
+          startsOn,
+          endsOn,
+          amountCents,
+          billing,
+          decideBy: toDate(decideBy(toPlain(endsOn), contract.noticeDays)),
+        },
+        event: { type: "EDITADO", text: `Renovação desfeita.${reason ? ` ${reason}` : ""}` },
+      };
+    }
     if (action === "ENCERRAR") {
       if (!reason) throw invalid("Explique por que o contrato será encerrado.");
       return { data: { decision: "ENCERRAR" }, event: { type: "ENCERRAMENTO", text: reason } };

@@ -1,9 +1,9 @@
 "use client";
 
 import { decideBy } from "@vigente/backend/domain/contract";
-import { addDays, addMonths, daysBetween, formatPlainDate, parsePlainDate, type PlainDate } from "@vigente/backend/domain/dates";
+import { addDays, addMonths, daysBetween, formatPlainDate, parsePlainDate, todayInSaoPaulo, type PlainDate } from "@vigente/backend/domain/dates";
 import { formatMoney, parseMoney } from "@vigente/backend/domain/money";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Field } from "@/components/field";
 import { days } from "@/lib/deadline";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,11 @@ const examples = [
   { name: "Sistema", months: 2, notice: "60", amount: "319,00" },
 ];
 
-export function DeadlineCalculator({ today }: { today: PlainDate }) {
+const noChanges = () => () => {};
+
+export function DeadlineCalculator({ today: builtOn }: { today: PlainDate }) {
+  // A página pode ter sido guardada ontem: no navegador, vale o dia de verdade.
+  const today = useSyncExternalStore(noChanges, () => todayInSaoPaulo(), () => builtOn);
   const fill = (example: (typeof examples)[number]) => ({
     endsOn: addDays(addMonths(`${today.slice(0, 7)}-01`, example.months), -1),
     notice: example.notice,
@@ -74,8 +78,8 @@ export function DeadlineCalculator({ today }: { today: PlainDate }) {
                 {formatPlainDate(limit)}
               </p>
               <p className="mt-2 text-lg">
-                {left > 0 ? `Faltam ${days(left)}` : left === 0 ? "É hoje" : `Foi há ${days(-left)}`}, não{" "}
-                {days(daysBetween(today, end))}.
+                {left > 0 ? `Faltam ${days(left)}` : left === 0 ? "É hoje" : `Foi há ${days(-left)}`}
+                {left > 0 && notice ? `, não ${days(daysBetween(today, end))}` : ""}.
               </p>
             </div>
             <div aria-hidden="true">

@@ -20,7 +20,7 @@ export type ContractDecision = "NENHUMA" | "RENEGOCIAR" | "ENCERRAR";
 export const situations = ["DECIDIR", "PRAZO_PERDIDO", "VENCIDO", "EM_DIA", "ENCERRANDO", "ENCERRADO"] as const;
 export type Situation = (typeof situations)[number];
 
-export const decisionActions = ["RENOVAR", "RENEGOCIAR", "ENCERRAR", "REABRIR"] as const;
+export const decisionActions = ["RENOVAR", "RENEGOCIAR", "ENCERRAR", "REABRIR", "DESFAZER_RENOVACAO"] as const;
 export type DecisionAction = (typeof decisionActions)[number];
 
 /** Quantos dias antes da data limite o contrato entra na lista de decisões. */
@@ -40,10 +40,16 @@ export function getSituation(
   return contract.decideBy <= addDays(today, SOON_DAYS) ? "DECIDIR" : "EM_DIA";
 }
 
-export function availableDecisions(situation: Situation, decision: ContractDecision): DecisionAction[] {
-  if (situation === "ENCERRADO") return [];
-  if (situation === "ENCERRANDO") return ["REABRIR"];
-  return decision === "RENEGOCIAR" ? ["RENOVAR", "ENCERRAR"] : ["RENOVAR", "RENEGOCIAR", "ENCERRAR"];
+/** `renewedAhead`: o contrato já foi renovado, mas o período novo ainda não começou. */
+export function availableDecisions(
+  situation: Situation,
+  decision: ContractDecision,
+  renewedAhead = false,
+): DecisionAction[] {
+  if (situation === "ENCERRADO" || situation === "ENCERRANDO") return ["REABRIR"];
+  const actions: DecisionAction[] =
+    decision === "RENEGOCIAR" ? ["RENOVAR", "ENCERRAR"] : ["RENOVAR", "RENEGOCIAR", "ENCERRAR"];
+  return renewedAhead ? [...actions, "DESFAZER_RENOVACAO"] : actions;
 }
 
 export const monthlyCents = (cents: number, billing: Billing): number =>

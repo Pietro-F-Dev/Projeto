@@ -57,7 +57,8 @@ function Form({ people, contract, onRestart }: Props & { onRestart: () => void }
   });
   const outdated = contract !== undefined && contract.version !== seenVersion;
 
-  const values = contract?.values;
+  // Congelados: a página se atualiza sozinha, e os campos não podem misturar dois momentos.
+  const [values] = useState(contract?.values);
   const [endsOn, setEndsOn] = useState(values?.endsOn ?? "");
   const [notice, setNotice] = useState(String(values?.noticeDays ?? 30));
   const end = parsePlainDate(endsOn);
@@ -126,7 +127,7 @@ function Form({ people, contract, onRestart }: Props & { onRestart: () => void }
           maxLength={500}
           hint="Onde o contrato está guardado, como no Google Drive. O leitor não vê este link."
         />
-        <TextAreaField name="notes" label="Observações (opcional)" defaultValue={values?.notes} maxLength={2000} />
+        <TextAreaField name="notes" label="Observações, visíveis para toda a equipe (opcional)" defaultValue={values?.notes} maxLength={2000} />
       </Section>
 
       <div className="grid gap-3">

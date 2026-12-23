@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Painel" };
 export default async function DashboardPage() {
   const actor = await requireActor();
   const [company, dashboard] = await Promise.all([getCompany(actor), getDashboard(actor)]);
-  const { registered, active, monthlyCents, urgent, urgentTotal, timeline, today } = dashboard;
+  const { registered, active, monthlyCents, urgent, urgentTotal, timeline, timelineTotal, today } = dashboard;
   const canManage = can(actor.role, "contract.manage");
 
   return (
@@ -59,7 +59,7 @@ export default async function DashboardPage() {
             )}
             {urgentTotal > urgent.length && (
               <Link href="/contratos" className="font-medium text-primary underline">
-                Ver todos os {urgentTotal}
+                Ver a lista completa, com {urgentTotal} para decidir
               </Link>
             )}
           </section>
@@ -67,6 +67,14 @@ export default async function DashboardPage() {
             <section className="grid grid-cols-1 gap-4">
               <h2 className="text-2xl font-bold">Próximos 12 meses</h2>
               <Timeline contracts={timeline} today={today} />
+              {timelineTotal > timeline.length && (
+                <p>
+                  Os {timeline.length} com data limite mais próxima.{" "}
+                  <Link href="/contratos" className="font-medium text-primary underline">
+                    Ver todos os contratos
+                  </Link>
+                </p>
+              )}
             </section>
           )}
         </>

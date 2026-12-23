@@ -29,7 +29,7 @@ test("entra com o papel escolhido", async () => {
 test("mostra 25 contratos em todas as situações, com histórico coerente", async () => {
   const now = new Date();
   await enterDemo("ADMIN", now);
-  expect((await listContracts(actor("ADMIN"), {}, now)).total).toBe(25);
+  expect(await prisma.contract.count()).toBe(25);
   for (const situation of situations)
     expect((await listContracts(actor("ADMIN"), { situation }, now)).total, situation).toBeGreaterThan(0);
   const contracts = await prisma.contract.findMany({ include: { events: true, periods: true } });
@@ -53,7 +53,7 @@ test("restaura no dia seguinte, sem tocar em empresas reais", async () => {
   const { actor: real } = await createCompanyWith("ADMIN");
   await addContract(real);
   const now = new Date("2027-01-05T15:00:00Z");
-  const total = async (who: Actor) => (await listContracts(who, {}, now)).total;
+  const total = (who: Actor) => prisma.contract.count({ where: { companyId: who.companyId } });
   await enterDemo("ADMIN", now);
   await addContract(actor("ADMIN"));
   await enterDemo("ADMIN", new Date(now.getTime() + 60_000));

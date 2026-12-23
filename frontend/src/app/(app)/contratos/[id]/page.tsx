@@ -59,6 +59,11 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
           nextEnd={nextPeriodEnd(contract.startsOn, contract.endsOn)}
           amount={money?.amountCents != null ? moneyInput(money.amountCents) : ""}
           billingLabel={billingLabels[billing]}
+          closingRisk={
+            contract.situation === "PRAZO_PERDIDO" && contract.autoRenews
+              ? "O prazo de aviso já passou e este contrato renova sozinho. Confirme com o fornecedor se ele aceita o encerramento."
+              : undefined
+          }
         />
       )}
 
