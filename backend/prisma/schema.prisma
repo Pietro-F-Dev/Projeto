@@ -8,17 +8,20 @@ datasource db {
 }
 
 model User {
-  id            String      @id
-  name          String
-  email         String
-  emailVerified Boolean     @default(false)
-  image         String?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  membership    Membership?
-  invites       Invite[]
+  id             String       @id
+  name           String
+  email          String
+  emailVerified  Boolean      @default(false)
+  image          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  sessions       Session[]
+  accounts       Account[]
+  membership     Membership?
+  invites        Invite[]
+  ordersOpened   Order[]      @relation("openedBy")
+  ordersAssigned Order[]      @relation("assignee")
+  orderEvents    OrderEvent[]
 
   @@unique([email])
   @@map("user")
@@ -89,12 +92,18 @@ enum Role {
 }
 
 model Company {
-  id        String       @id @default(uuid())
-  name      String
-  phone     String?
-  createdAt DateTime     @default(now())
-  members   Membership[]
-  invites   Invite[]
+  id              String       @id @default(uuid())
+  name            String
+  phone           String?
+  createdAt       DateTime     @default(now())
+  members         Membership[]
+  invites         Invite[]
+  customers       Customer[]
+  devices         Device[]
+  orders          Order[]
+  orderEvents     OrderEvent[]
+  /// Próximo número de ordem. Somar aqui trava a linha e impede repetição.
+  nextOrderNumber Int          @default(1)
 
   @@map("company")
 }
@@ -129,4 +138,111 @@ model Invite {
 
   @@index([companyId])
   @@map("invite")
+}
+
+enum OrderStatus {
+  RECEBIDO
+  EM_ANALISE
+  AGUARDANDO_APROVACAO
+  EM_CONSERTO
+  PRONTO
+  DEVOLUCAO_PENDENTE
+  ENTREGUE
+  DEVOLVIDO
+}
+
+enum OrderEventType {
+  ABERTA
+  ETAPA
+  RESPONSAVEL
+  DIAGNOSTICO
+  NOTA
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  /// Só dígitos, com DDD.
+  phone     String
+  email     String?
+  /// Nome sem acento e em minúsculas, para a busca.
+  search    String
+  createdAt DateTime @default(now())
+  devices   Device[]
+  orders    Order[]
+
+  @@index([companyId, phone])
+  @@map("customer")
+}
+
+model Device {
+  id         String   @id @default(uuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  type       String
+  brand      String
+  model      String
+  serial     String?
+  search     String
+  orders     Order[]
+
+  @@index([companyId])
+  @@map("device")
+}
+
+model Order {
+  id           String       @id @default(uuid())
+  companyId    String
+  company      Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  number       Int
+  /// Gerado ao abrir o formulário: o mesmo envio repetido não cria outra ordem.
+  requestId    String
+  customerId   String
+  customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  deviceId     String
+  device       Device       @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  issue        String
+  accessories  String?
+  diagnosis    String?
+  status       OrderStatus  @default(RECEBIDO)
+  statusSince  DateTime     @default(now())
+  /// Soma 1 a cada mudança, para perceber duas pessoas alterando ao mesmo tempo.
+  version      Int          @default(1)
+  assigneeId   String?
+  assignee     User?        @relation("assignee", fields: [assigneeId], references: [id])
+  warrantyOfId String?
+  warrantyOf   Order?       @relation("warranty", fields: [warrantyOfId], references: [id])
+  warranties   Order[]      @relation("warranty")
+  createdById  String
+  createdBy    User         @relation("openedBy", fields: [createdById], references: [id])
+  createdAt    DateTime     @default(now())
+  events       OrderEvent[]
+
+  @@unique([companyId, number])
+  @@unique([companyId, requestId])
+  @@index([companyId, status])
+  @@map("service_order")
+}
+
+/// Histórico: só recebe linhas novas.
+model OrderEvent {
+  id        String         @id @default(uuid())
+  companyId String
+  company   Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  orderId   String
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      OrderEventType
+  from      OrderStatus?
+  to        OrderStatus?
+  text      String?
+  authorId  String
+  author    User           @relation(fields: [authorId], references: [id])
+  createdAt DateTime       @default(now())
+
+  @@index([orderId, createdAt])
+  @@map("order_event")
 }
