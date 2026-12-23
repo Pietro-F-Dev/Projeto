@@ -132,7 +132,7 @@ export async function getOrder(actor: Actor, number: number) {
       createdAt: true,
       device: { select: { type: true, brand: true, model: true, serial: true } },
       // Para o técnico, o contato nem sai do banco.
-      customer: { select: { name: true, phone: seesContact, email: seesContact } },
+      customer: { select: { id: true, name: true, phone: seesContact, email: seesContact } },
       assignee: { select: { id: true, name: true } },
       warrantyOf: { select: { number: true } },
       events: {
@@ -155,7 +155,9 @@ export async function getOrder(actor: Actor, number: number) {
     ...rest,
     customer: {
       name: customer.name,
-      ...(seesContact ? { contact: { phone: customer.phone, email: customer.email } } : {}),
+      ...(seesContact
+        ? { id: customer.id, contact: { phone: customer.phone, email: customer.email } }
+        : {}),
     },
     warrantyOfNumber: warrantyOf?.number ?? null,
     events: events.map(({ author, ...event }) => ({ ...event, authorName: author.name })),

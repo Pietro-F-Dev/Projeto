@@ -39,3 +39,36 @@ export async function createCompany(page: Page, name = "TechFix") {
   await page.getByRole("button", { name: "Criar empresa" }).click();
   await page.getByText("Seu papel: Dono").waitFor();
 }
+
+/** Cria um convite pela tela e devolve a página da pessoa que entrou na equipe. */
+export async function inviteTech(browser: Browser, owner: Page, name = "Beto Técnico") {
+  await owner.goto("/equipe");
+  await owner.getByRole("button", { name: "Criar convite" }).click();
+  const link = await owner.getByLabel("Link do convite").inputValue();
+  const tech = await newPerson(browser, owner);
+  await tech.goto(link);
+  await fillSignUp(tech, name, newEmail("tecnico"));
+  await tech.getByRole("button", { name: "Entrar na equipe" }).click();
+  await tech.getByText("Seu papel: Técnico").waitFor();
+  return tech;
+}
+
+export async function fillDevice(page: Page, model = "iPhone 12") {
+  await page.getByLabel("Tipo de aparelho").fill("Celular");
+  await page.getByLabel("Marca").fill("Apple");
+  await page.getByLabel("Modelo").fill(model);
+  await page.getByLabel("Defeito relatado").fill("Tela trincada");
+}
+
+export async function openOrder(page: Page, number = 1) {
+  await page.goto("/ordens/nova");
+  await page.getByLabel("Nome do cliente").fill("João Conceição");
+  await page.getByLabel("Telefone").fill("(11) 98765-4321");
+  await fillDevice(page);
+  await page.getByRole("button", { name: "Abrir ordem" }).click();
+  await page.getByRole("heading", { name: `Ordem nº ${number}` }).waitFor();
+}
+
+export async function sideScroll(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
