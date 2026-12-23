@@ -3,8 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Field, FormError } from "@/components/field";
+import { PasswordField } from "@/components/password-field";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+
+const input = "h-12 bg-card px-3.5 text-base";
+const submit = "mt-1 h-12 bg-pine text-base hover:bg-pine/90";
 
 type Result = { error: { status: number } | null };
 type Messages = { refused: string; unavailable: string };
@@ -57,12 +61,9 @@ export function SignUpForm({ redirectTo = "/painel" }: { redirectTo?: string }) 
   );
   return (
     <form method="post" onSubmit={onSubmit} className="grid gap-5">
-      <Field name="name" label="Seu nome" autoComplete="name" pattern=".*\S.*" maxLength={80} required />
-      <Field name="email" label="E-mail" type="email" autoComplete="email" required />
-      <Field
-        name="password"
-        label="Senha"
-        type="password"
+      <Field name="name" label="Seu nome" autoComplete="name" className={input} pattern=".*\S.*" maxLength={80} required />
+      <Field name="email" label="E-mail" type="email" autoComplete="email" className={input} required />
+      <PasswordField
         autoComplete="new-password"
         minLength={10}
         maxLength={128}
@@ -70,7 +71,7 @@ export function SignUpForm({ redirectTo = "/painel" }: { redirectTo?: string }) 
         required
       />
       <FormError message={error} />
-      <Button type="submit" className="h-11 text-base" disabled={pending}>
+      <Button type="submit" className={submit} disabled={pending}>
         {pending ? "Criando conta…" : "Criar conta"}
       </Button>
     </form>
@@ -92,10 +93,10 @@ export function SignInForm({ redirectTo = "/painel" }: { redirectTo?: string }) 
   );
   return (
     <form method="post" onSubmit={onSubmit} className="grid gap-5">
-      <Field name="email" label="E-mail" type="email" autoComplete="email" required />
-      <Field name="password" label="Senha" type="password" autoComplete="current-password" required />
+      <Field name="email" label="E-mail" type="email" autoComplete="email" className={input} required />
+      <PasswordField autoComplete="current-password" required />
       <FormError message={error} />
-      <Button type="submit" className="h-11 text-base" disabled={pending}>
+      <Button type="submit" className={submit} disabled={pending}>
         {pending ? "Entrando…" : "Entrar"}
       </Button>
     </form>

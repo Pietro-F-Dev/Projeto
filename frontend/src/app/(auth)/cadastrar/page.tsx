@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Criar conta" };
 
 export default function SignUpPage() {
   return (
-    <NarrowPage title="Crie sua conta" intro="Depois você cadastra a assistência e convida a equipe.">
+    <NarrowPage title="Crie sua conta" intro="Depois você cadastra a empresa e convida a equipe.">
       <SignUpForm />
       <p className="text-sm">
         Já tem conta?{" "}

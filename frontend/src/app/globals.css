@@ -177,6 +177,8 @@
   .step-circle { animation: step-circle 0.7s ease-out backwards; }
   .step-pick { animation: step-fade 0.25s ease-out backwards; }
   .step-rise { animation: step-rise 0.45s ease-out backwards; }
+  /* A folha de ontem se solta e mostra a de hoje. */
+  .leaf-tear { animation: leaf-tear 0.8s 0.7s cubic-bezier(0.5, 0, 0.8, 0.4) backwards; transform-origin: 0 0; }
   .bar-grow-x { animation: bar-grow-x 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   .bar-grow { animation: bar-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   [data-seen="false"] :is(.step-type, .step-circle, .step-pick, .step-rise, .bar-grow) {
@@ -187,5 +189,10 @@
 @keyframes step-circle { from { stroke-dashoffset: 1; } }
 @keyframes step-fade { from { opacity: 0; } }
 @keyframes step-rise { from { opacity: 0; translate: 0 0.75rem; } }
+@keyframes leaf-tear {
+  from { opacity: 1; }
+  60% { opacity: 1; }
+  to { opacity: 0; transform: translateY(9rem) rotate(14deg); }
+}
 @keyframes bar-grow-x { from { scale: 0 1; } }
 @keyframes bar-grow { from { scale: 1 0; } }
