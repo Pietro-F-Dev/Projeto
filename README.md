@@ -2,7 +2,7 @@
 
 # Vigente
 
-Controle de contratos e vencimentos para pequenas empresas. Projeto de portfólio, com dados fictícios.
+Controle de contratos e vencimentos para pequenas empresas.
 
 **No ar:** https://vigente-contratos.vercel.app
 
@@ -64,25 +64,6 @@ arquivos com caminho de 260 caracteres ou mais.
 Cada grupo usa seu próprio banco, então os três primeiros podem rodar ao mesmo tempo. No Windows, o
 teste de navegador usa o Edge já instalado. Em outros sistemas, rode antes
 `npx playwright install chromium`.
-
-## Publicar de graça
-
-Usa a Vercel para o site e a Neon para o banco, as duas no plano gratuito. O da Vercel só aceita projetos
-pessoais e sem fins comerciais.
-
-1. Na Vercel, em **Storage**, crie um banco **Neon** gratuito na região de São Paulo, sem o login deles.
-2. Importe este repositório, com `frontend` em **Root Directory**, e cadastre em **Environment Variables**:
-
-| Nome | Valor |
-|---|---|
-| `BETTER_AUTH_SECRET` | resultado de `npx auth@latest secret`, diferente do seu computador |
-| `BETTER_AUTH_URL` | endereço do site, como `https://vigente-contratos.vercel.app` |
-
-3. Conecte o banco ao projeto. A Vercel preenche `DATABASE_URL` (com pool) e `DATABASE_URL_UNPOOLED`
-   (direto, usado para criar as tabelas). A primeira publicação falha sem o banco: publique de novo.
-
-Cada envio para a `main` cria as tabelas que faltam e publica. Outros ramos não são publicados, para não
-mexerem no banco de verdade. Mudou uma variável? Só vale depois de publicar de novo.
 
 ## Decisões principais
 
