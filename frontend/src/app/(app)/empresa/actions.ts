@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { toActionState, type ActionState } from "@/lib/action-state";
 import { requireActor } from "@/lib/session";
 import { deleteCompany } from "@vigente/backend/server/account";
+import { changePlan } from "@vigente/backend/server/plans";
+import type { Plan } from "@vigente/backend/domain/plans";
 import { updateCompany } from "@vigente/backend/server/companies";
 
 export async function updateCompanyAction(_: ActionState, form: FormData): Promise<ActionState> {
@@ -31,4 +33,12 @@ export async function deleteCompanyAction(_: ActionState, form: FormData): Promi
   );
   if (state.error) return state;
   redirect(withAccount ? "/" : "/criar-empresa");
+}
+
+export async function changePlanAction(plan: Plan): Promise<ActionState> {
+  const actor = await requireActor();
+  return toActionState(async () => {
+    await changePlan(actor, plan);
+    revalidatePath("/empresa");
+  });
 }

@@ -19,6 +19,7 @@ import { can, type Actor } from "../domain/permissions";
 import { searchable } from "../domain/text";
 import type { Prisma } from "../generated/prisma/client";
 import { assertCan } from "./actor";
+import { assertRoom } from "./plans";
 import { isUniqueViolation } from "./companies";
 import { prisma } from "./db";
 import { optionalText, requiredText } from "./validation";
@@ -154,6 +155,9 @@ export async function createContract(
   try {
     return await prisma.$transaction(async (tx) => {
       await assertMember(tx, companyId, data.ownerId);
+      // Um envio repetido não ocupa outra vaga: segue e cai na chave única, tratada abaixo.
+      const repeated = await tx.contract.count({ where: { companyId, requestId } });
+      if (!repeated) await assertRoom(tx, companyId, "contracts");
       return tx.contract.create({
         data: {
           ...data,

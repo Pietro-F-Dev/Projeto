@@ -150,6 +150,7 @@ async function restoreIfNeeded(now: Date) {
           id: DEMO_COMPANY_ID,
           name: "Café Demonstração",
           phone: "(11) 90000-0000",
+          plan: "EMPRESA",
           createdAt: now,
           members: {
             create: (Object.keys(demoPeople) as Role[]).map((role) => ({ role, userId: demoPeople[role].id })),

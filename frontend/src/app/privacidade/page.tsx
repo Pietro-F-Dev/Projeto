@@ -37,7 +37,7 @@ const sections = [
   {
     title: "No seu navegador",
     items: [
-      "Um cookie mantém você conectado e outro, breve, mostra o aviso de que algo foi salvo.",
+      "Um cookie mantém você conectado. Outros dois são de apoio: um mostra o aviso de que algo foi salvo, e outro lembra que você dispensou os primeiros passos.",
       "A escolha entre tema claro e escuro fica guardada só no seu aparelho.",
     ],
   },

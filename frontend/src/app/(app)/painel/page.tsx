@@ -11,6 +11,10 @@ import { ColumnChart } from "@/components/charts/column-chart";
 import { SituationRing } from "@/components/charts/situation-ring";
 import { ContractList } from "@/components/contract-list";
 import { Fold } from "@/components/fold";
+import { FirstSteps } from "@/components/first-steps";
+import { FIRST_STEPS_COOKIE } from "@/lib/flash";
+import { getFirstSteps } from "@vigente/backend/server/first-steps";
+import { cookies } from "next/headers";
 import { EmptyState } from "@/components/empty-state";
 import { Panel } from "@/components/panel";
 import { ReminderList } from "@/components/reminder-list";
@@ -27,15 +31,18 @@ const textLink = "w-fit py-1 font-medium text-primary underline underline-offset
 
 export default async function DashboardPage() {
   const actor = await requireActor();
-  const [company, dashboard, overview, mine] = await Promise.all([
+  const [company, dashboard, overview, mine, allSteps, jar] = await Promise.all([
     getCompany(actor),
     getDashboard(actor),
     getOverview(actor),
     listMyReminders(actor),
+    getFirstSteps(actor),
+    cookies(),
   ]);
   const { registered, active, monthlyCents, urgent, urgentTotal, timeline, timelineTotal, today } = dashboard;
   const { situations, deadlines, costs, savedThisYearCents } = overview;
   const canManage = can(actor.role, "contract.manage");
+  const steps = jar.has(FIRST_STEPS_COOKIE) || allSteps.every((step) => step.done) ? [] : allSteps;
   const first = urgent.slice(0, 5);
 
   return (
@@ -76,6 +83,7 @@ export default async function DashboardPage() {
       </div>
 
       {registered === 0 ? (
+        <>
         <EmptyState art="contrato" title="Nenhum contrato cadastrado.">
           {canManage ? (
             <>
@@ -92,6 +100,8 @@ export default async function DashboardPage() {
             <p className="text-muted-foreground">Quando a equipe cadastrar o primeiro, os prazos aparecem aqui.</p>
           )}
         </EmptyState>
+        {steps.length > 0 && <FirstSteps steps={steps} />}
+        </>
       ) : (
         <>
           <div className={cn("grid grid-cols-1 items-start gap-x-6 gap-y-8", mine.total > 0 && "lg:grid-cols-[1.7fr_1fr]")}>
@@ -126,6 +136,8 @@ export default async function DashboardPage() {
               </section>
             )}
           </div>
+
+          {steps.length > 0 && <FirstSteps steps={steps} />}
 
           <Fold title="Ver os próximos 12 meses" hint="Prazos e gráficos">
             {timeline.length > 0 && (

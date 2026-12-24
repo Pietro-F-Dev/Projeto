@@ -9,6 +9,7 @@ import type { Actor } from "../domain/permissions";
 import { searchable } from "../domain/text";
 import type { Prisma } from "../generated/prisma/client";
 import { assertCan, assertNotDemo } from "./actor";
+import { assertRoom } from "./plans";
 import { assertMember, parseContract, toPlain, type ContractInput } from "./contracts";
 import { prisma } from "./db";
 
@@ -173,6 +174,7 @@ export async function importContracts(actor: Actor, text: string): Promise<{ cre
         throw invalid(`Nada foi gravado. Corrija a linha ${wrong[0].line}: ${wrong[0].message}`);
       const fresh = rows.flatMap((row) => (row.status === "PRONTO" && row.data ? [{ id: randomUUID(), ...row.data }] : []));
       for (const ownerId of new Set(fresh.map((contract) => contract.ownerId))) await assertMember(tx, companyId, ownerId);
+      if (fresh.length > 0) await assertRoom(tx, companyId, "contracts", fresh.length);
       await tx.contract.createMany({
         data: fresh.map((contract) => ({ ...contract, companyId, requestId: contract.id, createdById: userId })),
       });

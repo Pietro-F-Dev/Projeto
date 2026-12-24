@@ -1,5 +1,6 @@
 import { ThemeToggle } from "@/components/theme-toggle";
 import { todayInSaoPaulo } from "@vigente/backend/domain/dates";
+import { limitTexts, plans, type Plan } from "@vigente/backend/domain/plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoButton } from "@/components/demo-button";
@@ -24,25 +25,10 @@ const big = "h-12 px-6 text-base";
 const solid = cn(buttonVariants(), big);
 const outline = cn(buttonVariants({ variant: "outline" }), big);
 
-const plans = [
-  {
-    name: "Grátis",
-    price: "0",
-    audience: "Para sair da planilha.",
-    items: ["2 pessoas", "15 contratos ativos", "Painel e prazos na agenda", "Histórico de decisões"],
-  },
-  {
-    name: "Pro",
-    price: "49",
-    audience: "Para quem já tem um time.",
-    items: ["10 pessoas", "150 contratos ativos", "Tudo do Grátis", "Relatórios e economia obtida"],
-  },
-  {
-    name: "Empresa",
-    price: "129",
-    audience: "Para quem tem muitas áreas.",
-    items: ["Pessoas sem limite", "Contratos sem limite", "Tudo do Pro"],
-  },
+const offers: { id: Plan; audience: string; extra: string[] }[] = [
+  { id: "GRATIS", audience: "Para sair da planilha.", extra: ["Painel, agenda e relatórios", "Histórico de decisões"] },
+  { id: "PRO", audience: "Para quem já tem um time.", extra: ["Tudo do Grátis"] },
+  { id: "EMPRESA", audience: "Para quem tem muitas áreas.", extra: ["Tudo do Grátis"] },
 ];
 
 const roles = [
@@ -164,12 +150,13 @@ export default function HomePage() {
           <div className="grid gap-3">
             <h2 className={heading}>Planos</h2>
             <p className="text-lg text-muted-foreground">
-              As assinaturas ainda não abriram. Por enquanto, toda conta usa tudo sem custo e sem limite.
+              As assinaturas ainda não abriram. Toda conta começa no Grátis e pode trocar de plano sem pagar nada.
             </p>
           </div>
           <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
-            {plans.map(({ name, price, audience, items }) => {
-              const main = name === "Pro";
+            {offers.map(({ id, audience, extra }) => {
+              const { name, price } = plans[id];
+              const main = id === "PRO";
               return (
                 <article key={name} className={cn("flex flex-col gap-6 rounded-xl p-7", main ? "bg-pine text-white" : "bg-card")}>
                   <div>
@@ -181,7 +168,7 @@ export default function HomePage() {
                     <span className={main ? "text-white/80" : "text-muted-foreground"}>por mês</span>
                   </p>
                   <ul className="mb-auto grid gap-2.5">
-                    {items.map((item) => (
+                    {[...limitTexts(id), ...extra].map((item) => (
                       <li key={item} className="flex gap-3">
                         <svg viewBox="0 0 20 20" aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0", main ? "text-highlight" : "text-primary")}>
                           <path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" strokeWidth="2.5" />
@@ -190,7 +177,7 @@ export default function HomePage() {
                       </li>
                     ))}
                   </ul>
-                  {name === "Grátis" ? (
+                  {id === "GRATIS" ? (
                     <Link href="/cadastrar" className={outline}>Começar no Grátis</Link>
                   ) : (
                     <DemoButton className={cn(main ? cn(solid, onPine, "bg-highlight text-pine hover:bg-highlight/85") : outline, "w-full")}>

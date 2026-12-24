@@ -95,10 +95,17 @@ enum Role {
   LEITOR
 }
 
+enum Plan {
+  GRATIS
+  PRO
+  EMPRESA
+}
+
 model Company {
   id             String          @id @default(uuid())
   name           String
   phone          String?
+  plan           Plan            @default(GRATIS)
   createdAt      DateTime        @default(now())
   members        Membership[]
   invites        Invite[]
