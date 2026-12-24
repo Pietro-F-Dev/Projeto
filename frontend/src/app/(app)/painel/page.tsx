@@ -10,10 +10,12 @@ import Link from "next/link";
 import { ColumnChart } from "@/components/charts/column-chart";
 import { SituationRing } from "@/components/charts/situation-ring";
 import { ContractList } from "@/components/contract-list";
+import { EmptyState } from "@/components/empty-state";
 import { Panel } from "@/components/panel";
 import { ReminderList } from "@/components/reminder-list";
 import { Timeline, TIMELINE_ON_PHONE } from "@/components/timeline";
 import { highlightButton } from "@/components/page-header";
+import { buttonVariants } from "@/components/ui/button";
 import { axisMoney, contracts, money, roundMoney } from "@/lib/format";
 import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -107,15 +109,22 @@ export default async function DashboardPage() {
       </div>
 
       {registered === 0 ? (
-        <p className="rounded-xl bg-card p-6">
-          Nenhum contrato cadastrado.
-          {canManage && (
+        <EmptyState art="contrato" title="Nenhum contrato cadastrado.">
+          {canManage ? (
             <>
-              {" "}Comece por um que renova sozinho, como o aluguel ou a internet, ou{" "}
-              <Link href="/contratos/importar" className="font-medium text-primary underline">importe uma planilha</Link>.
+              <p className="max-w-[55ch] text-muted-foreground">
+                Comece por um que renova sozinho, como o aluguel ou a internet. Com o fim e os dias de aviso, você já vê até
+                quando pode decidir.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Link href="/contratos/novo" className={cn(buttonVariants(), "h-11 px-5 text-base")}>Cadastrar o primeiro</Link>
+                <Link href="/contratos/importar" className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-base")}>Importar uma planilha</Link>
+              </div>
             </>
+          ) : (
+            <p className="text-muted-foreground">Quando a equipe cadastrar o primeiro, os prazos aparecem aqui.</p>
           )}
-        </p>
+        </EmptyState>
       ) : (
         <>
           <div className={cn("grid grid-cols-1 gap-x-6 gap-y-8", hasSide && "lg:grid-cols-[2.1fr_1fr] lg:grid-rows-[auto_1fr]")}>
@@ -142,7 +151,9 @@ export default async function DashboardPage() {
                 )}
               </div>
               {urgent.length === 0 ? (
-                <p className="rounded-xl bg-card p-6">Nada para decidir nos próximos 30 dias.</p>
+                <EmptyState art="calendario" title="Nada para decidir nos próximos 30 dias.">
+                  <p className="text-muted-foreground">Quando uma data limite se aproximar, o contrato aparece aqui.</p>
+                </EmptyState>
               ) : (
                 <ContractList contracts={urgent} label="Decidir primeiro" brief stretch={stretch} />
               )}

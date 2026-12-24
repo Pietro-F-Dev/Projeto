@@ -4,6 +4,7 @@ import Link from "next/link";
 import { deadlineText } from "@/lib/deadline";
 import { cn } from "@/lib/utils";
 import { CategoryIcon } from "./category-icon";
+import { Morph } from "./morph";
 import { DateTile } from "./date-tile";
 import { SituationBadge } from "./situation-badge";
 
@@ -29,12 +30,12 @@ export function ContractList({ contracts, label, brief = false, stretch = false 
               brief && "max-md:items-center max-md:py-3",
             )}
           >
-            <DateTile contract={contract} />
+            <Morph name={`data-${contract.id}`}><DateTile contract={contract} /></Morph>
             <span className={cn("grid min-w-0 flex-1 gap-x-5 gap-y-2 md:grid-cols-[1fr_1.3fr_8.5rem] md:items-center", brief && "max-md:gap-y-0.5")}>
               <span className="grid min-w-0 gap-0.5">
-                <span className="font-semibold wrap-anywhere">{contract.title}</span>
-                <span className={cn("flex items-start gap-1.5 text-sm text-muted-foreground wrap-anywhere", extra)}>
-                  <CategoryIcon category={contract.category} className="mt-0.5 text-primary" />
+                <Morph name={`nome-${contract.id}`}><span className="w-fit font-semibold wrap-anywhere">{contract.title}</span></Morph>
+                <span className={cn("flex items-center gap-2 text-sm text-muted-foreground wrap-anywhere", extra)}>
+                  <CategoryIcon category={contract.category} />
                   <span className="sr-only">{categoryLabels[contract.category]},</span>
                   {contract.supplier}
                 </span>

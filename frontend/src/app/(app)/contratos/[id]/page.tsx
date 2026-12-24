@@ -13,6 +13,7 @@ import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
 import { ContractLine } from "@/components/contract-line";
 import { DateTile } from "@/components/date-tile";
+import { Morph } from "@/components/morph";
 import { onPineButton, PageHeader } from "@/components/page-header";
 import { ReminderList } from "@/components/reminder-list";
 import { SituationBadge } from "@/components/situation-badge";
@@ -29,7 +30,9 @@ import { ReminderForm } from "./reminder-form";
 
 export const metadata: Metadata = { title: "Contrato" };
 
-const card = "grid grid-cols-1 content-start gap-5 rounded-xl bg-card p-5";
+const card = "grid grid-cols-1 content-start gap-5 rounded-xl bg-card p-5 sm:p-6";
+/** Consulta, não ação: sem quadro, para a decisão se destacar. */
+const flat = "grid grid-cols-1 content-start gap-5 border-t-2 border-input/60 pt-5";
 
 export default async function ContractPage({ params }: PageProps<"/contratos/[id]">) {
   const actor = await requireActor();
@@ -65,6 +68,8 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
     <div className="page-in grid grid-cols-1 gap-8">
       <PageHeader
         title={contract.title}
+        morph={`nome-${contract.id}`}
+        situation={contract.situation}
         intro={contract.supplier}
         actions={
           canManage &&
@@ -83,7 +88,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
         }
       >
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          <DateTile contract={contract} />
+          <Morph name={`data-${contract.id}`}><DateTile contract={contract} /></Morph>
           <div className="grid min-w-0 flex-1 basis-52 gap-1">
             <p className="text-xl font-semibold">
               {deadlineText({
@@ -104,26 +109,45 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
         />
       </PageHeader>
 
-      {canManage && (
-        <DecisionPanel
-          id={contract.id}
-          version={contract.version}
-          actions={contract.actions}
-          nextEnd={nextPeriodEnd(contract.startsOn, contract.endsOn)}
-          amount={money?.amountCents != null ? moneyInput(money.amountCents) : ""}
-          billingLabel={billingLabels[billing]}
-          expectedCents={expected?.amountCents ?? null}
-          closingRisk={
-            contract.situation === "PRAZO_PERDIDO" && contract.autoRenews
-              ? "O prazo de aviso já passou e este contrato renova sozinho. Confirme com o fornecedor se ele aceita o encerramento."
-              : undefined
-          }
-        />
-      )}
-
+      {/* No computador, duas colunas que crescem sozinhas. No celular, uma só, com a comparação logo depois da decisão. */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-        <div className="grid grid-cols-1 gap-6">
-          <section className={card}>
+        <div className="grid grid-cols-1 gap-6 max-lg:contents">
+          {canManage && (
+            <DecisionPanel
+              id={contract.id}
+              version={contract.version}
+              situation={contract.situation}
+              consequence={
+                contract.situation === "ENCERRADO" || contract.situation === "ENCERRANDO"
+                  ? "O fornecedor já deve ter sido avisado. Se a decisão mudou, dá para voltar atrás."
+                  : contract.autoRenews
+                    ? "Sem decisão, este contrato se renova por conta própria."
+                    : "Sem decisão, este contrato acaba no fim do período."
+              }
+              actions={contract.actions}
+              nextEnd={nextPeriodEnd(contract.startsOn, contract.endsOn)}
+              amount={money?.amountCents != null ? moneyInput(money.amountCents) : ""}
+              billingLabel={billingLabels[billing]}
+              expectedCents={expected?.amountCents ?? null}
+              closingRisk={
+                contract.situation === "PRAZO_PERDIDO" && contract.autoRenews
+                  ? "O prazo de aviso já passou e este contrato renova sozinho. Confirme com o fornecedor se ele aceita o encerramento."
+                  : undefined
+              }
+            />
+          )}
+          <section className={cn(card, "max-lg:order-3")}>
+            <h2 className="text-lg font-semibold">Lembretes</h2>
+            {reminders.length > 0 ? (
+              <ReminderList reminders={reminders} label="Lembretes" canDelete={canManage} />
+            ) : (
+              <p className="text-muted-foreground">Nenhum lembrete neste contrato.</p>
+            )}
+            {canManage && (
+              <ReminderForm contractId={contract.id} people={people} me={actor.userId} today={today} suggested={suggested} />
+            )}
+          </section>
+          <section className={cn(flat, "max-lg:order-4")}>
             <h2 className="text-lg font-semibold">Dados do contrato</h2>
             <dl className="grid gap-4 sm:grid-cols-2 [&_dd]:wrap-anywhere [&_dt]:text-sm [&_dt]:text-muted-foreground">
               <Item label={contract.startsOn > today ? "Próximo período" : "Período"}>
@@ -138,7 +162,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
               <Item label="Se ninguém decidir">{contract.autoRenews ? "Renova sozinho" : "Termina no fim"}</Item>
               <Item label="Categoria">
                 <span className="flex items-center gap-2">
-                  <CategoryIcon category={contract.category} className="text-primary" />
+                  <CategoryIcon category={contract.category} />
                   {categoryLabels[contract.category]}
                 </span>
               </Item>
@@ -153,27 +177,8 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
             </dl>
             {contract.notes && <p className="border-t pt-4 whitespace-pre-wrap wrap-anywhere">{contract.notes}</p>}
           </section>
-
-          {canManage && contract.situation !== "ENCERRADO" && (
-            <section className={card}>
-              <div className="grid gap-1">
-                <h2 className="text-lg font-semibold">Comparar antes de renovar</h2>
-                <p className="text-muted-foreground">
-                  {expected && money?.amountCents != null
-                    ? `${expected.month ? `${adjustLabels[contract.adjustBy!]} de ${formatPercent(expected.percent)} em 12 meses, até ${formatMonth(expected.month)}` : `Reajuste fixo de ${formatPercent(expected.percent)}`}: de ${formatMoney(money.amountCents)} para ${price(expected.amountCents)}.`
-                    : contract.adjustBy && money?.amountCents != null
-                      ? `Não foi possível consultar o ${adjustLabels[contract.adjustBy]} agora. A comparação usa o valor de hoje.`
-                      : "Guarde aqui o que outros fornecedores ofereceram e veja quanto cada um custa em um ano."}
-                </p>
-              </div>
-              {/* Só o valor de hoje já está nos dados do contrato. */}
-              {(quotes.length > 0 || expected) && <CompareList rows={rows} />}
-              <QuoteForm contractId={contract.id} billing={billing} />
-            </section>
-          )}
-
           {periods.length > 0 && (
-            <section className={card}>
+            <section className={cn(flat, "max-lg:order-5")}>
               <h2 className="text-lg font-semibold">Períodos anteriores</h2>
               <ul className="divide-y border-t">
                 {periods.map((period) => (
@@ -194,21 +199,25 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
             </section>
           )}
         </div>
-
-        <div className="grid grid-cols-1 gap-6">
-          <section className={card}>
-            <h2 className="text-lg font-semibold">Lembretes</h2>
-            {reminders.length > 0 ? (
-              <ReminderList reminders={reminders} label="Lembretes" canDelete={canManage} />
-            ) : (
-              <p className="text-muted-foreground">Nenhum lembrete neste contrato.</p>
-            )}
-            {canManage && (
-              <ReminderForm contractId={contract.id} people={people} me={actor.userId} today={today} suggested={suggested} />
-            )}
-          </section>
-
-          <section className={card}>
+        <div className="grid grid-cols-1 gap-6 max-lg:contents">
+          {canManage && contract.situation !== "ENCERRADO" && (
+            <section className={cn(card, "max-lg:order-2")}>
+              <div className="grid gap-1">
+                <h2 className="text-lg font-semibold">Comparar antes de renovar</h2>
+                <p className="text-muted-foreground">
+                  {expected && money?.amountCents != null
+                    ? `${expected.month ? `${adjustLabels[contract.adjustBy!]} de ${formatPercent(expected.percent)} em 12 meses, até ${formatMonth(expected.month)}` : `Reajuste fixo de ${formatPercent(expected.percent)}`}: de ${formatMoney(money.amountCents)} para ${price(expected.amountCents)}.`
+                    : contract.adjustBy && money?.amountCents != null
+                      ? `Não foi possível consultar o ${adjustLabels[contract.adjustBy]} agora. A comparação usa o valor de hoje.`
+                      : "Guarde aqui o que outros fornecedores ofereceram e veja quanto cada um custa em um ano."}
+                </p>
+              </div>
+              {/* Só o valor de hoje já está nos dados do contrato. */}
+              {(quotes.length > 0 || expected) && <CompareList rows={rows} />}
+              <QuoteForm contractId={contract.id} billing={billing} />
+            </section>
+          )}
+          <section className={cn(flat, "max-lg:order-6")}>
             <h2 className="text-lg font-semibold">Histórico</h2>
             {canManage && <NoteForm id={contract.id} />}
             <ul aria-label="Histórico" className="border-t pt-5">

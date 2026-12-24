@@ -1,6 +1,10 @@
+"use client";
+
 import type { Situation } from "@vigente/backend/domain/contract";
 import { situationLabels } from "@vigente/backend/domain/labels";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { onPineColors } from "@/components/situation-badge";
 import { contracts } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -48,6 +52,10 @@ export function SituationRing({ active, rows }: Props) {
   const total = shown.reduce((sum, { count }) => sum + count, 0);
   const parts = slices(shown);
   const gap = shown.length > 1 ? GAP : 0;
+  const router = useRouter();
+  const [pointed, setPointed] = useState<Situation | null>(null);
+  const focus = shown.find(({ situation }) => situation === pointed);
+  const point = (situation: Situation) => ({ onPointerEnter: () => setPointed(situation), onPointerLeave: () => setPointed(null) });
   return (
     <section className="grid grid-cols-1 gap-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -69,13 +77,16 @@ export function SituationRing({ active, rows }: Props) {
                   pathLength="100"
                   strokeDasharray={`${parts[i].size - gap} ${100 - parts[i].size + gap}`}
                   strokeDashoffset={-parts[i].start}
-                  className={strokes[situation]}
+                  {...point(situation)}
+                  // Atalho para o mouse. A lista ao lado tem os mesmos links para teclado e leitor de tela.
+                  onClick={() => router.push(`/contratos?situacao=${situation}`)}
+                  className={cn("cursor-pointer transition-[stroke-width,opacity] duration-200", strokes[situation], pointed === situation && "[stroke-width:18]", focus && pointed !== situation && "opacity-35")}
                 />
               ))}
             </svg>
-            <p className="absolute inset-0 grid content-center justify-items-center">
-              <span className="text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-5xl">{total}</span>
-              <span className="mt-1 text-xs text-muted-foreground sm:text-sm">{contracts(total).replace(/^\d+ /, "")}</span>
+            <p data-testid="centro-do-anel" className="pointer-events-none absolute inset-0 grid content-center justify-items-center">
+              <span key={pointed} className="number-in text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-5xl">{focus?.count ?? total}</span>
+              <span className="mt-1 max-w-24 text-center text-xs text-muted-foreground sm:text-sm">{focus ? situationLabels[focus.situation] : contracts(total).replace(/^\d+ /, "")}</span>
             </p>
           </div>
           <ul aria-label="Contratos por situação" className="grid min-w-0 lg:auto-cols-fr lg:grid-flow-col">
@@ -83,7 +94,10 @@ export function SituationRing({ active, rows }: Props) {
               <li key={situation} className="border-white/15 not-first:border-t lg:not-first:border-t-0 lg:not-first:border-l">
                 <Link
                   href={`/contratos?situacao=${situation}`}
-                  className="flex h-full items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors outline-none hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-highlight lg:flex-col-reverse lg:items-start lg:justify-end lg:gap-1.5 lg:px-5 lg:py-3"
+                  {...point(situation)}
+                  onFocus={() => setPointed(situation)}
+                  onBlur={() => setPointed(null)}
+                  className={cn("flex h-full items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors outline-none hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-highlight lg:flex-col-reverse lg:items-start lg:justify-end lg:gap-1.5 lg:px-5 lg:py-3", pointed === situation && "bg-white/10")}
                 >
                   <span className="grid min-w-0 gap-1">
                     <span className="flex items-center gap-2 max-lg:text-sm lg:font-medium">

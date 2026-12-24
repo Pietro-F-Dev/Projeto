@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { ContractList } from "@/components/contract-list";
+import { EmptyState } from "@/components/empty-state";
 import { Field } from "@/components/field";
 import { highlightButton, onPineButton, PageHeader } from "@/components/page-header";
 import { SelectField } from "@/components/select-field";
@@ -88,8 +89,14 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
       )}
       {contracts.length > 0 ? (
         <ContractList contracts={contracts} label="Contratos" />
+      ) : filtered ? (
+        <EmptyState art="busca" title="Nada com esses filtros.">
+          <p className="text-muted-foreground">Tente só uma parte do nome, ou limpe os filtros para ver tudo.</p>
+        </EmptyState>
       ) : (
-        !filtered && <p className="rounded-xl bg-card p-6">Nenhum contrato em andamento.</p>
+        <EmptyState art="contrato" title="Nenhum contrato em andamento.">
+          {canManage && <Link href="/contratos/novo" className={cn(buttonVariants(), "h-11 px-5 text-base")}>Cadastrar contrato</Link>}
+        </EmptyState>
       )}
       {!filtered && (
         <p>

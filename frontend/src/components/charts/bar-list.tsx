@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-type Row = { key: string; label: string; value: number; text: string; href?: string; color?: string };
+type Row = { key: string; label: string; value: number; text: string; href?: string; color?: string; icon?: React.ReactNode };
 
 type Props = {
   title: string;
@@ -18,13 +18,13 @@ export function BarList({ title, description, rows }: Props) {
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       <ul aria-label={title} className="grid gap-3.5">
-        {rows.map(({ key, label, value, text, href, color = "bg-primary" }, i) => (
+        {rows.map(({ key, label, value, text, href, icon, color = "bg-primary" }, i) => (
           <li key={key} className="grid gap-1.5">
-            <span className="flex items-baseline justify-between gap-4 text-sm">
+            <span className={`flex justify-between gap-4 text-sm ${icon ? "items-center" : "items-baseline"}`}>
               {href ? (
                 <Link href={href} className="underline-offset-4 hover:underline">{label}</Link>
               ) : (
-                <span className="min-w-0 wrap-anywhere">{label}</span>
+                <span className="flex min-w-0 items-center gap-2 wrap-anywhere">{icon}{label}</span>
               )}
               <span className="font-medium whitespace-nowrap tabular-nums">{text}</span>
             </span>

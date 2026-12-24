@@ -38,6 +38,13 @@
   --color-tomato: var(--tomato);
   --color-expired: var(--expired);
   --color-sky: var(--sky);
+  --color-cat-imovel: var(--cat-imovel);
+  --color-cat-servicos: var(--cat-servicos);
+  --color-cat-internet: var(--cat-internet);
+  --color-cat-seguros: var(--cat-seguros);
+  --color-cat-equipamentos: var(--cat-equipamentos);
+  --color-cat-sistemas: var(--cat-sistemas);
+  --color-cat-outros: var(--cat-outros);
   --color-chart-blue: var(--chart-blue);
   --color-chart-blue-light: var(--chart-blue-light);
   --color-muted-foreground: var(--muted-foreground);
@@ -73,6 +80,13 @@
   --expired: oklch(0.57 0.215 22);
   --sky: oklch(0.925 0.035 235);
   --chart-blue: #1a6fa8;
+  --cat-imovel: #1a6fa8;
+  --cat-servicos: #c2478f;
+  --cat-internet: #0a94a8;
+  --cat-seguros: #6a3fb5;
+  --cat-equipamentos: #96603a;
+  --cat-sistemas: #4a63d6;
+  --cat-outros: #66717c;
   --chart-blue-light: oklch(0.76 0.1 240);
   --background: oklch(0.957 0.018 155);
   --foreground: oklch(0.24 0.035 162);
@@ -109,35 +123,65 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Tema escuro: os mesmos nomes e significados. No papel, vale sempre o claro. */
+/* Tema escuro: os mesmos nomes e significados. No papel, vale sempre o claro.
+   O fundo é grafite quase neutro, em degraus que clareiam conforme a camada sobe.
+   O verde fica para a marca e para o que se clica; os quadros coloridos só insinuam a cor. */
 @media screen {
   .dark {
     color-scheme: dark;
-    --pine: oklch(0.265 0.05 162);
-    --mint: oklch(0.32 0.05 158);
-    --lemon: oklch(0.36 0.06 92);
-    --blush: oklch(0.35 0.075 28);
-    --sky: oklch(0.32 0.045 238);
-    --chart-blue: oklch(0.72 0.11 240);
-    --background: oklch(0.185 0.025 164);
-    --foreground: oklch(0.95 0.015 155);
-    --card: oklch(0.232 0.028 163);
-    --card-foreground: oklch(0.95 0.015 155);
-    --popover: oklch(0.26 0.03 163);
-    --popover-foreground: oklch(0.95 0.015 155);
-    --primary: oklch(0.76 0.135 155);
-    --primary-foreground: oklch(0.22 0.045 162);
-    --secondary: oklch(0.32 0.035 160);
-    --secondary-foreground: oklch(0.95 0.015 155);
-    --muted: oklch(0.29 0.028 162);
-    --muted-foreground: oklch(0.78 0.025 158);
-    --accent: oklch(0.36 0.06 92);
-    --accent-foreground: oklch(0.95 0.045 95);
-    --destructive: oklch(0.76 0.13 30);
-    --border: oklch(0.33 0.028 162);
-    --input: oklch(0.5 0.03 160);
-    --ring: oklch(0.7 0.12 158);
+    --background: oklch(0.185 0.006 190);
+    --card: oklch(0.232 0.007 190);
+    --popover: oklch(0.26 0.008 190);
+    --muted: oklch(0.275 0.008 190);
+    --secondary: oklch(0.29 0.01 180);
+    --border: oklch(0.32 0.009 190);
+    --input: oklch(0.535 0.012 190);
+    --foreground: oklch(0.95 0.004 170);
+    --card-foreground: oklch(0.95 0.004 170);
+    --popover-foreground: oklch(0.95 0.004 170);
+    --secondary-foreground: oklch(0.95 0.004 170);
+    --muted-foreground: oklch(0.76 0.01 180);
+    --pine: oklch(0.25 0.042 165);
+    --primary: oklch(0.79 0.135 158);
+    --primary-foreground: oklch(0.2 0.04 162);
+    --ring: oklch(0.72 0.12 158);
+    --leaf: oklch(0.78 0.13 158);
+    --mint: oklch(0.275 0.024 165);
+    --lemon: oklch(0.28 0.013 85);
+    --blush: oklch(0.29 0.04 22);
+    --sky: oklch(0.28 0.028 245);
+    --accent: oklch(0.28 0.013 85);
+    --accent-foreground: oklch(0.9 0.085 90);
+    --highlight: oklch(0.87 0.145 90);
+    --warning: oklch(0.82 0.135 82);
+    --tomato: oklch(0.73 0.15 35);
+    --expired: oklch(0.63 0.205 20);
+    --destructive: oklch(0.76 0.13 25);
+    --chart-blue: oklch(0.72 0.115 242);
+    --cat-imovel: #4a9ade;
+    --cat-servicos: #c9609f;
+    --cat-internet: #35b0c2;
+    --cat-seguros: #9068dc;
+    --cat-equipamentos: #bd8a5c;
+    --cat-sistemas: #6474e6;
+    --cat-outros: #96a1ab;
   }
+}
+
+/* A página de um contrato tinge a faixa e o menu: âmbar pede decisão, vinho passou do prazo,
+   cinza está encerrando. A luminosidade não muda, então o contraste do texto também não. */
+@property --pine {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0c3324;
+}
+@media screen {
+  html:has(.band-soon) { --pine: oklch(0.31 0.062 72); }
+  html:has(.band-late) { --pine: oklch(0.29 0.085 18); }
+  html:has(.band-closed) { --pine: oklch(0.31 0.012 200); }
+  html.dark:has(.band-soon) { --pine: oklch(0.27 0.045 72); }
+  html.dark:has(.band-late) { --pine: oklch(0.265 0.068 18); }
+  html.dark:has(.band-closed) { --pine: oklch(0.275 0.008 220); }
 }
 
 @layer base {
@@ -185,11 +229,23 @@
 .board-hatch {
   background: repeating-linear-gradient(135deg, var(--highlight) 0 5px, oklch(0.75 0.15 85) 5px 10px);
 }
+/* Nome e data do contrato deslizam entre a lista e a página dele. */
+::view-transition-group(.morph) { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.18s; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
 /* Troca de tema: só o tema novo se move, em círculo. */
 .theme-change::view-transition-old(root),
 .theme-change::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 @media (prefers-reduced-motion: no-preference) {
+  html:not(.theme-change) { transition: --pine 0.6s ease-out; }
+  .empty-sheet { animation: step-rise 0.5s ease-out backwards; }
+  .empty-draw { animation: draw 0.9s 0.45s ease-out backwards; }
   /* Ao abrir uma página, o conteúdo sobe abaixo da faixa, que fica parada. */
   .page-in > :not(.full-bleed) { animation: page-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   .page-in > :nth-child(3) { animation-delay: 0.06s; }

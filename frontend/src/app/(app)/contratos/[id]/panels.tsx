@@ -1,13 +1,26 @@
 "use client";
 
-import type { DecisionAction } from "@vigente/backend/domain/contract";
+import type { DecisionAction, Situation } from "@vigente/backend/domain/contract";
 import { formatMoney, parseMoney } from "@vigente/backend/domain/money";
-import { useState } from "react";
+import { formatPlainDate } from "@vigente/backend/domain/dates";
+import { ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Field, FormError } from "@/components/field";
 import { TextAreaField } from "@/components/text-area-field";
 import { Button } from "@/components/ui/button";
 import { useServerForm } from "@/lib/use-server-form";
+import { eventLooks } from "@/lib/events";
+import { cn } from "@/lib/utils";
 import { addNoteAction, decideAction } from "../actions";
+
+/** O mesmo ícone e a mesma cor que a decisão terá no histórico. */
+const looks = {
+  RENOVAR: eventLooks.RENOVADO,
+  RENEGOCIAR: eventLooks.RENEGOCIACAO,
+  ENCERRAR: eventLooks.ENCERRAMENTO,
+  REABRIR: eventLooks.REABERTO,
+  DESFAZER_RENOVACAO: eventLooks.REABERTO,
+};
 
 const labels: Record<DecisionAction, { button: string; confirm: string; reason: string; done: string }> = {
   RENOVAR: { button: "Renovar", confirm: "Confirmar renovação", reason: "Comentário, visível para toda a equipe (opcional)", done: "Renovação registrada." },
@@ -17,9 +30,20 @@ const labels: Record<DecisionAction, { button: string; confirm: string; reason: 
   DESFAZER_RENOVACAO: { button: "Desfazer renovação", confirm: "Confirmar", reason: "Comentário (opcional)", done: "O período anterior voltou." },
 };
 
+const effects = (nextEnd: string): Record<DecisionAction, string> => ({
+  RENOVAR: `Abre um novo período, até ${formatPlainDate(nextEnd)}`,
+  RENEGOCIAR: "Mostra à equipe que o valor está em conversa",
+  ENCERRAR: "Registra que ele termina no fim do período",
+  REABRIR: "O contrato volta a pedir decisão",
+  DESFAZER_RENOVACAO: "Volta ao período anterior",
+});
+
 type Props = {
   id: string;
   version: number;
+  situation: Situation;
+  /** O que acontece se ninguém decidir. */
+  consequence: string;
   actions: DecisionAction[];
   nextEnd: string;
   amount: string;
@@ -30,8 +54,14 @@ type Props = {
   closingRisk?: string;
 };
 
-export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLabel, expectedCents, closingRisk }: Props) {
+export function DecisionPanel({ id, version, situation, consequence, actions, nextEnd, amount, billingLabel, expectedCents, closingRisk }: Props) {
   const { state, disabled, formProps } = useServerForm(decideAction.bind(null, id), (form) => labels[form.get("action") as DecisionAction].done);
+  // Depois de decidir, a faixa mostra o resultado. No celular ela costuma estar fora da tela.
+  useEffect(() => {
+    if (!state.savedAt) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelector("main .full-bleed")?.scrollIntoView({ block: "nearest", behavior: still ? "instant" : "smooth" });
+  }, [state.savedAt]);
   // Uma gravação nova fecha o formulário. Um erro o mantém aberto, com o texto.
   // Guarda também o que a pessoa viu ao abrir: decidir sobre dados que mudaram exige um novo olhar.
   const seen = { version, nextEnd, amount, expectedCents, savedAt: state.savedAt };
@@ -41,31 +71,49 @@ export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLa
 
   if (!open || !action)
     return (
-      <div className="grid gap-3">
-        <div className="flex flex-wrap gap-3">
-          {actions.map((option) => (
-            <Button
-              key={option}
-              type="button"
-              variant={option === "RENOVAR" ? "default" : "outline"}
-              className="h-11 px-5 text-base"
-              disabled={disabled}
-              onClick={() => {
-                setAsked("");
-                setOpen({ action: option, ...seen });
-              }}
-            >
-              {labels[option].button}
-            </Button>
-          ))}
+      <section className="grid grid-cols-1 gap-5 rounded-xl bg-card p-5 sm:p-6">
+        <div className="grid gap-1">
+          <h2 className="text-lg font-semibold">
+            {situation === "ENCERRANDO" || situation === "ENCERRADO" ? "Decisão tomada: encerrar" : "O que fazer com este contrato?"}
+          </h2>
+          <p className="text-muted-foreground">{consequence}</p>
         </div>
+        <ul className="grid gap-2.5">
+          {actions.map((option) => {
+            const { icon: Icon, color } = looks[option];
+            return (
+              <li key={option}>
+                <button
+                  type="button"
+                  aria-label={labels[option].button}
+                  aria-describedby={`efeito-${option}`}
+                  disabled={disabled}
+                  onClick={() => {
+                    setAsked("");
+                    setOpen({ action: option, ...seen });
+                  }}
+                  className="group/choice flex w-full items-center gap-4 rounded-lg border bg-card p-3.5 text-left transition-colors outline-none hover:border-ring hover:bg-secondary/60 focus-visible:ring-3 focus-visible:ring-ring disabled:opacity-60"
+                >
+                  <span aria-hidden="true" className={cn("grid size-11 shrink-0 place-items-center rounded-lg", color)}>
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="grid min-w-0 flex-1">
+                    <span className="font-semibold">{labels[option].button}</span>
+                    <span id={`efeito-${option}`} className="text-sm text-muted-foreground">{effects(nextEnd)[option]}</span>
+                  </span>
+                  <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground transition-transform group-hover/choice:translate-x-1 motion-reduce:transition-none" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
         <FormError message={state.error} />
-      </div>
+      </section>
     );
 
   const outdated = open.version !== version;
   return (
-    <form {...formProps} className="grid max-w-xl grid-cols-1 gap-4 rounded-xl bg-card p-5">
+    <form {...formProps} className="month-in grid grid-cols-1 gap-4 rounded-xl bg-card p-5 sm:p-6">
       <h2 className="text-lg font-semibold">{labels[action].button}</h2>
       <input type="hidden" name="action" value={action} />
       <input type="hidden" name="version" value={open.version} />
