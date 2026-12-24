@@ -54,5 +54,3 @@ export async function getExpectedRenewal(actor: Actor, contract: Adjustable, now
   const rate = adjustBy === "FIXO" ? { percent: adjustPercent ?? 0, month: null } : await latestIndex(adjustBy, now, fetcher);
   return rate && { percent: rate.percent, month: rate.month, amountCents: adjusted(money.amountCents, rate.percent) };
 }
-
-export type ExpectedRenewal = NonNullable<Awaited<ReturnType<typeof getExpectedRenewal>>>;
