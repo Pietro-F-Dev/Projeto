@@ -66,6 +66,15 @@ export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLa
         <div key={open.version} className="grid gap-4 sm:grid-cols-2">
           <Field name="newEnd" label="Novo fim" type="date" defaultValue={open.nextEnd} required />
           <Field name="newAmount" label={`Novo valor ${billingLabel}`} inputMode="decimal" defaultValue={open.amount} maxLength={20} />
+          <div className="sm:col-span-2">
+            <Field
+              name="proposed"
+              label={`Quanto o fornecedor pediu ${billingLabel} (opcional)`}
+              inputMode="decimal"
+              maxLength={20}
+              hint="Se você combinou menos, a diferença entra em Economia obtida."
+            />
+          </div>
         </div>
       )}
       <TextAreaField name="reason" label={labels[action].reason} rows={2} maxLength={500} required={action === "ENCERRAR"} />

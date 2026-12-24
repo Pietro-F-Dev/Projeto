@@ -7,9 +7,10 @@ Controle de contratos e vencimentos para pequenas empresas. Projeto de portfóli
 A ideia central: a data que importa não é a do vencimento, é a **data limite para avisar o fornecedor**.
 Um contrato que termina em 31/12, renova sozinho e pede 60 dias de aviso precisa ser decidido até 01/11.
 
-**Situação:** etapa 1 de 3. Já existem cadastro, empresa, equipe por convite, permissões por papel,
+**O que já existe:** cadastro, empresa, equipe por convite, permissões por papel,
 contratos com data limite, decisões (renovar, renegociar, encerrar), painel, linha do tempo de 12 meses,
-busca, histórico, gráficos no painel, relatório por ano e planilha para baixar. Avisos por e-mail e envio de arquivos vêm na etapa 2; planos e publicação, na 3.
+busca, histórico, gráficos no painel, relatório por ano, economia obtida, prazos na agenda e planilha
+para importar e baixar. **O que falta:** avisos por e-mail, envio de arquivos e cobrança dos planos.
 
 ## Demonstração
 
@@ -62,18 +63,42 @@ Cada grupo usa seu próprio banco, então os três primeiros podem rodar ao mesm
 teste de navegador usa o Edge já instalado. Em outros sistemas, rode antes
 `npx playwright install chromium`.
 
+## Publicar de graça
+
+Usa a Vercel para o site e a Neon para o banco, as duas no plano gratuito. O da Vercel só aceita projetos
+pessoais e sem fins comerciais.
+
+1. Na Neon, crie um projeto na região **AWS South America (São Paulo)**. Em **Connect**, copie os dois
+   endereços do banco: com e sem **Connection pooling**.
+2. Na Vercel, importe este repositório e escolha `frontend` em **Root Directory**.
+3. Em **Environment Variables**, só para **Production**, cadastre:
+
+| Nome | Valor |
+|---|---|
+| `DATABASE_URL` | endereço com `-pooler` |
+| `DIRECT_URL` | endereço sem `-pooler` |
+| `BETTER_AUTH_SECRET` | resultado de `npx auth@latest secret`, diferente do seu computador |
+| `BETTER_AUTH_URL` | endereço do site, como `https://vigente.vercel.app` |
+
+Cada envio para a `main` cria as tabelas que faltam e publica. Outros ramos não são publicados, para não
+mexerem no banco de verdade. Mudou uma variável? Só vale depois de publicar de novo.
+
 ## Decisões principais
 
 - **Empresas isoladas:** todo serviço recebe a empresa a partir da sessão, nunca do navegador.
 - **Permissão no servidor:** cada página e serviço confere o papel, lido do banco a cada requisição.
 - **Convites:** o banco guarda só o resumo do código, e abrir o link não o consome.
 - **Disputas resolvidas no banco:** campos únicos e atualizações condicionais evitam duplicidade. Se
-  duas pessoas alteram a mesmo contrato, a segunda é avisada e não perde o que escreveu.
+  duas pessoas alteram o mesmo contrato, a segunda é avisada e não perde o que escreveu.
 - **Situação calculada, não gravada:** "decidir em breve" ou "vencido" saem da data de hoje, então nunca
   ficam velhos. Um teste confere se o filtro do banco concorda com a regra.
 - **Datas sem hora:** prazos são dias do calendário em São Paulo, sem erro de fuso.
 - **Custo por dias em vigor:** o relatório divide o mês pelos dias de cada período, então uma renovação no
   meio do mês não conta duas vezes.
+- **Agenda por link pessoal:** o código fica no vínculo com a empresa, então quem sai da equipe perde o link.
+- **Importação tudo ou nada:** o servidor confere a planilha de novo ao gravar, e reenviá-la não duplica.
+- **Economia comprovável:** só conta a diferença entre o valor pedido, ou o anterior, e o combinado, e até 12 meses
+  de um contrato encerrado que renovaria sozinho.
 - **Dinheiro em centavos inteiros:** sem erro de arredondamento.
 - **Valores protegidos:** para o leitor, valores e link do documento nem saem do banco.
 

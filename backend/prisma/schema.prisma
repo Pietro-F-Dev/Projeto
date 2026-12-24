@@ -105,14 +105,16 @@ model Company {
 }
 
 model Membership {
-  id        String   @id @default(uuid())
+  id                String   @id @default(uuid())
   /// Único: cada pessoa pertence a uma só empresa.
-  userId    String   @unique
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companyId String
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  role      Role
-  createdAt DateTime @default(now())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId         String
+  company           Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  role              Role
+  createdAt         DateTime @default(now())
+  /// SHA-256 do código do link da agenda. Some junto com o vínculo.
+  calendarTokenHash String?  @unique
 
   @@index([companyId])
   @@map("membership")
@@ -168,38 +170,40 @@ enum ContractEventType {
 }
 
 model Contract {
-  id          String           @id @default(uuid())
-  companyId   String
-  company     Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  id            String           @id @default(uuid())
+  companyId     String
+  company       Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
   /// Gerado ao abrir o formulário: o mesmo envio repetido não cria outro contrato.
-  requestId   String
-  title       String
-  supplier    String
-  category    Category
+  requestId     String
+  title         String
+  supplier      String
+  category      Category
   /// Em centavos.
-  amountCents Int?
-  billing     Billing
+  amountCents   Int?
+  /// Quanto o fornecedor pediu na renovação, para medir a economia.
+  proposedCents Int?
+  billing       Billing
   /// Período atual. Dias do calendário, sem hora.
-  startsOn    DateTime         @db.Date
-  endsOn      DateTime         @db.Date
-  noticeDays  Int
+  startsOn      DateTime         @db.Date
+  endsOn        DateTime         @db.Date
+  noticeDays    Int
   /// endsOn menos noticeDays. Guardada para filtrar e ordenar no banco.
-  decideBy    DateTime         @db.Date
-  autoRenews  Boolean
-  decision    ContractDecision @default(NENHUMA)
-  ownerId     String?
-  owner       User?            @relation("owner", fields: [ownerId], references: [id])
-  documentUrl String?
-  notes       String?
+  decideBy      DateTime         @db.Date
+  autoRenews    Boolean
+  decision      ContractDecision @default(NENHUMA)
+  ownerId       String?
+  owner         User?            @relation("owner", fields: [ownerId], references: [id])
+  documentUrl   String?
+  notes         String?
   /// Nome e fornecedor sem acento e em minúsculas, para a busca.
-  search      String
+  search        String
   /// Soma 1 a cada mudança, para perceber duas pessoas alterando ao mesmo tempo.
-  version     Int              @default(1)
-  createdById String
-  createdBy   User             @relation("createdBy", fields: [createdById], references: [id])
-  createdAt   DateTime         @default(now())
-  periods     ContractPeriod[]
-  events      ContractEvent[]
+  version       Int              @default(1)
+  createdById   String
+  createdBy     User             @relation("createdBy", fields: [createdById], references: [id])
+  createdAt     DateTime         @default(now())
+  periods       ContractPeriod[]
+  events        ContractEvent[]
 
   @@unique([companyId, requestId])
   @@index([companyId, decideBy])
@@ -208,13 +212,14 @@ model Contract {
 
 /// Períodos anteriores. Cada renovação guarda aqui o que valia antes.
 model ContractPeriod {
-  id          String   @id @default(uuid())
-  contractId  String
-  contract    Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
-  startsOn    DateTime @db.Date
-  endsOn      DateTime @db.Date
-  amountCents Int?
-  billing     Billing
+  id            String   @id @default(uuid())
+  contractId    String
+  contract      Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  startsOn      DateTime @db.Date
+  endsOn        DateTime @db.Date
+  amountCents   Int?
+  proposedCents Int?
+  billing       Billing
 
   @@index([contractId])
   @@map("contract_period")

@@ -28,13 +28,13 @@ const plans = [
     name: "Grátis",
     price: "0",
     audience: "Para sair da planilha.",
-    items: ["2 pessoas", "15 contratos ativos", "Painel e datas limite", "Histórico de decisões"],
+    items: ["2 pessoas", "15 contratos ativos", "Painel e prazos na agenda", "Histórico de decisões"],
   },
   {
     name: "Pro",
     price: "49",
     audience: "Para quem já tem um time.",
-    items: ["10 pessoas", "150 contratos ativos", "Tudo do Grátis", "Relatórios por ano e planilha"],
+    items: ["10 pessoas", "150 contratos ativos", "Tudo do Grátis", "Relatórios e economia obtida"],
   },
   {
     name: "Empresa",
@@ -58,7 +58,11 @@ const questions = [
   },
   {
     question: "O sistema me avisa por e-mail?",
-    answer: "Ainda não. Hoje os prazos aparecem no painel, em ordem de urgência. O aviso por e-mail é o próximo passo.",
+    answer: "Ainda não. Hoje os prazos aparecem no painel, em ordem de urgência, e também no Google Agenda, no Outlook ou no iPhone.",
+  },
+  {
+    question: "Preciso cadastrar tudo à mão?",
+    answer: "Não. Você importa uma planilha com os contratos e confere cada linha antes de gravar.",
   },
   {
     question: "Posso levar meus dados embora?",
@@ -127,7 +131,7 @@ export default function HomePage() {
           <div className="grid gap-4">
             <h2 className={heading}>Veja para onde vai o dinheiro</h2>
             <p className="text-lg text-muted-foreground">
-              Custo por mês, por categoria e por fornecedor, com o reajuste de cada renovação. Os números do
+              Custo por mês, por categoria e por fornecedor, e quanto a empresa economizou ao negociar. Os números do
               gráfico são exemplos: troque de empresa para comparar.
             </p>
           </div>

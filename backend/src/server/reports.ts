@@ -1,11 +1,12 @@
 import "server-only";
-import { getSituation, situations, type Category } from "../domain/contract";
+import { getSituation, situations, type Billing, type Category } from "../domain/contract";
 import { costInMonth, monthOf, monthsFrom, type CostPeriod, type Month } from "../domain/costs";
 import { toCsv } from "../domain/csv";
 import { formatPlainDate, todayInSaoPaulo } from "../domain/dates";
 import { billingLabels, categoryLabels, situationLabels } from "../domain/labels";
 import { moneyInput } from "../domain/money";
 import { can, type Actor } from "../domain/permissions";
+import { savingsOf, type PricedPeriod } from "../domain/savings";
 import { toPlain } from "./contracts";
 import { prisma } from "./db";
 
@@ -17,7 +18,7 @@ const sum = (values: number[]) => values.reduce((total, value) => total + value,
 async function loadContracts(actor: Actor, now: Date) {
   const today = todayInSaoPaulo(now);
   const seesMoney = can(actor.role, "contract.viewAmount");
-  const period = { startsOn: true, endsOn: true, billing: true, amountCents: seesMoney } as const;
+  const period = { startsOn: true, endsOn: true, billing: true, amountCents: seesMoney, proposedCents: seesMoney } as const;
   const contracts = await prisma.contract.findMany({
     where: { companyId: actor.companyId },
     select: {
@@ -35,11 +36,18 @@ async function loadContracts(actor: Actor, now: Date) {
     },
     orderBy: [{ decideBy: "asc" }, { id: "asc" }],
   });
-  const toCost = (row: Omit<CostPeriod, "startsOn" | "endsOn" | "amountCents"> & { startsOn: Date; endsOn: Date; amountCents?: number | null }) => ({
+  const toCost = (row: {
+    startsOn: Date;
+    endsOn: Date;
+    billing: Billing;
+    amountCents?: number | null;
+    proposedCents?: number | null;
+  }): PricedPeriod => ({
     startsOn: toPlain(row.startsOn),
     endsOn: toPlain(row.endsOn),
     billing: row.billing,
     amountCents: row.amountCents ?? null,
+    proposedCents: row.proposedCents ?? null,
   });
   return {
     today,
@@ -61,6 +69,23 @@ async function loadContracts(actor: Actor, now: Date) {
 const costsByMonth = (contracts: { periods: CostPeriod[] }[], months: Month[]) =>
   months.map((month) => ({ month, cents: sum(contracts.map(({ periods }) => costInMonth(periods, month))) }));
 
+type LoadedContract = Awaited<ReturnType<typeof loadContracts>>["contracts"][number];
+
+/** Economia que cai nos meses pedidos, por contrato e motivo, da maior para a menor. */
+function savingsIn(contracts: LoadedContract[], months: Month[]) {
+  const items = contracts
+    .flatMap((contract) => {
+      const savings = savingsOf(contract);
+      return (["NEGOCIACAO", "ENCERRAMENTO"] as const).map((kind) => {
+        const periods = savings.filter((saving) => saving.kind === kind);
+        return { id: contract.id, title: contract.title, kind, cents: sum(months.map((month) => costInMonth(periods, month))) };
+      });
+    })
+    .filter((item) => item.cents > 0)
+    .sort((a, b) => b.cents - a.cents);
+  return { totalCents: sum(items.map((item) => item.cents)), items };
+}
+
 /** Resumo do painel: como estão os contratos hoje e o que vem nos próximos 12 meses. */
 export async function getOverview(actor: Actor, now = new Date()) {
   const { today, seesMoney, contracts } = await loadContracts(actor, now);
@@ -77,6 +102,7 @@ export async function getOverview(actor: Actor, now = new Date()) {
       count: pending.filter((contract) => monthOf(contract.decideBy) === month).length,
     })),
     costs: seesMoney ? costsByMonth(contracts, months) : null,
+    savedThisYearCents: seesMoney ? savingsIn(contracts, monthsFrom(`${today.slice(0, 4)}-01`, 12)).totalCents : null,
   };
 }
 
@@ -157,6 +183,7 @@ export async function getReport(actor: Actor, wantedYear: number, now = new Date
           .sort((a, b) => b.cents - a.cents)
           .slice(0, TOP_SUPPLIERS)
       : null,
+    savings: seesMoney ? savingsIn(contracts, months) : null,
     adjustments: seesMoney ? adjustments.sort((a, b) => b.percent - a.percent) : null,
   };
 }

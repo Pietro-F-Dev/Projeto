@@ -79,6 +79,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
                 {contract.noticeDays === 0 ? "Não exige" : `${contract.noticeDays} dias antes`}
               </Item>
               {money && <Item label="Valor">{price(money.amountCents)}</Item>}
+              {money?.proposedCents != null && <Item label="Valor que o fornecedor pediu">{price(money.proposedCents)}</Item>}
               <Item label="Se ninguém decidir">{contract.autoRenews ? "Renova sozinho" : "Termina no fim"}</Item>
               <Item label="Categoria">{categoryLabels[contract.category]}</Item>
               <Item label="Responsável">{contract.owner?.name ?? "Ninguém"}</Item>

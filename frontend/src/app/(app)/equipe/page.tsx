@@ -6,7 +6,7 @@ import { requireActor } from "@/lib/session";
 import { listPendingInvites } from "@vigente/backend/server/invites";
 import { listTeam } from "@vigente/backend/server/team";
 import { removeMemberAction, revokeInviteAction } from "./actions";
-import { ConfirmButton } from "./confirm-button";
+import { ConfirmButton } from "@/components/confirm-button";
 import { InviteForm } from "./invite-form";
 
 export const metadata: Metadata = { title: "Equipe" };

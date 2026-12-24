@@ -64,6 +64,7 @@ export async function decideAction(id: string, _: ActionState, form: FormData): 
       reason: text(form, "reason"),
       endsOn: text(form, "newEnd"),
       amount: text(form, "newAmount"),
+      proposed: text(form, "proposed"),
     });
     return { savedAt: Date.now() };
   });

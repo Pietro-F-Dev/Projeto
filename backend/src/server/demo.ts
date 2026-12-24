@@ -71,6 +71,7 @@ function buildContracts(now: Date) {
       supplier: row.supplier,
       category: row.category,
       amountCents: cents(row.amount),
+      proposedCents: row.proposedAmount ? cents(row.proposedAmount) : null,
       billing: row.billing,
       startsOn: toDate(startsOn),
       endsOn: toDate(endsOn),

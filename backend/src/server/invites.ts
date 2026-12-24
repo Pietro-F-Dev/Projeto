@@ -1,16 +1,15 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
 import { AppError } from "../domain/errors";
 import type { Actor, Role } from "../domain/permissions";
 import { assertCan, assertNotDemo } from "./actor";
 import { isUniqueViolation } from "./companies";
 import { prisma } from "./db";
+import { hashToken, newToken } from "./tokens";
 
 export type InviteRole = Exclude<Role, "ADMIN">;
 
 const VALID_FOR_MS = 7 * 24 * 60 * 60 * 1000;
 
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 const available = (now: Date) => ({ acceptedAt: null, revokedAt: null, expiresAt: { gt: now } });
 
 export function isInviteRole(value: unknown): value is InviteRole {
@@ -21,7 +20,7 @@ export async function createInvite(actor: Actor, role: InviteRole, now = new Dat
   assertCan(actor, "team.manage");
   assertNotDemo(actor);
   if (!isInviteRole(role)) throw new AppError("INVALID", "Escolha o papel da pessoa convidada.");
-  const token = randomBytes(32).toString("base64url");
+  const token = newToken();
   const { id, expiresAt } = await prisma.invite.create({
     data: {
       companyId: actor.companyId,

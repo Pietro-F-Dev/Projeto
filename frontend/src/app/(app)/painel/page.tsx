@@ -28,7 +28,7 @@ export default async function DashboardPage() {
     getOverview(actor),
   ]);
   const { registered, active, monthlyCents, urgent, urgentTotal, timeline, timelineTotal, today } = dashboard;
-  const { situations, deadlines, costs } = overview;
+  const { situations, deadlines, costs, savedThisYearCents } = overview;
   const canManage = can(actor.role, "contract.manage");
   const count = (name: string) => situations.find((row) => row.situation === name)?.count ?? 0;
 
@@ -74,6 +74,13 @@ export default async function DashboardPage() {
                   <dt className="text-muted-foreground">Custo por mês hoje</dt>
                   <dd className="text-5xl font-semibold tracking-tight sm:text-7xl">{roundMoney(monthlyCents)}</dd>
                   <dd className="text-muted-foreground">{roundMoney(monthlyCents * 12)} por ano neste ritmo</dd>
+                  {savedThisYearCents !== null && savedThisYearCents > 0 && (
+                    <dd className="mt-3">
+                      <Link href="/relatorios" className="font-medium text-highlight underline underline-offset-4">
+                        {roundMoney(savedThisYearCents)} de economia em {today.slice(0, 4)}
+                      </Link>
+                    </dd>
+                  )}
                 </div>
               )}
               <Figure label="Contratos vigentes" value={active} className="bg-leaf text-pine" wide={!costs} />
@@ -102,7 +109,12 @@ export default async function DashboardPage() {
       {registered === 0 ? (
         <p className="rounded-xl bg-card p-6">
           Nenhum contrato cadastrado.
-          {canManage && " Comece por um que renova sozinho, como o aluguel ou a internet."}
+          {canManage && (
+            <>
+              {" "}Comece por um que renova sozinho, como o aluguel ou a internet, ou{" "}
+              <Link href="/contratos/importar" className="font-medium text-primary underline">importe uma planilha</Link>.
+            </>
+          )}
         </p>
       ) : (
         <>

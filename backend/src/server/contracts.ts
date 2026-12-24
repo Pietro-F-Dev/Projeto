@@ -45,6 +45,8 @@ export type DecisionInput = {
   /** Só para renovar. */
   endsOn?: string;
   amount?: string;
+  /** Só para renovar: quanto o fornecedor pediu. */
+  proposed?: string;
 };
 
 type Tx = Prisma.TransactionClient;
@@ -84,7 +86,7 @@ function parseUrl(value: unknown): string | null {
   return text;
 }
 
-function parseContract(actor: Actor, input: ContractInput) {
+export function parseContract(actor: Actor, input: ContractInput) {
   const title = requiredText(input.title, 100, "Informe o nome do contrato, com até 100 caracteres.");
   const supplier = requiredText(input.supplier, 100, "Informe o fornecedor, com até 100 caracteres.");
   if (!categories.includes(input.category)) throw invalid("Escolha a categoria.");
@@ -118,7 +120,7 @@ function parseContract(actor: Actor, input: ContractInput) {
 }
 
 /** FOR SHARE segura a remoção desta pessoa até a gravação terminar, e vice-versa. */
-async function assertMember(tx: Tx, companyId: string, userId: string | null) {
+export async function assertMember(tx: Tx, companyId: string, userId: string | null) {
   if (!userId) return;
   const found = await tx.$queryRaw<unknown[]>`
     SELECT 1 FROM "membership" WHERE "userId" = ${userId} AND "companyId" = ${companyId} FOR SHARE`;
@@ -184,6 +186,7 @@ export async function getContract(actor: Actor, id: string, now = new Date()) {
       version: true,
       // Para o leitor, valor e documento nem saem do banco.
       amountCents: seesMoney,
+      proposedCents: seesMoney,
       documentUrl: seesMoney,
       owner: { select: { id: true, name: true } },
       periods: {
@@ -197,7 +200,7 @@ export async function getContract(actor: Actor, id: string, now = new Date()) {
     },
   });
   if (!contract) throw notFound();
-  const { amountCents, documentUrl, periods, events, ...rest } = contract;
+  const { amountCents, proposedCents, documentUrl, periods, events, ...rest } = contract;
   const dates = { endsOn: toPlain(contract.endsOn), decideBy: toPlain(contract.decideBy) };
   const today = todayInSaoPaulo(now);
   const situation = getSituation({ decision: contract.decision, ...dates }, today);
@@ -207,7 +210,7 @@ export async function getContract(actor: Actor, id: string, now = new Date()) {
     ...dates,
     startsOn: toPlain(contract.startsOn),
     situation,
-    money: seesMoney ? { amountCents, documentUrl } : undefined,
+    money: seesMoney ? { amountCents, proposedCents, documentUrl } : undefined,
     periods: periods.map((period) => ({
       ...period,
       startsOn: toPlain(period.startsOn),
@@ -300,7 +303,11 @@ export async function updateContract(
     if (changed.includes("ownerId")) await assertMember(tx, actor.companyId, data.ownerId);
     // Só os nomes dos campos: o leitor vê o histórico, mas não os valores.
     const text = changed.map((field) => fieldNames[field]).join(", ");
-    return { data, event: { type: "EDITADO", text: text[0].toUpperCase() + text.slice(1) } };
+    return {
+      // O valor pedido valia para a cobrança antiga: comparar com a nova enganaria.
+      data: changed.includes("billing") ? { ...data, proposedCents: null } : data,
+      event: { type: "EDITADO", text: text[0].toUpperCase() + text.slice(1) },
+    };
   });
 }
 
@@ -325,13 +332,14 @@ export async function decideContract(
     if (action === "REABRIR") return { data: { decision: "NENHUMA" }, event: { type: "REABERTO", text: reason } };
     if (action === "DESFAZER_RENOVACAO" && previous) {
       await tx.contractPeriod.delete({ where: { id: previous.id } });
-      const { startsOn, endsOn, amountCents, billing } = previous;
+      const { startsOn, endsOn, amountCents, proposedCents, billing } = previous;
       return {
         data: {
           decision: "NENHUMA",
           startsOn,
           endsOn,
           amountCents,
+          proposedCents,
           billing,
           decideBy: toDate(decideBy(toPlain(endsOn), contract.noticeDays)),
         },
@@ -347,9 +355,12 @@ export async function decideContract(
     const startsOn = addDays(toPlain(contract.endsOn), 1);
     if (endsOn < startsOn)
       throw invalid(`O novo fim precisa ser depois de ${formatPlainDate(toPlain(contract.endsOn))}.`);
-    const { amountCents, billing } = contract;
+    const newAmount = parseAmount(input.amount);
+    const proposed = parseAmount(input.proposed);
+    if (proposed !== null && newAmount === null) throw invalid("Para registrar o valor pedido, informe também o novo valor.");
+    const { amountCents, proposedCents, billing } = contract;
     await tx.contractPeriod.create({
-      data: { contractId: id, startsOn: contract.startsOn, endsOn: contract.endsOn, amountCents, billing },
+      data: { contractId: id, startsOn: contract.startsOn, endsOn: contract.endsOn, amountCents, proposedCents, billing },
     });
     return {
       data: {
@@ -357,7 +368,8 @@ export async function decideContract(
         startsOn: toDate(startsOn),
         endsOn: toDate(endsOn),
         decideBy: toDate(decideBy(endsOn, contract.noticeDays)),
-        amountCents: parseAmount(input.amount),
+        amountCents: newAmount,
+        proposedCents: proposed,
       },
       event: {
         type: "RENOVADO",

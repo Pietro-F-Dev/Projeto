@@ -15,10 +15,13 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Relatórios" };
 
+const savingsRule =
+  "Na renovação, o valor pedido, ou o anterior, menos o combinado. No encerramento, até 12 meses do que renovaria sozinho.";
+
 export default async function ReportsPage({ searchParams }: PageProps<"/relatorios">) {
   const actor = await requireActor();
   const report = await getReport(actor, Number((await searchParams).ano));
-  const { year, years, contractCount, decisions, categories, months, totalCents, previousCents, suppliers, adjustments } = report;
+  const { year, years, contractCount, decisions, categories, months, totalCents, previousCents, suppliers, savings, adjustments } = report;
   const decided = decisions.RENOVADO + decisions.RENEGOCIACAO + decisions.ENCERRAMENTO;
 
   return (
@@ -59,11 +62,13 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
               ]
             : []),
           { label: "Contratos no ano", value: String(contractCount), tone: "mint" },
-          { label: "Decisões registradas", value: String(decided), tone: "lemon" },
+          savings
+            ? { label: "Economia no ano", value: roundMoney(savings.totalCents), tone: "lemon" as const }
+            : { label: "Decisões registradas", value: String(decided), tone: "lemon" as const },
         ]}
       />
 
-      {contractCount === 0 && decided === 0 ? (
+      {contractCount === 0 && decided === 0 && !savings?.totalCents ? (
         <p className="rounded-xl bg-card p-6">Nenhum contrato em vigor em {year}.</p>
       ) : (
         <>
@@ -103,6 +108,29 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
               ]}
             /></Panel>
           </div>
+
+          {savings && (
+            <Panel>
+              {savings.items.length > 0 ? (
+                <BarList
+                  title="Economia obtida"
+                  description={savingsRule}
+                  rows={savings.items.map(({ id, title, kind, cents }) => ({
+                    key: `${id}-${kind}`,
+                    label: `${title}, ${kind === "NEGOCIACAO" ? "negociação" : "encerramento"}`,
+                    value: cents,
+                    text: money(cents),
+                    href: `/contratos/${id}`,
+                  }))}
+                />
+              ) : (
+                <section className="grid gap-1">
+                  <h2 className="text-lg font-semibold">Economia obtida</h2>
+                  <p>Nenhuma economia registrada em {year}. Ao renovar, informe quanto o fornecedor pediu.</p>
+                </section>
+              )}
+            </Panel>
+          )}
 
           {adjustments && (
             <Panel><section className="grid grid-cols-1 gap-4">

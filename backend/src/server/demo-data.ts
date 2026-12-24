@@ -15,6 +15,8 @@ type Row = {
   owner: "ADMIN" | "GESTOR" | null;
   /** Reajuste do período anterior para o atual. Com ele, o contrato já foi renovado uma vez. */
   previousAmount?: number;
+  /** Quanto o fornecedor tinha pedido na renovação. */
+  proposedAmount?: number;
   renegotiating?: string;
   ending?: string;
   note?: string;
@@ -30,10 +32,10 @@ export const demoContracts: Row[] = [
   row("Manutenção do ar-condicionado", "Clima Bom", "SERVICOS", 380, "MENSAL", -6, 30, false, "GESTOR", { note: "Técnico confirmou que atende até resolvermos." }),
   row("Internet da loja Centro", "Rede Veloz", "INTERNET_TELEFONE", 249.9, "MENSAL", 21, 30, true, "GESTOR", { previousAmount: 229.9 }),
   row("Aluguel da loja Centro", "Imobiliária São Bento", "IMOVEL", 6800, "MENSAL", 93, 90, true, "ADMIN", { previousAmount: 6350, renegotiating: "Pedir reajuste menor: o ponto ao lado está vazio.", note: "Reunião marcada com a imobiliária." }),
-  row("Seguro das lojas", "Porto Firme", "SEGUROS", 5400, "ANUAL", 38, 30, false, "ADMIN", { previousAmount: 4980 }),
+  row("Seguro das lojas", "Porto Firme", "SEGUROS", 5400, "ANUAL", 38, 30, false, "ADMIN", { previousAmount: 4980, proposedAmount: 5900 }),
   row("Locação da máquina de espresso", "Café & Vapor", "EQUIPAMENTOS", 890, "MENSAL", 74, 60, true, "GESTOR", { previousAmount: 820 }),
   row("Sistema de caixa", "PontoVenda", "SISTEMAS", 319, "MENSAL", 48, 30, true, "GESTOR"),
-  row("Contabilidade", "Prisma Contábil", "SERVICOS", 1250, "MENSAL", 85, 60, true, "ADMIN", { previousAmount: 1150 }),
+  row("Contabilidade", "Prisma Contábil", "SERVICOS", 1250, "MENSAL", 85, 60, true, "ADMIN", { previousAmount: 1150, proposedAmount: 1380 }),
   row("Coleta de óleo usado", "Recicla Óleo", "SERVICOS", 90, "MENSAL", 28, 0, true, null),
   row("Música ambiente", "Som de Loja", "SISTEMAS", 69.9, "MENSAL", 55, 15, true, null),
   row("Dedetização", "Fim da Linha", "SERVICOS", 1440, "ANUAL", 96, 30, false, "GESTOR"),
@@ -45,10 +47,10 @@ export const demoContracts: Row[] = [
   row("Extintores", "Alerta Fogo", "SEGUROS", 960, "ANUAL", 205, 30, false, "GESTOR"),
   row("Lavanderia dos uniformes", "Branco Total", "SERVICOS", 520, "MENSAL", 176, 30, true, null),
   row("Folha de pagamento", "Folha Certa", "SISTEMAS", 189, "MENSAL", 222, 30, true, "ADMIN"),
-  row("Aluguel da loja Jardim", "Nunes Imóveis", "IMOVEL", 5900, "MENSAL", 310, 90, true, "ADMIN", { previousAmount: 5600 }),
+  row("Aluguel da loja Jardim", "Nunes Imóveis", "IMOVEL", 5900, "MENSAL", 310, 90, true, "ADMIN", { previousAmount: 5600, proposedAmount: 6200 }),
   row("Freezers", "Gelo Sul", "EQUIPAMENTOS", 640, "MENSAL", 268, 60, true, "GESTOR"),
   row("Site e cardápio digital", "Estúdio Traço", "SISTEMAS", 1080, "ANUAL", 290, 30, true, null),
-  row("Plano de saúde da equipe", "Vida Plena", "SEGUROS", 3850, "MENSAL", 335, 60, true, "ADMIN", { previousAmount: 3490 }),
+  row("Plano de saúde da equipe", "Vida Plena", "SEGUROS", 3850, "MENSAL", 335, 60, true, "ADMIN", { previousAmount: 3490, proposedAmount: 4180 }),
   row("Monitoramento das câmeras", "Olho Vivo", "SERVICOS", 280, "MENSAL", 247, 30, true, "GESTOR"),
   row("Filtro de água", "Fonte Pura", "EQUIPAMENTOS", 110, "MENSAL", -45, 30, true, "GESTOR", { ending: "Compramos um filtro próprio." }),
   row("Panfletagem", "Rua Afora", "OUTROS", 700, "MENSAL", -80, 0, false, null, { ending: "Trouxe pouco movimento." }),

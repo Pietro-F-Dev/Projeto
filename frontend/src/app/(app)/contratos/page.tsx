@@ -37,17 +37,22 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
       ...(mine && { meus: "1" }),
       pagina: String(target),
     })}`;
+  const canManage = can(actor.role, "contract.manage");
   const outline = cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-base");
 
   return (
     <div className="grid grid-cols-1 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Contratos</h1>
-        {can(actor.role, "contract.manage") && (
-          <Link href="/contratos/novo" className={cn(buttonVariants(), "h-11 px-5 text-base")}>
-            Novo contrato
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-3">
+          <Link href="/contratos/agenda" className={outline}>Prazos na agenda</Link>
+          {canManage && <Link href="/contratos/importar" className={outline}>Importar planilha</Link>}
+          {canManage && (
+            <Link href="/contratos/novo" className={cn(buttonVariants(), "h-11 px-5 text-base")}>
+              Novo contrato
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* A chave refaz os campos quando os filtros mudam pelo endereço. */}
