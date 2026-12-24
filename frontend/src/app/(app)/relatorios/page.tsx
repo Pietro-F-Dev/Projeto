@@ -1,14 +1,15 @@
 import { formatPlainDate } from "@vigente/backend/domain/dates";
 import { billingLabels, categoryLabels } from "@vigente/backend/domain/labels";
 import { getReport } from "@vigente/backend/server/reports";
+import { Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BarList } from "@/components/charts/bar-list";
 import { ColumnChart } from "@/components/charts/column-chart";
 import { Stats } from "@/components/charts/stats";
+import { onPineButton, PageHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
 import { PrintButton } from "@/components/print-button";
-import { buttonVariants } from "@/components/ui/button";
 import { axisMoney, contracts, money, roundMoney, signedPercent } from "@/lib/format";
 import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -25,28 +26,29 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
   const decided = decisions.RENOVADO + decisions.RENEGOCIACAO + decisions.ENCERRAMENTO;
 
   return (
-    <div className="grid grid-cols-1 gap-8">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-        <h1 className="text-2xl font-semibold">Relatório de {year}</h1>
-        <div className="flex flex-wrap items-center gap-3 print:hidden">
-          <nav aria-label="Ano" className="flex gap-1">
+    <div className="page-in grid grid-cols-1 gap-8">
+      <PageHeader
+        title={`Relatório de ${year}`}
+        actions={<>
+          <nav aria-label="Ano" className="flex gap-1 rounded-lg bg-white/10 p-1">
             {years.map((option) => (
               <Link
                 key={option}
                 href={`/relatorios?ano=${option}`}
                 aria-current={option === year ? "page" : undefined}
-                className="px-3 py-2.5 text-muted-foreground hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-primary aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+                className="rounded-md px-3 py-2 outline-none hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-highlight aria-[current=page]:bg-white aria-[current=page]:font-semibold aria-[current=page]:text-pine"
               >
                 {option}
               </Link>
             ))}
           </nav>
           <PrintButton />
-          <a href="/relatorios/exportar" download className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-base")}>
+          <a href="/relatorios/exportar" download className={onPineButton}>
+            <Download aria-hidden="true" />
             Baixar planilha
           </a>
-        </div>
-      </div>
+        </>}
+      />
 
       <Stats
         items={[
@@ -56,7 +58,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
                   label: "Custo no ano",
                   value: roundMoney(totalCents),
                   note: previousCents ? `${roundMoney(previousCents)} em ${year - 1}` : undefined,
-                  tone: "pine" as const,
+                  tone: "sky" as const,
                 },
                 { label: "Média por mês", value: roundMoney(totalCents / 12), tone: "mint" as const },
               ]

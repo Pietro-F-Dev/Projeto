@@ -12,11 +12,11 @@ import { createInviteAction } from "./actions";
 export function InviteForm() {
   const [state, action, pending] = useActionState(createInviteAction, {});
   return (
-    <div className="grid grid-cols-1 gap-5 rounded-xl bg-card p-5">
+    <div className="grid grid-cols-1 gap-5">
       <form action={action} className="flex flex-wrap items-end gap-3">
         <div className="grid gap-1.5">
           <Label htmlFor="role">Papel</Label>
-          <NativeSelect id="role" name="role" defaultValue="GESTOR" className="[&_select]:h-11 [&_select]:text-base">
+          <NativeSelect id="role" name="role" defaultValue="GESTOR" className="[&_select]:bg-card [&_select]:h-11 [&_select]:text-base">
             <NativeSelectOption value="GESTOR">{roleLabels.GESTOR}: cadastra e decide</NativeSelectOption>
             <NativeSelectOption value="LEITOR">{roleLabels.LEITOR}: consulta, sem ver valores</NativeSelectOption>
           </NativeSelect>

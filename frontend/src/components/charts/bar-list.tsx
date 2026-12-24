@@ -21,7 +21,7 @@ export function BarList({ title, description, rows, fill = false }: Props) {
         {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       <ul aria-label={title} className={cn("grid gap-3.5", fill && "content-between")}>
-        {rows.map(({ key, label, value, text, href, color = "bg-primary" }) => (
+        {rows.map(({ key, label, value, text, href, color = "bg-primary" }, i) => (
           <li key={key} className="grid gap-1.5">
             <span className="flex items-baseline justify-between gap-4 text-sm">
               {href ? (
@@ -31,8 +31,8 @@ export function BarList({ title, description, rows, fill = false }: Props) {
               )}
               <span className="font-medium whitespace-nowrap tabular-nums">{text}</span>
             </span>
-            <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-r bg-pine/10">
-              <span className={`block h-full rounded-r ${color}`} style={{ width: `${(value / max) * 100}%` }} />
+            <span aria-hidden="true" className="h-2.5 overflow-hidden rounded-r bg-foreground/12">
+              <span className={`bar-grow-x block h-full origin-left rounded-r ${color}`} style={{ width: `${(value / max) * 100}%`, animationDelay: `${i * 0.05}s` }} />
             </span>
           </li>
         ))}

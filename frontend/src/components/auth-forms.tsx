@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
 const input = "h-12 bg-card px-3.5 text-base";
-const submit = "mt-1 h-12 bg-pine text-base hover:bg-pine/90";
+const submit = "mt-1 h-12 bg-pine text-base text-white hover:bg-pine/90 dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/85";
 
 type Result = { error: { status: number } | null };
 type Messages = { refused: string; unavailable: string };

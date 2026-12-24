@@ -40,7 +40,7 @@ function Leaf({ day, className = "" }: { day: number; className?: string }) {
   return (
     <div className={`w-64 overflow-hidden rounded-2xl text-center text-pine ${className}`}>
       <p className="bg-highlight py-3 text-xl font-semibold">agosto</p>
-      <p className="bg-card pt-5 pb-8 text-[9rem] leading-none font-semibold tracking-tighter tabular-nums">{day}</p>
+      <p className="bg-card pt-5 pb-8 text-card-foreground text-[9rem] leading-none font-semibold tracking-tighter tabular-nums">{day}</p>
     </div>
   );
 }

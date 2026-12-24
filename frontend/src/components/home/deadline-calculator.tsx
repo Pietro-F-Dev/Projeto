@@ -74,7 +74,7 @@ export function DeadlineCalculator({ today: builtOn }: { today: PlainDate }) {
           <>
             <div role="status">
               <p>{left < 0 ? "O prazo para avisar passou em" : "Decida até"}</p>
-              <p className="text-5xl font-semibold tracking-tight text-pine sm:text-7xl">
+              <p className="text-5xl font-semibold tracking-tight text-foreground sm:text-7xl">
                 {formatPlainDate(limit)}
               </p>
               <p className="mt-2">

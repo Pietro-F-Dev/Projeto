@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { useServerForm } from "@/lib/use-server-form";
 import { addNoteAction, decideAction } from "../actions";
 
-const labels: Record<DecisionAction, { button: string; confirm: string; reason: string }> = {
-  RENOVAR: { button: "Renovar", confirm: "Confirmar renovação", reason: "Comentário, visível para toda a equipe (opcional)" },
-  RENEGOCIAR: { button: "Renegociar", confirm: "Marcar renegociação", reason: "O que vai ser negociado, visível para toda a equipe (opcional)" },
-  ENCERRAR: { button: "Encerrar", confirm: "Confirmar encerramento", reason: "Motivo do encerramento, visível para toda a equipe" },
-  REABRIR: { button: "Desfazer encerramento", confirm: "Confirmar", reason: "Comentário (opcional)" },
-  DESFAZER_RENOVACAO: { button: "Desfazer renovação", confirm: "Confirmar", reason: "Comentário (opcional)" },
+const labels: Record<DecisionAction, { button: string; confirm: string; reason: string; done: string }> = {
+  RENOVAR: { button: "Renovar", confirm: "Confirmar renovação", reason: "Comentário, visível para toda a equipe (opcional)", done: "Renovação registrada." },
+  RENEGOCIAR: { button: "Renegociar", confirm: "Marcar renegociação", reason: "O que vai ser negociado, visível para toda a equipe (opcional)", done: "Renegociação registrada." },
+  ENCERRAR: { button: "Encerrar", confirm: "Confirmar encerramento", reason: "Motivo do encerramento, visível para toda a equipe", done: "Encerramento registrado." },
+  REABRIR: { button: "Desfazer encerramento", confirm: "Confirmar", reason: "Comentário (opcional)", done: "O contrato voltou a valer." },
+  DESFAZER_RENOVACAO: { button: "Desfazer renovação", confirm: "Confirmar", reason: "Comentário (opcional)", done: "O período anterior voltou." },
 };
 
 type Props = {
@@ -28,7 +28,7 @@ type Props = {
 };
 
 export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLabel, closingRisk }: Props) {
-  const { state, disabled, formProps } = useServerForm(decideAction.bind(null, id));
+  const { state, disabled, formProps } = useServerForm(decideAction.bind(null, id), (form) => labels[form.get("action") as DecisionAction].done);
   // Uma gravação nova fecha o formulário. Um erro o mantém aberto, com o texto.
   // Guarda também o que a pessoa viu ao abrir: decidir sobre dados que mudaram exige um novo olhar.
   const seen = { version, nextEnd, amount, savedAt: state.savedAt };
@@ -104,7 +104,7 @@ export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLa
 }
 
 export function NoteForm({ id }: { id: string }) {
-  const { state, disabled, formProps } = useServerForm(addNoteAction.bind(null, id));
+  const { state, disabled, formProps } = useServerForm(addNoteAction.bind(null, id), () => "Nota guardada.");
   return (
     <form {...formProps} className="grid gap-3">
       <TextAreaField key={state.savedAt} name="note" label="Nova nota, visível para toda a equipe" rows={2} maxLength={2000} required />

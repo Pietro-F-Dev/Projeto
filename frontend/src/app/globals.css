@@ -106,38 +106,35 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+/* Tema escuro: os mesmos nomes e significados. No papel, vale sempre o claro. */
+@media screen {
+  .dark {
+    color-scheme: dark;
+    --pine: oklch(0.265 0.05 162);
+    --mint: oklch(0.32 0.05 158);
+    --lemon: oklch(0.36 0.06 92);
+    --blush: oklch(0.35 0.075 28);
+    --sky: oklch(0.32 0.045 238);
+    --chart-blue: oklch(0.72 0.11 240);
+    --background: oklch(0.185 0.025 164);
+    --foreground: oklch(0.95 0.015 155);
+    --card: oklch(0.232 0.028 163);
+    --card-foreground: oklch(0.95 0.015 155);
+    --popover: oklch(0.26 0.03 163);
+    --popover-foreground: oklch(0.95 0.015 155);
+    --primary: oklch(0.76 0.135 155);
+    --primary-foreground: oklch(0.22 0.045 162);
+    --secondary: oklch(0.32 0.035 160);
+    --secondary-foreground: oklch(0.95 0.015 155);
+    --muted: oklch(0.29 0.028 162);
+    --muted-foreground: oklch(0.78 0.025 158);
+    --accent: oklch(0.36 0.06 92);
+    --accent-foreground: oklch(0.95 0.045 95);
+    --destructive: oklch(0.76 0.13 30);
+    --border: oklch(0.33 0.028 162);
+    --input: oklch(0.5 0.03 160);
+    --ring: oklch(0.7 0.12 158);
+  }
 }
 
 @layer base {
@@ -168,11 +165,40 @@
   clip-path: inset(0 -100vmax);
 }
 
+@media print {
+  .on-pine {
+    --foreground: black;
+    --muted-foreground: oklch(0.4 0 0);
+  }
+  .full-bleed {
+    background: none;
+    box-shadow: none;
+  }
+}
+
 /* Página inicial. O estado final é o normal: as animações só dizem de onde ele vem. */
 .board-hatch {
   background: repeating-linear-gradient(135deg, var(--highlight) 0 5px, oklch(0.75 0.15 85) 5px 10px);
 }
+/* Troca de tema: só o tema novo se move, em círculo. */
+.theme-change::view-transition-old(root),
+.theme-change::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Ao abrir uma página, o conteúdo sobe abaixo da faixa, que fica parada. */
+  .page-in > :not(.full-bleed) { animation: page-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .page-in > :nth-child(3) { animation-delay: 0.06s; }
+  .page-in > :nth-child(n + 4) { animation-delay: 0.12s; }
+  .number-in { animation: number-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .line-today { animation: line-today 0.9s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .toast-in { animation: toast-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .toast-check { animation: draw 0.4s 0.2s ease-out backwards; }
+  .theme-icon { animation: theme-icon 0.4s ease-out backwards; }
+  .quick-search[open] { animation: quick-search 0.2s ease-out; }
+  .quick-search[open]::backdrop { animation: step-fade 0.2s ease-out; }
+  /* A folha do calendário levanta quando a linha é apontada. */
+  .tile-leaf { transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .group:hover .tile-leaf { transform: rotate(-4deg) scale(1.06); }
   .step-type { animation: step-type 0.6s steps(18) backwards; }
   .step-circle { animation: step-circle 0.7s ease-out backwards; }
   .step-pick { animation: step-fade 0.25s ease-out backwards; }
@@ -185,6 +211,13 @@
     animation-play-state: paused;
   }
 }
+@keyframes page-in { from { opacity: 0; translate: 0 0.6rem; } }
+@keyframes number-in { from { opacity: 0; translate: 0 0.35em; } }
+@keyframes line-today { from { left: 0; opacity: 0; } }
+@keyframes toast-in { from { opacity: 0; translate: 0 1rem; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes theme-icon { from { opacity: 0; rotate: -90deg; } }
+@keyframes quick-search { from { opacity: 0; translate: 0 -0.75rem; } }
 @keyframes step-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes step-circle { from { stroke-dashoffset: 1; } }
 @keyframes step-fade { from { opacity: 0; } }

@@ -3,6 +3,7 @@ import { can } from "@vigente/backend/domain/permissions";
 import { getCompany } from "@vigente/backend/server/companies";
 import { getDashboard } from "@vigente/backend/server/contract-search";
 import { getOverview } from "@vigente/backend/server/reports";
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BarList } from "@/components/charts/bar-list";
@@ -11,7 +12,7 @@ import { ContractList } from "@/components/contract-list";
 import { situationColors } from "@/components/situation-badge";
 import { Panel } from "@/components/panel";
 import { Timeline } from "@/components/timeline";
-import { buttonVariants } from "@/components/ui/button";
+import { highlightButton } from "@/components/page-header";
 import { axisMoney, contracts, money, roundMoney } from "@/lib/format";
 import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,7 @@ export default async function DashboardPage() {
   );
 
   return (
-    <div className="grid grid-cols-1 gap-8">
+    <div className="page-in grid grid-cols-1 gap-8">
       <div className="on-pine full-bleed -mt-8 grid grid-cols-1 gap-8 bg-pine pt-7 pb-10">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="grid min-w-0 gap-1">
@@ -59,8 +60,9 @@ export default async function DashboardPage() {
           {canManage && (
             <Link
               href="/contratos/novo"
-              className={cn(buttonVariants(), "h-11 bg-highlight px-5 text-base text-pine hover:bg-highlight/85 focus-visible:ring-highlight")}
+              className={highlightButton}
             >
+              <Plus aria-hidden="true" />
               Novo contrato
             </Link>
           )}
@@ -72,7 +74,7 @@ export default async function DashboardPage() {
               {monthlyCents !== null && (
                 <div className="col-span-3 grid gap-1">
                   <dt className="text-muted-foreground">Custo por mês hoje</dt>
-                  <dd className="text-5xl font-semibold tracking-tight sm:text-7xl">{roundMoney(monthlyCents)}</dd>
+                  <dd className="number-in text-5xl font-semibold tracking-tight sm:text-7xl">{roundMoney(monthlyCents)}</dd>
                   <dd className="text-muted-foreground">{roundMoney(monthlyCents * 12)} por ano neste ritmo</dd>
                   {savedThisYearCents !== null && savedThisYearCents > 0 && (
                     <dd className="mt-3">
@@ -184,7 +186,7 @@ function Figure({ label, value, className, wide }: { label: string; value: numbe
       )}
     >
       <dt className={cn("text-sm leading-snug", wide && "lg:mr-auto lg:text-lg")}>{label}</dt>
-      <dd className="text-4xl font-semibold tracking-tight">{value}</dd>
+      <dd className="number-in text-4xl font-semibold tracking-tight">{value}</dd>
     </div>
   );
 }

@@ -2,11 +2,13 @@ import { categories, situations } from "@vigente/backend/domain/contract";
 import { categoryLabels, situationLabels } from "@vigente/backend/domain/labels";
 import { can } from "@vigente/backend/domain/permissions";
 import { listContracts } from "@vigente/backend/server/contract-search";
+import { CalendarDays, FileUp, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { ContractList } from "@/components/contract-list";
 import { Field } from "@/components/field";
+import { highlightButton, onPineButton, PageHeader } from "@/components/page-header";
 import { SelectField } from "@/components/select-field";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { requireActor } from "@/lib/session";
@@ -41,26 +43,25 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
   const outline = cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-base");
 
   return (
-    <div className="grid grid-cols-1 gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Contratos</h1>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/contratos/agenda" className={outline}>Prazos na agenda</Link>
-          {canManage && <Link href="/contratos/importar" className={outline}>Importar planilha</Link>}
-          {canManage && (
-            <Link href="/contratos/novo" className={cn(buttonVariants(), "h-11 px-5 text-base")}>
-              Novo contrato
-            </Link>
-          )}
-        </div>
-      </div>
+    <div className="page-in grid grid-cols-1 gap-6">
+      <PageHeader
+        title="Contratos"
+        intro="Em ordem de data limite: o que pede decisão vem primeiro."
+        actions={
+          <>
+            <Link href="/contratos/agenda" className={onPineButton}><CalendarDays aria-hidden="true" />Prazos na agenda</Link>
+            {canManage && <Link href="/contratos/importar" className={onPineButton}><FileUp aria-hidden="true" />Importar planilha</Link>}
+            {canManage && <Link href="/contratos/novo" className={highlightButton}><Plus aria-hidden="true" />Novo contrato</Link>}
+          </>
+        }
+      />
 
       {/* A chave refaz os campos quando os filtros mudam pelo endereço. */}
       <Form
         key={JSON.stringify([query, situation, category, mine])}
         action="/contratos"
         role="search"
-        className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto_auto]"
+        className="grid items-end gap-3 rounded-xl bg-mint p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1.6fr_1fr_1fr_auto_auto]"
       >
         <Field name="busca" label="Buscar" type="search" placeholder="Nome ou fornecedor" defaultValue={query} maxLength={100} />
         <SelectField name="situacao" label="Situação" defaultValue={situation ?? ""}>
@@ -73,7 +74,7 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
           <input type="checkbox" name="meus" value="1" defaultChecked={mine} className="size-5 accent-primary" />
           Só os meus
         </label>
-        <Button type="submit" variant="outline" className="h-11 px-5 text-base">
+        <Button type="submit" className="h-11 px-5 text-base">
           Filtrar
         </Button>
       </Form>

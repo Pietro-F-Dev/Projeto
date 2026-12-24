@@ -9,9 +9,14 @@ import {
   type ContractInput,
 } from "@vigente/backend/server/contracts";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { toActionState, type ActionState } from "@/lib/action-state";
+import { FLASH_COOKIE, type Flash } from "@/lib/flash";
 import { requireActor } from "@/lib/session";
+
+const flash = async (code: Flash) =>
+  (await cookies()).set(FLASH_COOKIE, code, { maxAge: 60, path: "/", sameSite: "lax" });
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? "");
 
@@ -41,6 +46,7 @@ export async function createContractAction(_: ActionState, form: FormData): Prom
   });
   if (state.error) return state;
   revalidatePath("/", "layout");
+  await flash("cadastrado");
   redirect(`/contratos/${id}`);
 }
 
@@ -52,6 +58,7 @@ export async function updateContractAction(id: string, _: ActionState, form: For
   // Também quando há erro: num conflito, a tela precisa saber da versão nova.
   revalidatePath("/", "layout");
   if (state.error) return state;
+  await flash("alterado");
   redirect(`/contratos/${id}`);
 }
 

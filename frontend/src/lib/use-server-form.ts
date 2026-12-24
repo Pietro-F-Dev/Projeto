@@ -2,6 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { startTransition, useActionState, useSyncExternalStore } from "react";
+import { toast } from "./toast";
 import type { ActionState } from "./action-state";
 
 const noChanges = () => () => {};
@@ -15,13 +16,17 @@ const noChanges = () => () => {};
  */
 export function useServerForm<State extends ActionState>(
   serverAction: (state: Awaited<State>, form: FormData) => Promise<State>,
+  /** Aviso a mostrar depois de gravar. */
+  done?: (form: FormData) => string,
 ) {
   const loaded = useSyncExternalStore(noChanges, () => true, () => false);
   const [state, action, pending] = useActionState(async (previous: Awaited<State>, form: FormData) => {
     // Sem isto, um erro pareceria uma gravação nova e limparia o campo.
     const kept = { savedAt: previous.savedAt };
     try {
-      return { ...kept, ...(await serverAction(previous, form)) };
+      const next = await serverAction(previous, form);
+      if (done && !next.error) toast(done(form));
+      return { ...kept, ...next };
     } catch (error) {
       unstable_rethrow(error); // redirecionamentos do Next
       const message =

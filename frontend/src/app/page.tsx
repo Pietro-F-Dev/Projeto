@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/theme-toggle";
 import { todayInSaoPaulo } from "@vigente/backend/domain/dates";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -87,6 +88,7 @@ export default function HomePage() {
             <a href="#como-funciona" className="px-3 py-2.5 hover:underline max-sm:hidden">Como funciona</a>
             <a href="#planos" className="px-3 py-2.5 hover:underline">Planos</a>
             <Link href="/entrar" className="px-3 py-2.5 hover:underline">Entrar</Link>
+            <ThemeToggle />
           </nav>
         </header>
         <section className={cn(wrap, "grid grid-cols-1 gap-12 pt-10 pb-16 sm:pt-16 sm:pb-24")}>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { NoAccess } from "@/components/no-access";
 import { roleLabels } from "@vigente/backend/domain/labels";
+import { PageHeader } from "@/components/page-header";
+import { PersonBadge } from "@/components/person-badge";
 import { can } from "@vigente/backend/domain/permissions";
 import { requireActor } from "@/lib/session";
 import { listPendingInvites } from "@vigente/backend/server/invites";
@@ -26,16 +28,17 @@ export default async function TeamPage() {
   const [team, invites] = await Promise.all([listTeam(actor), listPendingInvites(actor)]);
 
   return (
-    <div className="grid grid-cols-1 gap-10">
-      <section className="grid grid-cols-1 gap-4">
-        <h1 className="text-2xl font-semibold">Equipe</h1>
+    <div className="page-in grid grid-cols-1 gap-8">
+      <PageHeader title="Equipe" intro="Quem acessa os contratos, e com que papel." />
+      <section>
         <ul className={list}>
           {team.map((member) => (
             <li key={member.userId} className={row}>
-              <div className="min-w-0">
+              <PersonBadge name={member.name} role={member.role} />
+              <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{member.name}</p>
                 <p className="truncate text-sm text-muted-foreground">
-                  {roleLabels[member.role]} · {member.email}
+                  {roleLabels[member.role]}, {member.email}
                 </p>
               </div>
               {member.role !== "ADMIN" && (
@@ -51,7 +54,7 @@ export default async function TeamPage() {
         </ul>
       </section>
 
-      <section className="grid grid-cols-1 gap-4">
+      <section className="grid grid-cols-1 gap-5 rounded-xl bg-mint p-5 sm:p-6">
         <div className="grid gap-1">
           <h2 className="text-lg font-semibold">Convidar alguém</h2>
           <p className="text-muted-foreground">

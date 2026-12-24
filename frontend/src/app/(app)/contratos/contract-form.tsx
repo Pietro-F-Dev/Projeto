@@ -1,9 +1,10 @@
 "use client";
 
 import { billings, categories, decideBy, type Billing, type Category } from "@vigente/backend/domain/contract";
-import { formatPlainDate, parsePlainDate } from "@vigente/backend/domain/dates";
+import { formatPlainDate, parsePlainDate, todayInSaoPaulo, type PlainDate } from "@vigente/backend/domain/dates";
 import { categoryLabels } from "@vigente/backend/domain/labels";
 import { useState } from "react";
+import { ContractLine } from "@/components/contract-line";
 import { Field, FormError } from "@/components/field";
 import { SelectField } from "@/components/select-field";
 import { TextAreaField } from "@/components/text-area-field";
@@ -59,13 +60,15 @@ function Form({ people, contract, onRestart }: Props & { onRestart: () => void }
 
   // Congelados: a página se atualiza sozinha, e os campos não podem misturar dois momentos.
   const [values] = useState(contract?.values);
+  const [startsOn, setStartsOn] = useState(values?.startsOn ?? "");
   const [endsOn, setEndsOn] = useState(values?.endsOn ?? "");
   const [notice, setNotice] = useState(String(values?.noticeDays ?? 30));
   const end = parsePlainDate(endsOn);
   const limit = end && /^\d{1,3}$/.test(notice) ? decideBy(end, Number(notice)) : null;
 
   return (
-    <form {...formProps} className="grid grid-cols-1 gap-8">
+    <form {...formProps} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.8fr_1fr]">
+      <div className="grid min-w-0 grid-cols-1 gap-6">
       <Section title="Contrato">
         <Field name="title" label="Nome do contrato" placeholder="Aluguel da loja" defaultValue={values?.title} maxLength={100} required />
         <Field name="supplier" label="Fornecedor" defaultValue={values?.supplier} maxLength={100} required />
@@ -87,7 +90,7 @@ function Form({ people, contract, onRestart }: Props & { onRestart: () => void }
 
       <Section title="Prazos">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field name="startsOn" label="Início" type="date" defaultValue={values?.startsOn} required />
+          <Field name="startsOn" label="Início" type="date" value={startsOn} onChange={(event) => setStartsOn(event.currentTarget.value)} required />
           <Field name="endsOn" label="Fim" type="date" value={endsOn} onChange={(event) => setEndsOn(event.currentTarget.value)} required />
         </div>
         <Field
@@ -153,7 +156,34 @@ function Form({ people, contract, onRestart }: Props & { onRestart: () => void }
           {pending ? "Salvando…" : contract ? "Salvar alterações" : "Cadastrar contrato"}
         </Button>
       </div>
+      </div>
+      <Preview startsOn={startsOn} endsOn={end} limit={limit} />
     </form>
+  );
+}
+
+/** O contrato como vai aparecer, para notar uma data trocada antes de salvar. */
+function Preview({ startsOn, endsOn, limit }: { startsOn: string; endsOn: PlainDate | null; limit: PlainDate | null }) {
+  const start = parsePlainDate(startsOn);
+  const today = todayInSaoPaulo();
+  return (
+    <aside aria-hidden="true" className="on-pine sticky top-6 grid gap-6 rounded-xl bg-pine p-6 max-lg:hidden">
+      <p className="text-lg font-semibold">Seu contrato no calendário</p>
+      {limit && endsOn && start && start <= endsOn ? (
+        <>
+          <div key={limit} className="number-in">
+            <p className="text-muted-foreground">Último dia para avisar</p>
+            <p className="text-4xl font-semibold tracking-tight text-highlight tabular-nums">{formatPlainDate(limit)}</p>
+          </div>
+          <ContractLine startsOn={start} decideBy={limit} endsOn={endsOn} today={today} />
+        </>
+      ) : (
+        <>
+          <span className="board-hatch h-5 rounded-md opacity-35" />
+          <p className="text-muted-foreground">Preencha início e fim. A faixa mostra até quando dá para decidir.</p>
+        </>
+      )}
+    </aside>
   );
 }
 

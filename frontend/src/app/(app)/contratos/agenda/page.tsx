@@ -1,6 +1,7 @@
 import { DEMO_COMPANY_ID } from "@vigente/backend/domain/demo";
 import { hasCalendarLink } from "@vigente/backend/server/calendar";
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
 import { buttonVariants } from "@/components/ui/button";
 import { requireActor } from "@/lib/session";
@@ -19,13 +20,8 @@ export default async function CalendarPage() {
   const actor = await requireActor();
   const active = await hasCalendarLink(actor);
   return (
-    <div className="grid grid-cols-1 gap-6">
-      <div className="grid max-w-[65ch] gap-2">
-        <h1 className="text-2xl font-semibold">Prazos na agenda</h1>
-        <p className="text-muted-foreground">
-          Veja o último dia para decidir cada contrato junto dos seus compromissos.
-        </p>
-      </div>
+    <div className="page-in grid grid-cols-1 gap-8">
+      <PageHeader title="Prazos na agenda" intro="Veja o último dia para decidir cada contrato junto dos seus compromissos." />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Panel>
           <section className="grid grid-cols-1 gap-5">

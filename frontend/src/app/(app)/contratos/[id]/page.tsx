@@ -2,13 +2,17 @@ import { daysBetween, formatPlainDate, nextPeriodEnd, todayInSaoPaulo } from "@v
 import { billingLabels, categoryLabels } from "@vigente/backend/domain/labels";
 import { formatMoney, moneyInput } from "@vigente/backend/domain/money";
 import { can } from "@vigente/backend/domain/permissions";
+import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CategoryIcon } from "@/components/category-icon";
+import { ContractLine } from "@/components/contract-line";
+import { DateTile } from "@/components/date-tile";
+import { onPineButton, PageHeader } from "@/components/page-header";
 import { SituationBadge } from "@/components/situation-badge";
-import { buttonVariants } from "@/components/ui/button";
 import { formatDateTime } from "@/lib/dates";
 import { deadlineText } from "@/lib/deadline";
-import { eventTitles } from "@/lib/events";
+import { eventLooks, eventTitles } from "@/lib/events";
 import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { loadContract } from "../load";
@@ -28,28 +32,41 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
     cents == null ? "Sem valor fixo" : `${formatMoney(cents)} ${billingLabels[billing]}`;
 
   return (
-    <div className="grid grid-cols-1 gap-8">
-      <div className="grid gap-3">
-        <SituationBadge situation={contract.situation} decision={contract.decision} />
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-semibold wrap-anywhere">{contract.title}</h1>
-            <p className="text-lg text-muted-foreground wrap-anywhere">{contract.supplier}</p>
-          </div>
-          {canManage && contract.situation !== "ENCERRADO" && (
-            <Link href={`/contratos/${contract.id}/editar`} className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4 text-base")}>
+    <div className="page-in grid grid-cols-1 gap-8">
+      <PageHeader
+        title={contract.title}
+        intro={contract.supplier}
+        actions={
+          canManage &&
+          contract.situation !== "ENCERRADO" && (
+            <Link href={`/contratos/${contract.id}/editar`} className={onPineButton}>
+              <Pencil aria-hidden="true" />
               Editar
             </Link>
-          )}
+          )
+        }
+      >
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <DateTile contract={contract} />
+          <div className="grid min-w-0 flex-1 basis-52 gap-1">
+            <p className="text-xl font-semibold">
+              {deadlineText({
+                ...contract,
+                daysToDecide: daysBetween(today, contract.decideBy),
+                daysToEnd: daysBetween(today, contract.endsOn),
+              })}
+            </p>
+            <SituationBadge situation={contract.situation} decision={contract.decision} onPine />
+          </div>
         </div>
-        <p className="text-xl font-semibold">
-          {deadlineText({
-            ...contract,
-            daysToDecide: daysBetween(today, contract.decideBy),
-            daysToEnd: daysBetween(today, contract.endsOn),
-          })}
-        </p>
-      </div>
+        <ContractLine
+          startsOn={contract.startsOn}
+          decideBy={contract.decideBy}
+          endsOn={contract.endsOn}
+          today={today}
+          closing={contract.situation === "ENCERRANDO" || contract.situation === "ENCERRADO"}
+        />
+      </PageHeader>
 
       {canManage && (
         <DecisionPanel
@@ -81,7 +98,12 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
               {money && <Item label="Valor">{price(money.amountCents)}</Item>}
               {money?.proposedCents != null && <Item label="Valor que o fornecedor pediu">{price(money.proposedCents)}</Item>}
               <Item label="Se ninguém decidir">{contract.autoRenews ? "Renova sozinho" : "Termina no fim"}</Item>
-              <Item label="Categoria">{categoryLabels[contract.category]}</Item>
+              <Item label="Categoria">
+                <span className="flex items-center gap-2">
+                  <CategoryIcon category={contract.category} className="text-primary" />
+                  {categoryLabels[contract.category]}
+                </span>
+              </Item>
               <Item label="Responsável">{contract.owner?.name ?? "Ninguém"}</Item>
               {money?.documentUrl && (
                 <Item label="Documento">
@@ -120,16 +142,25 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
         <section className={card}>
           <h2 className="text-lg font-semibold">Histórico</h2>
           {canManage && <NoteForm id={contract.id} />}
-          <ul aria-label="Histórico" className="divide-y border-t">
-            {contract.events.map((event) => (
-              <li key={event.id} className="grid gap-1 py-3">
-                <p className="font-medium">{eventTitles[event.type]}</p>
-                {event.text && <p className="whitespace-pre-wrap wrap-anywhere">{event.text}</p>}
-                <p className="text-sm text-muted-foreground">
-                  {event.authorName}, {formatDateTime(event.createdAt)}
-                </p>
-              </li>
-            ))}
+          <ul aria-label="Histórico" className="border-t pt-5">
+            {contract.events.map((event) => {
+              const { icon: Icon, color } = eventLooks[event.type];
+              return (
+                <li key={event.id} className="group/event relative flex gap-4 pb-6 last:pb-0">
+                  <span aria-hidden="true" className="absolute top-9 bottom-0 left-[1.0625rem] w-0.5 bg-border group-last/event:hidden" />
+                  <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-full", color)}>
+                    <Icon className="size-4.5" />
+                  </span>
+                  <div className="grid min-w-0 gap-0.5 pt-1.5">
+                    <p className="font-medium">{eventTitles[event.type]}</p>
+                    {event.text && <p className="whitespace-pre-wrap wrap-anywhere">{event.text}</p>}
+                    <p className="text-sm text-muted-foreground">
+                      {event.authorName}, {formatDateTime(event.createdAt)}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         </section>
       </div>

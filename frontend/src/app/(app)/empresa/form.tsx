@@ -8,7 +8,7 @@ import { updateCompanyAction } from "./actions";
 export function CompanyForm({ name, phone }: { name: string; phone: string }) {
   const { state, pending, disabled, formProps } = useServerForm(updateCompanyAction);
   return (
-    <form {...formProps} className="grid max-w-md gap-5">
+    <form {...formProps} className="grid max-w-xl gap-5 rounded-xl bg-card p-5 sm:p-6">
       <Field name="name" label="Nome da empresa" defaultValue={name} maxLength={80} required />
       <Field name="phone" label="Telefone (opcional)" type="tel" defaultValue={phone} maxLength={30} />
       <FormError message={state.error} />

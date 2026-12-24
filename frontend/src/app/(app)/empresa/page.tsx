@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { NoAccess } from "@/components/no-access";
+import { PageHeader } from "@/components/page-header";
 import { can } from "@vigente/backend/domain/permissions";
 import { requireActor } from "@/lib/session";
 import { getCompany } from "@vigente/backend/server/companies";
@@ -12,8 +13,8 @@ export default async function CompanyPage() {
   if (!can(actor.role, "company.manage")) return <NoAccess />;
   const company = await getCompany(actor);
   return (
-    <div className="grid gap-6">
-      <h1 className="text-2xl font-semibold">Dados da empresa</h1>
+    <div className="page-in grid grid-cols-1 gap-8">
+      <PageHeader title="Dados da empresa" intro="O nome aparece no topo de todas as telas da equipe." />
       <CompanyForm name={company.name} phone={company.phone ?? ""} />
     </div>
   );

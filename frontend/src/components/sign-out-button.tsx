@@ -25,7 +25,7 @@ export function SignOutButton() {
 
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <Button variant="ghost" className="h-11 px-3" disabled={pending} onClick={signOut}>
+      <Button variant="ghost" className="h-11 px-3 hover:bg-white/10 hover:text-white dark:hover:bg-white/10" disabled={pending} onClick={signOut}>
         Sair
       </Button>
       <span className="rounded-md bg-card px-2 has-[p:empty]:hidden">

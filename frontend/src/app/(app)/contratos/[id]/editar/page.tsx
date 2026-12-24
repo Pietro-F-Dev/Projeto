@@ -3,6 +3,7 @@ import { can } from "@vigente/backend/domain/permissions";
 import { listAssignees } from "@vigente/backend/server/team";
 import type { Metadata } from "next";
 import { NoAccess } from "@/components/no-access";
+import { PageHeader } from "@/components/page-header";
 import { describeEvent } from "@/lib/events";
 import { requireActor } from "@/lib/session";
 import { ContractForm } from "../../contract-form";
@@ -17,8 +18,8 @@ export default async function EditContractPage({ params }: PageProps<"/contratos
   const lastChange = contract.events.find((event) => event.type !== "NOTA");
   if (contract.situation === "ENCERRADO") return <p>Este contrato já foi encerrado e não pode ser editado.</p>;
   return (
-    <div className="grid max-w-2xl grid-cols-1 gap-6">
-      <h1 className="text-2xl font-semibold">Editar contrato</h1>
+    <div className="page-in grid grid-cols-1 gap-8">
+      <PageHeader title="Editar contrato" intro={contract.title} />
       <ContractForm
         people={people}
         contract={{

@@ -1,11 +1,13 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Printer } from "lucide-react";
+import { onPineButton } from "./page-header";
 
 export function PrintButton() {
   return (
-    <Button type="button" variant="outline" className="h-11 px-4 text-base" onClick={() => window.print()}>
+    <button type="button" className={onPineButton} onClick={() => window.print()}>
+      <Printer aria-hidden="true" />
       Imprimir
-    </Button>
+    </button>
   );
 }

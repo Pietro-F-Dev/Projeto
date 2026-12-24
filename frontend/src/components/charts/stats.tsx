@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 const tones = {
-  pine: "bg-pine text-white",
+  sky: "bg-sky",
   mint: "bg-mint",
   lemon: "bg-lemon text-accent-foreground",
   blush: "bg-blush",
@@ -16,7 +16,7 @@ export function Stats({ items }: { items: Item[] }) {
       {items.map(({ label, value, note, tone }) => (
         <div key={label} className={cn("grid content-start gap-1 rounded-xl p-4 sm:p-5", tones[tone])}>
           <dt className="text-sm opacity-85">{label}</dt>
-          <dd className="text-2xl font-semibold tracking-tight sm:text-3xl">{value}</dd>
+          <dd className="number-in text-2xl font-semibold tracking-tight sm:text-3xl">{value}</dd>
           {note && <dd className="text-sm opacity-85">{note}</dd>}
         </div>
       ))}
