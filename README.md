@@ -4,6 +4,8 @@
 
 Controle de contratos e vencimentos para pequenas empresas. Projeto de portfólio, com dados fictícios.
 
+**No ar:** https://vigente-contratos.vercel.app
+
 A ideia central: a data que importa não é a do vencimento, é a **data limite para avisar o fornecedor**.
 Um contrato que termina em 31/12, renova sozinho e pede 60 dias de aviso precisa ser decidido até 01/11.
 
