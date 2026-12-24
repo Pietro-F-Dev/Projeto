@@ -15,7 +15,7 @@ const sections = [
       "Da sua conta: nome, e-mail e a senha embaralhada, que ninguém consegue ler.",
       "Da empresa: nome, telefone, se você informar, e quem faz parte da equipe.",
       "Dos contratos: o que você cadastrar, como fornecedor, prazos, valores, notas, propostas e lembretes.",
-      "De cada entrada: endereço de internet (IP) e navegador, para manter a sessão e barrar tentativas de adivinhar senhas.",
+      "De cada entrada: endereço de internet (IP) e navegador, para manter a sessão e barrar abusos, como tentar adivinhar senhas.",
     ],
   },
   {

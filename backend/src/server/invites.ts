@@ -6,6 +6,7 @@ import { isUniqueViolation } from "./companies";
 import { assertRoom } from "./plans";
 import { prisma } from "./db";
 import { hashToken, newToken } from "./tokens";
+import { requireId } from "./validation";
 
 export type InviteRole = Exclude<Role, "ADMIN">;
 
@@ -81,6 +82,7 @@ export async function listPendingInvites(actor: Actor, now = new Date()) {
 }
 
 export async function revokeInvite(actor: Actor, id: string): Promise<void> {
+  requireId(id);
   assertCan(actor, "team.manage");
   const { count } = await prisma.invite.updateMany({
     where: { id, companyId: actor.companyId, acceptedAt: null, revokedAt: null },

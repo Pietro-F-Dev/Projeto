@@ -14,7 +14,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { toActionState, type ActionState } from "@/lib/action-state";
 import { FLASH_COOKIE, type Flash } from "@/lib/flash";
-import { requireActor } from "@/lib/session";
+import { requireWriter } from "@/lib/writer";
 
 const flash = async (code: Flash) =>
   (await cookies()).set(FLASH_COOKIE, code, { maxAge: 60, path: "/", sameSite: "lax" });
@@ -42,7 +42,8 @@ function readContract(form: FormData): ContractInput {
 }
 
 export async function createContractAction(_: ActionState, form: FormData): Promise<ActionState> {
-  const actor = await requireActor();
+  const { actor, refused } = await requireWriter();
+  if (refused) return refused;
   let id = "";
   const state = await toActionState(async () => {
     ({ id } = await createContract(actor, text(form, "requestId"), readContract(form)));
@@ -54,7 +55,8 @@ export async function createContractAction(_: ActionState, form: FormData): Prom
 }
 
 export async function updateContractAction(id: string, _: ActionState, form: FormData): Promise<ActionState> {
-  const actor = await requireActor();
+  const { actor, refused } = await requireWriter();
+  if (refused) return refused;
   const state = await toActionState(() =>
     updateContract(actor, id, Number(form.get("version")), readContract(form)),
   );
@@ -66,7 +68,8 @@ export async function updateContractAction(id: string, _: ActionState, form: For
 }
 
 export async function decideAction(id: string, _: ActionState, form: FormData): Promise<ActionState> {
-  const actor = await requireActor();
+  const { actor, refused } = await requireWriter();
+  if (refused) return refused;
   const state = await toActionState(async () => {
     await decideContract(actor, id, {
       action: text(form, "action") as DecisionAction,
@@ -83,7 +86,8 @@ export async function decideAction(id: string, _: ActionState, form: FormData): 
 }
 
 export async function addNoteAction(id: string, _: ActionState, form: FormData): Promise<ActionState> {
-  const actor = await requireActor();
+  const { actor, refused } = await requireWriter();
+  if (refused) return refused;
   const state = await toActionState(async () => {
     await addNote(actor, id, text(form, "note"));
     return { savedAt: Date.now() };

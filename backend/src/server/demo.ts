@@ -10,9 +10,11 @@ import type { Prisma } from "../generated/prisma/client";
 import { auth } from "./auth";
 import { toDate } from "./contracts";
 import { prisma } from "./db";
+import { limitPerMinute, oldLimits } from "./rate-limit";
 import { demoContracts } from "./demo-data";
 
-const MAX_ENTRIES_PER_MINUTE = 60;
+const MAX_ENTRIES_PER_MINUTE = 300;
+const MAX_ENTRIES_PER_VISITOR = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const demoUserIds = Object.values(demoPeople).map((person) => person.id);
 
@@ -133,6 +135,9 @@ async function restoreIfNeeded(now: Date) {
       await tx.session.deleteMany({
         where: { userId: { in: demoUserIds }, createdAt: { lt: new Date(now.getTime() - DAY_MS) } },
       });
+      // A limpeza do dia, para nada antigo se acumular.
+      await tx.session.deleteMany({ where: { expiresAt: { lt: now } } });
+      await tx.rateLimit.deleteMany({ where: oldLimits(now) });
       for (const { id, name, email } of Object.values(demoPeople)) {
         await tx.user.upsert({
           where: { id },
@@ -169,8 +174,10 @@ async function restoreIfNeeded(now: Date) {
 }
 
 /** Abre uma sessão na demonstração. Devolve os cookies para a resposta. */
-export async function enterDemo(role: Role, now = new Date()): Promise<string[]> {
-  // A entrada não passa pelo limite de tentativas do login, então tem o seu.
+export async function enterDemo(role: Role, now = new Date(), visitor = "desconhecido"): Promise<string[]> {
+  // A entrada não passa pelo limite de tentativas do login, então tem o seu. Por visitante,
+  // para uma pessoa só não fechar a demonstração para as outras.
+  await limitPerMinute(`demo:${visitor}`, MAX_ENTRIES_PER_VISITOR);
   const recent = await prisma.session.count({
     where: { userId: { in: demoUserIds }, createdAt: { gt: new Date(Date.now() - 60_000) } },
   });

@@ -1,4 +1,5 @@
 import "server-only";
+import { DEMO_COMPANY_ID } from "../domain/demo";
 import { AppError } from "../domain/errors";
 import type { Actor } from "../domain/permissions";
 import { todayInSaoPaulo } from "../domain/dates";
@@ -8,6 +9,10 @@ import { assertCan, assertNotDemo } from "./actor";
 import { prisma } from "./db";
 
 type Tx = Prisma.TransactionClient;
+
+const CEILING = 5000;
+/** Qualquer visitante cadastra na demonstração. */
+const DEMO_CEILING = 100;
 
 /** Pessoas contam com os convites abertos. Contratos já encerrados não contam. */
 async function countUsage(tx: Tx, companyId: string, now: Date): Promise<Usage> {
@@ -29,6 +34,12 @@ export async function assertRoom(tx: Tx, companyId: string, kind: keyof Usage, a
   await lockUsage(tx, companyId);
   const { plan } = await tx.company.findUniqueOrThrow({ where: { id: companyId }, select: { plan: true } });
   const { name, [kind]: limit } = plans[plan];
+  if (kind === "contracts") {
+    // Vale para todos os planos, contando também os encerrados: é proteção do banco, não do plano.
+    const ceiling = companyId === DEMO_COMPANY_ID ? DEMO_CEILING : CEILING;
+    if ((await tx.contract.count({ where: { companyId } })) + adding > ceiling)
+      throw new AppError("INVALID", `O sistema guarda até ${ceiling} contratos por empresa.`);
+  }
   if (limit === null) return;
   const used = (await countUsage(tx, companyId, now))[kind];
   if (used + adding <= limit) return;

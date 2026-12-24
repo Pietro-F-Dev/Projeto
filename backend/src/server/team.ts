@@ -4,6 +4,7 @@ import type { Actor } from "../domain/permissions";
 import type { Prisma } from "../generated/prisma/client";
 import { assertCan, assertNotDemo } from "./actor";
 import { prisma } from "./db";
+import { requireId } from "./validation";
 
 export async function listTeam(actor: Actor) {
   assertCan(actor, "team.manage");
@@ -38,6 +39,7 @@ export async function releaseWork(tx: Prisma.TransactionClient, companyId: strin
 
 /** Apaga só o vínculo. A conta fica, para o histórico dos contratos continuar com o nome. */
 export async function removeMember(actor: Actor, userId: string): Promise<void> {
+  requireId(userId);
   assertCan(actor, "team.manage");
   assertNotDemo(actor);
   if (userId === actor.userId) throw new AppError("INVALID", "O administrador não pode ser removido.");

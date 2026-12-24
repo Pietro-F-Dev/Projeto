@@ -85,7 +85,6 @@ export function DecisionPanel({ id, version, situation, consequence, actions, ne
               <li key={option}>
                 <button
                   type="button"
-                  aria-label={labels[option].button}
                   aria-describedby={`efeito-${option}`}
                   disabled={disabled}
                   onClick={() => {
@@ -99,7 +98,7 @@ export function DecisionPanel({ id, version, situation, consequence, actions, ne
                   </span>
                   <span className="grid min-w-0 flex-1">
                     <span className="font-semibold">{labels[option].button}</span>
-                    <span id={`efeito-${option}`} className="text-sm text-muted-foreground">{effects(nextEnd)[option]}</span>
+                    <span id={`efeito-${option}`} aria-hidden="true" className="text-sm text-muted-foreground">{effects(nextEnd)[option]}</span>
                   </span>
                   <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground transition-transform group-hover/choice:translate-x-1 motion-reduce:transition-none" />
                 </button>

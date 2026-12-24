@@ -1,7 +1,9 @@
 import { isDemoUser } from "@vigente/backend/domain/demo";
+import { AppError } from "@vigente/backend/domain/errors";
 import type { Role } from "@vigente/backend/domain/permissions";
 import { auth } from "@vigente/backend/server/auth";
 import { enterDemo } from "@vigente/backend/server/demo";
+import { visitorIp } from "@/lib/site";
 
 const roles: Role[] = ["ADMIN", "GESTOR", "LEITOR"];
 
@@ -23,12 +25,13 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => new FormData());
   const role = roles.find((option) => option === form.get("papel")) ?? "ADMIN";
   try {
-    const cookies = await enterDemo(role);
+    const cookies = await enterDemo(role, new Date(), visitorIp(request.headers));
     // Ao trocar de papel, a sessão anterior não fica esquecida no banco.
     if (session) await auth.api.signOut({ headers: request.headers }).catch(() => {});
     return goTo("/painel", cookies);
   } catch (error) {
-    console.error("Falha ao abrir a demonstração", error);
+    // A recusa por excesso é esperada: registrá-la deixaria um ataque encher os registros.
+    if (!(error instanceof AppError)) console.error("Falha ao abrir a demonstração", error);
     return goTo("/demonstracao?aviso=indisponivel");
   }
 }

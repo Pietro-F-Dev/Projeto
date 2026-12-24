@@ -4,7 +4,7 @@ import type { Billing } from "@vigente/backend/domain/contract";
 import { addQuote, deleteQuote } from "@vigente/backend/server/quotes";
 import { revalidatePath } from "next/cache";
 import { toActionState, type ActionState } from "@/lib/action-state";
-import { requireActor } from "@/lib/session";
+import { requireWriter } from "@/lib/writer";
 
 async function run(change: () => Promise<unknown>): Promise<ActionState> {
   const state = await toActionState(async () => {
@@ -17,7 +17,8 @@ async function run(change: () => Promise<unknown>): Promise<ActionState> {
 }
 
 export async function addQuoteAction(contractId: string, _: ActionState, form: FormData): Promise<ActionState> {
-  const actor = await requireActor();
+  const { actor, refused } = await requireWriter();
+  if (refused) return refused;
   const text = (name: string) => String(form.get(name) ?? "");
   return run(() =>
     addQuote(actor, contractId, {
@@ -30,6 +31,7 @@ export async function addQuoteAction(contractId: string, _: ActionState, form: F
 }
 
 export async function deleteQuoteAction(id: string): Promise<ActionState> {
-  const actor = await requireActor();
+  const { actor, refused } = await requireWriter();
+  if (refused) return refused;
   return run(() => deleteQuote(actor, id));
 }

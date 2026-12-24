@@ -19,5 +19,9 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "effect": "3.22.6",
+    "mysql2": "3.27.0"
   }
 }

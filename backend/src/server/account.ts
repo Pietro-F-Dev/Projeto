@@ -8,31 +8,17 @@ import { assertCan, assertNotDemo } from "./actor";
 import { auth, MIN_PASSWORD } from "./auth";
 import { parseName } from "./companies";
 import { prisma } from "./db";
+import { limitPerMinute } from "./rate-limit";
 import { releaseWork } from "./team";
-
-const WINDOW_MS = 60_000;
-const MAX_ATTEMPTS = 5;
 
 function assertOwnAccount(userId: string): void {
   if (isDemoUser(userId))
     throw new AppError("FORBIDDEN", "Isto fica desativado na demonstração. Crie sua conta para usar.");
 }
 
-/** O limite do login não vale aqui, porque estas ações não passam por /api/auth. */
-async function countAttempt(userId: string, now = Date.now()): Promise<void> {
-  const start = BigInt(now - WINDOW_MS);
-  const [{ count }] = await prisma.$queryRaw<{ count: number }[]>`
-    INSERT INTO "rateLimit" AS r ("id", "key", "count", "lastRequest")
-    VALUES (${randomUUID()}, ${`senha:${userId}`}, 1, ${BigInt(now)})
-    ON CONFLICT ("key") DO UPDATE SET
-      "count" = CASE WHEN r."lastRequest" < ${start} THEN 1 ELSE r."count" + 1 END,
-      "lastRequest" = CASE WHEN r."lastRequest" < ${start} THEN EXCLUDED."lastRequest" ELSE r."lastRequest" END
-    RETURNING "count"`;
-  if (count > MAX_ATTEMPTS) throw new AppError("INVALID", "Muitas tentativas. Aguarde um minuto.");
-}
-
 async function checkPassword(userId: string, typed: string): Promise<void> {
-  await countAttempt(userId);
+  // O limite do login não vale aqui, porque estas ações não passam por /api/auth.
+  await limitPerMinute(`senha:${userId}`, 5);
   const account = await prisma.account.findFirst({ where: { userId, providerId: "credential" } });
   const { password } = await auth.$context;
   if (!account?.password || !(await password.verify({ hash: account.password, password: typed })))

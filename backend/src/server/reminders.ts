@@ -6,11 +6,12 @@ import type { Prisma } from "../generated/prisma/client";
 import { assertCan } from "./actor";
 import { assertMember, toDate, toPlain } from "./contracts";
 import { prisma } from "./db";
-import { requiredText } from "./validation";
+import { requiredText, requireId } from "./validation";
 
 const DAYS_AHEAD = 7;
 const PANEL_LIMIT = 5;
 const DONE_LIMIT = 5;
+const MAX_OPEN = 50;
 
 export type ReminderInput = {
   text: string;
@@ -60,16 +61,19 @@ export async function addReminder(
   now = new Date(),
 ): Promise<{ id: string }> {
   assertCan(actor, "contract.manage");
+  requireId(contractId);
   const { companyId, userId } = actor;
   const text = requiredText(input.text, 200, "Escreva o que lembrar, com até 200 caracteres.");
   const date = parsePlainDate(String(input.date ?? ""));
   if (!date) throw new AppError("INVALID", "Informe o dia do lembrete.");
   if (date < todayInSaoPaulo(now)) throw new AppError("INVALID", "Escolha hoje ou um dia que ainda vai chegar.");
-  const assigneeId = input.assigneeId || null;
+  const assigneeId = input.assigneeId ? requireId(input.assigneeId) : null;
   return prisma.$transaction(async (tx) => {
     if (!(await tx.contract.findFirst({ where: { id: contractId, companyId }, select: { id: true } })))
       throw new AppError("NOT_FOUND", "Este contrato não foi encontrado.");
     await assertMember(tx, companyId, assigneeId);
+    if ((await tx.reminder.count({ where: { contractId, doneAt: null } })) >= MAX_OPEN)
+      throw new AppError("INVALID", `Cada contrato aceita até ${MAX_OPEN} lembretes abertos. Conclua um para criar outro.`);
     return tx.reminder.create({
       data: { companyId, contractId, text, date: toDate(date), assigneeId, createdById: userId },
       select: { id: true },
@@ -79,6 +83,7 @@ export async function addReminder(
 
 /** Quem cuida dos contratos conclui qualquer um. O leitor, só os que são dele. */
 export async function setReminderDone(actor: Actor, id: string, done: boolean): Promise<void> {
+  requireId(id);
   const { companyId, userId } = actor;
   const where = { id, companyId, ...(!can(actor.role, "contract.manage") && { assigneeId: userId }) };
   // Dois cliques quase juntos: vale o primeiro, e o segundo não muda quem concluiu.
@@ -90,6 +95,7 @@ export async function setReminderDone(actor: Actor, id: string, done: boolean): 
 }
 
 export async function deleteReminder(actor: Actor, id: string): Promise<void> {
+  requireId(id);
   assertCan(actor, "contract.manage");
   const { count } = await prisma.reminder.deleteMany({ where: { id, companyId: actor.companyId } });
   if (count === 0) throw notFound();

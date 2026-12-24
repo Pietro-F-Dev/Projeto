@@ -83,16 +83,15 @@ export function QuickSearch({ pages }: { pages: Page[] }) {
     <>
       <button
         type="button"
-        aria-label="Busca rápida"
         onClick={() => {
           dialog.current?.showModal();
           setOpen(true);
         }}
-        className="flex h-11 items-center gap-2.5 rounded-lg px-3 text-white/85 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-3 focus-visible:ring-highlight sm:bg-white/10 sm:pr-2 sm:hover:bg-white/15"
+        className="relative flex h-11 items-center gap-2.5 rounded-lg px-3 text-white/85 outline-none hover:bg-white/10 hover:text-white focus-visible:ring-3 focus-visible:ring-highlight sm:bg-white/10 sm:pr-2 sm:hover:bg-white/15"
       >
         <Search aria-hidden="true" className="size-5 sm:size-4" />
-        <span className="max-sm:hidden">Busca rápida</span>
-        <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-sans text-xs max-sm:hidden">Ctrl K</kbd>
+        <span className="max-sm:sr-only">Busca rápida</span>
+        <kbd aria-hidden="true" className="rounded bg-white/15 px-1.5 py-0.5 font-sans text-xs max-sm:hidden">Ctrl K</kbd>
       </button>
       <dialog
         ref={dialog}

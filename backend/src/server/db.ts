@@ -3,7 +3,13 @@ import { PrismaClient } from "../generated/prisma/client";
 
 function createClient() {
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+    adapter: new PrismaPg({
+      connectionString: process.env.DATABASE_URL,
+      // Com o banco lotado, é melhor avisar logo do que deixar a página esperando sem fim.
+      connectionTimeoutMillis: 10_000,
+    }),
+    // Num pico, a transação espera a vez em vez de falhar em 2 segundos.
+    transactionOptions: { maxWait: 8_000 },
   });
 }
 
