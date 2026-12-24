@@ -1,6 +1,7 @@
 "use client";
 
 import type { DecisionAction } from "@vigente/backend/domain/contract";
+import { formatMoney, parseMoney } from "@vigente/backend/domain/money";
 import { useState } from "react";
 import { Field, FormError } from "@/components/field";
 import { TextAreaField } from "@/components/text-area-field";
@@ -23,16 +24,19 @@ type Props = {
   nextEnd: string;
   amount: string;
   billingLabel: string;
+  /** Valor previsto pela regra de reajuste, em centavos. */
+  expectedCents: number | null;
   /** Aviso a mostrar antes de encerrar, quando há risco. */
   closingRisk?: string;
 };
 
-export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLabel, closingRisk }: Props) {
+export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLabel, expectedCents, closingRisk }: Props) {
   const { state, disabled, formProps } = useServerForm(decideAction.bind(null, id), (form) => labels[form.get("action") as DecisionAction].done);
   // Uma gravação nova fecha o formulário. Um erro o mantém aberto, com o texto.
   // Guarda também o que a pessoa viu ao abrir: decidir sobre dados que mudaram exige um novo olhar.
-  const seen = { version, nextEnd, amount, savedAt: state.savedAt };
+  const seen = { version, nextEnd, amount, expectedCents, savedAt: state.savedAt };
   const [open, setOpen] = useState<({ action: DecisionAction } & typeof seen) | null>(null);
+  const [asked, setAsked] = useState("");
   const action = open && open.savedAt === state.savedAt && actions.includes(open.action) ? open.action : null;
 
   if (!open || !action)
@@ -46,7 +50,10 @@ export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLa
               variant={option === "RENOVAR" ? "default" : "outline"}
               className="h-11 px-5 text-base"
               disabled={disabled}
-              onClick={() => setOpen({ action: option, ...seen })}
+              onClick={() => {
+                setAsked("");
+                setOpen({ action: option, ...seen });
+              }}
             >
               {labels[option].button}
             </Button>
@@ -72,9 +79,15 @@ export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLa
               label={`Quanto o fornecedor pediu ${billingLabel} (opcional)`}
               inputMode="decimal"
               maxLength={20}
+              onChange={(event) => setAsked(event.currentTarget.value)}
               hint="Se você combinou menos, a diferença entra em Economia obtida."
             />
           </div>
+          {open.expectedCents !== null && (
+            <p role="status" className="rounded-md bg-accent p-4 text-accent-foreground sm:col-span-2">
+              {expectedText(open.expectedCents, parseMoney(asked), billingLabel)}
+            </p>
+          )}
         </div>
       )}
       <TextAreaField name="reason" label={labels[action].reason} rows={2} maxLength={500} required={action === "ENCERRAR"} />
@@ -101,6 +114,14 @@ export function DecisionPanel({ id, version, actions, nextEnd, amount, billingLa
       </div>
     </form>
   );
+}
+
+function expectedText(expected: number, asked: number | null, billingLabel: string): string {
+  const base = `Com o reajuste previsto, o valor seria ${formatMoney(expected)} ${billingLabel}.`;
+  if (!asked) return base;
+  const extra = asked - expected;
+  if (extra === 0) return `${base} O pedido é igual.`;
+  return `${base} O pedido está ${formatMoney(Math.abs(extra))} ${billingLabel} ${extra > 0 ? "acima" : "abaixo"} do reajuste previsto.`;
 }
 
 export function NoteForm({ id }: { id: string }) {

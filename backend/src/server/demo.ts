@@ -28,6 +28,7 @@ function buildContracts(now: Date) {
   const periods: Prisma.ContractPeriodCreateManyInput[] = [];
   const events: Prisma.ContractEventCreateManyInput[] = [];
   const reminders: Prisma.ReminderCreateManyInput[] = [];
+  const quotes: Prisma.QuoteCreateManyInput[] = [];
 
   for (const row of demoContracts) {
     const id = randomUUID();
@@ -74,6 +75,18 @@ function buildContracts(now: Date) {
         createdById: authorId,
       });
 
+    for (const { supplier, amount, billing = row.billing, notes } of row.quotes ?? [])
+      quotes.push({
+        companyId: DEMO_COMPANY_ID,
+        contractId: id,
+        forEndsOn: toDate(endsOn),
+        supplier,
+        amountCents: cents(amount),
+        billing,
+        notes,
+        createdById: authorId,
+      });
+
     contracts.push({
       id,
       companyId: DEMO_COMPANY_ID,
@@ -84,6 +97,8 @@ function buildContracts(now: Date) {
       amountCents: cents(row.amount),
       proposedCents: row.proposedAmount ? cents(row.proposedAmount) : null,
       billing: row.billing,
+      adjustBy: row.adjustBy,
+      adjustPercent: row.adjustPercent,
       startsOn: toDate(startsOn),
       endsOn: toDate(endsOn),
       noticeDays: row.noticeDays,
@@ -95,7 +110,7 @@ function buildContracts(now: Date) {
       createdById: authorId,
     });
   }
-  return { contracts, periods, events, reminders };
+  return { contracts, periods, events, reminders, quotes };
 }
 
 const needsRestore = (company: { createdAt: Date } | null, now: Date) =>
@@ -141,11 +156,12 @@ async function restoreIfNeeded(now: Date) {
           },
         },
       });
-      const { contracts, periods, events, reminders } = buildContracts(now);
+      const { contracts, periods, events, reminders, quotes } = buildContracts(now);
       await tx.contract.createMany({ data: contracts });
       await tx.contractPeriod.createMany({ data: periods });
       await tx.contractEvent.createMany({ data: events });
       await tx.reminder.createMany({ data: reminders });
+      await tx.quote.createMany({ data: quotes });
     },
     { maxWait: 10_000, timeout: 20_000 },
   );

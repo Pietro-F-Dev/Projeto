@@ -11,7 +11,8 @@ Um contrato que termina em 31/12, renova sozinho e pede 60 dias de aviso precisa
 
 **O que já existe:** cadastro, empresa, equipe por convite, permissões por papel,
 contratos com data limite, decisões (renovar, renegociar, encerrar), painel, linha do tempo de 12 meses,
-busca, histórico, gráficos no painel, relatório por ano, economia obtida, agenda do mês, lembretes por pessoa, prazos no Google Agenda e no Outlook, e planilha
+busca, histórico, gráficos no painel, relatório por ano, economia obtida, agenda do mês, lembretes por pessoa, reajuste
+pelo IPCA, INPC ou IGP-M, comparação de propostas, carta de aviso pronta, prazos no Google Agenda e no Outlook, e planilha
 para importar e baixar. **O que falta:** avisos por e-mail, envio de arquivos e cobrança dos planos.
 
 ## Demonstração
@@ -100,6 +101,9 @@ mexerem no banco de verdade. Mudou uma variável? Só vale depois de publicar de
 - **Importação tudo ou nada:** o servidor confere a planilha de novo ao gravar, e reenviá-la não duplica.
 - **Economia comprovável:** só conta a diferença entre o valor pedido, ou o anterior, e o combinado, e até 12 meses
   de um contrato encerrado que renovaria sozinho.
+- **Índices de fonte oficial, sem depender dela:** IPCA e INPC vêm do IBGE e o IGP-M, do Ipea, sem chave. O último valor
+  fica no banco por um dia e continua valendo se a fonte cair.
+- **Propostas comparadas por ano:** cobrança mensal e anual viram a mesma conta, e a referência já inclui o reajuste previsto.
 - **Dinheiro em centavos inteiros:** sem erro de arredondamento.
 - **Valores protegidos:** para o leitor, valores e link do documento nem saem do banco.
 

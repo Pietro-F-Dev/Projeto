@@ -169,6 +169,8 @@
 }
 
 @media print {
+  /* O que só aparece no papel começaria a animação do zero e sairia invisível. */
+  *, ::before, ::after { animation: none !important; }
   .on-pine {
     --foreground: black;
     --muted-foreground: oklch(0.4 0 0);

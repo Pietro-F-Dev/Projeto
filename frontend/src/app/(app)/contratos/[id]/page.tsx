@@ -1,10 +1,13 @@
+import { adjustLabels, compareCosts, formatPercent } from "@vigente/backend/domain/adjustment";
 import { addDays, daysBetween, formatPlainDate, nextPeriodEnd, todayInSaoPaulo } from "@vigente/backend/domain/dates";
 import { billingLabels, categoryLabels } from "@vigente/backend/domain/labels";
 import { formatMoney, moneyInput } from "@vigente/backend/domain/money";
 import { can } from "@vigente/backend/domain/permissions";
+import { getExpectedRenewal } from "@vigente/backend/server/adjustment";
+import { listQuotes } from "@vigente/backend/server/quotes";
 import { listContractReminders } from "@vigente/backend/server/reminders";
 import { listAssignees } from "@vigente/backend/server/team";
-import { Pencil } from "lucide-react";
+import { FileText, Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
@@ -13,12 +16,14 @@ import { DateTile } from "@/components/date-tile";
 import { onPineButton, PageHeader } from "@/components/page-header";
 import { ReminderList } from "@/components/reminder-list";
 import { SituationBadge } from "@/components/situation-badge";
-import { formatDateTime } from "@/lib/dates";
+import { ruleText } from "@/lib/adjustment";
+import { formatDateTime, formatMonth } from "@/lib/dates";
 import { deadlineText } from "@/lib/deadline";
 import { eventLooks, eventTitles } from "@/lib/events";
 import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { loadContract } from "../load";
+import { CompareList, QuoteForm, type CompareRow } from "./compare";
 import { DecisionPanel, NoteForm } from "./panels";
 import { ReminderForm } from "./reminder-form";
 
@@ -30,9 +35,11 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
   const actor = await requireActor();
   const contract = await loadContract(actor, (await params).id);
   const canManage = can(actor.role, "contract.manage");
-  const [reminders, people] = await Promise.all([
+  const [reminders, people, quotes, expected] = await Promise.all([
     listContractReminders(actor, contract.id),
     canManage ? listAssignees(actor) : [],
+    canManage ? listQuotes(actor, contract.id) : [],
+    getExpectedRenewal(actor, contract),
   ]);
   const today = todayInSaoPaulo();
   // Uma semana antes da data limite, se ainda der.
@@ -40,6 +47,19 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
   const { money, periods, billing } = contract;
   const price = (cents: number | null | undefined) =>
     cents == null ? "Sem valor fixo" : `${formatMoney(cents)} ${billingLabels[billing]}`;
+
+  const base = expected?.amountCents ?? money?.amountCents ?? null;
+  const rows: CompareRow[] = compareCosts(base === null ? null : { amountCents: base, billing }, quotes).map((row) => {
+    const quote = quotes.find(({ id }) => id === row.id);
+    return {
+      ...row,
+      name: quote?.supplier ?? `Continuar com ${contract.supplier}`,
+      detail: quote
+        ? `${formatMoney(quote.amountCents)} ${billingLabels[quote.billing]}`
+        : `${price(base)}, ${expected ? "com o reajuste previsto" : "valor de hoje"}`,
+      notes: quote?.notes ?? null,
+    };
+  });
 
   return (
     <div className="page-in grid grid-cols-1 gap-8">
@@ -49,10 +69,16 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
         actions={
           canManage &&
           contract.situation !== "ENCERRADO" && (
-            <Link href={`/contratos/${contract.id}/editar`} className={onPineButton}>
-              <Pencil aria-hidden="true" />
-              Editar
-            </Link>
+            <>
+              <Link href={`/contratos/${contract.id}/carta`} className={onPineButton}>
+                <FileText aria-hidden="true" />
+                Carta de aviso
+              </Link>
+              <Link href={`/contratos/${contract.id}/editar`} className={onPineButton}>
+                <Pencil aria-hidden="true" />
+                Editar
+              </Link>
+            </>
           )
         }
       >
@@ -86,6 +112,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
           nextEnd={nextPeriodEnd(contract.startsOn, contract.endsOn)}
           amount={money?.amountCents != null ? moneyInput(money.amountCents) : ""}
           billingLabel={billingLabels[billing]}
+          expectedCents={expected?.amountCents ?? null}
           closingRisk={
             contract.situation === "PRAZO_PERDIDO" && contract.autoRenews
               ? "O prazo de aviso já passou e este contrato renova sozinho. Confirme com o fornecedor se ele aceita o encerramento."
@@ -107,6 +134,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
               </Item>
               {money && <Item label="Valor">{price(money.amountCents)}</Item>}
               {money?.proposedCents != null && <Item label="Valor que o fornecedor pediu">{price(money.proposedCents)}</Item>}
+              <Item label="Reajuste na renovação">{ruleText(contract)}</Item>
               <Item label="Se ninguém decidir">{contract.autoRenews ? "Renova sozinho" : "Termina no fim"}</Item>
               <Item label="Categoria">
                 <span className="flex items-center gap-2">
@@ -125,6 +153,24 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
             </dl>
             {contract.notes && <p className="border-t pt-4 whitespace-pre-wrap wrap-anywhere">{contract.notes}</p>}
           </section>
+
+          {canManage && contract.situation !== "ENCERRADO" && (
+            <section className={card}>
+              <div className="grid gap-1">
+                <h2 className="text-lg font-semibold">Comparar antes de renovar</h2>
+                <p className="text-muted-foreground">
+                  {expected && money?.amountCents != null
+                    ? `${expected.month ? `${adjustLabels[contract.adjustBy!]} de ${formatPercent(expected.percent)} em 12 meses, até ${formatMonth(expected.month)}` : `Reajuste fixo de ${formatPercent(expected.percent)}`}: de ${formatMoney(money.amountCents)} para ${price(expected.amountCents)}.`
+                    : contract.adjustBy && money?.amountCents != null
+                      ? `Não foi possível consultar o ${adjustLabels[contract.adjustBy]} agora. A comparação usa o valor de hoje.`
+                      : "Guarde aqui o que outros fornecedores ofereceram e veja quanto cada um custa em um ano."}
+                </p>
+              </div>
+              {/* Só o valor de hoje já está nos dados do contrato. */}
+              {(quotes.length > 0 || expected) && <CompareList rows={rows} />}
+              <QuoteForm contractId={contract.id} billing={billing} />
+            </section>
+          )}
 
           {periods.length > 0 && (
             <section className={card}>

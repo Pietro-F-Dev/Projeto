@@ -5,7 +5,7 @@ import { createContract, type ContractInput } from "../../src/server/contracts";
 
 export async function resetDb(): Promise<void> {
   await prisma.$executeRawUnsafe(
-    `TRUNCATE "contract_event", "contract_period", "contract", "user", "session", "account", "verification", "rateLimit", "company", "membership", "invite" CASCADE`,
+    `TRUNCATE "index_rate", "quote", "contract_event", "contract_period", "contract", "user", "session", "account", "verification", "rateLimit", "company", "membership", "invite" CASCADE`,
   );
 }
 

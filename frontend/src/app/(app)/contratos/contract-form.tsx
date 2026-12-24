@@ -1,5 +1,6 @@
 "use client";
 
+import { adjustLabels, adjustRules, type AdjustRule } from "@vigente/backend/domain/adjustment";
 import { billings, categories, decideBy, type Billing, type Category } from "@vigente/backend/domain/contract";
 import { formatPlainDate, parsePlainDate, todayInSaoPaulo, type PlainDate } from "@vigente/backend/domain/dates";
 import { categoryLabels } from "@vigente/backend/domain/labels";
@@ -19,6 +20,8 @@ export type ContractValues = {
   category: Category;
   amount: string;
   billing: Billing;
+  adjustBy: AdjustRule | "";
+  adjustPercent: string;
   startsOn: string;
   endsOn: string;
   noticeDays: number;
@@ -63,6 +66,7 @@ function Form({ people, contract, onRestart }: Props & { onRestart: () => void }
   const [startsOn, setStartsOn] = useState(values?.startsOn ?? "");
   const [endsOn, setEndsOn] = useState(values?.endsOn ?? "");
   const [notice, setNotice] = useState(String(values?.noticeDays ?? 30));
+  const [adjustBy, setAdjustBy] = useState<string>(values?.adjustBy ?? "");
   const end = parsePlainDate(endsOn);
   const limit = end && /^\d{1,3}$/.test(notice) ? decideBy(end, Number(notice)) : null;
 
@@ -85,6 +89,14 @@ function Form({ people, contract, onRestart }: Props & { onRestart: () => void }
           <SelectField name="billing" label="Cobrança" defaultValue={values?.billing}>
             {billings.map((billing) => [billing, billing === "MENSAL" ? "Por mês" : "Por ano"])}
           </SelectField>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <SelectField name="adjustBy" label="Reajuste na renovação" defaultValue={adjustBy} onChange={setAdjustBy}>
+            {[["", "Não sei ou não tem"], ...adjustRules.map((rule) => [rule, adjustLabels[rule]])]}
+          </SelectField>
+          {adjustBy === "FIXO" && (
+            <Field name="adjustPercent" label="Percentual do reajuste" inputMode="decimal" placeholder="5,5" defaultValue={values?.adjustPercent} maxLength={7} required />
+          )}
         </div>
       </Section>
 

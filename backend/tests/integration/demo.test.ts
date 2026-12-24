@@ -122,3 +122,11 @@ test("o login só oferece os endereços que o site usa", async () => {
   }
   expect([...open].sort()).toEqual(["/get-session", "/sign-in/email", "/sign-out", "/sign-up/email"]);
 });
+
+test("demonstração traz propostas para comparar e regras de reajuste", async () => {
+  await enterDemo("ADMIN");
+  expect(await prisma.quote.count()).toBe(5);
+  expect((await prisma.contract.groupBy({ by: ["adjustBy"] })).map((group) => group.adjustBy)).toEqual(
+    expect.arrayContaining(["IPCA", "INPC", "IGPM", "FIXO", null]),
+  );
+});

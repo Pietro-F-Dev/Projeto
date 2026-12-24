@@ -1,5 +1,6 @@
 "use server";
 
+import type { AdjustRule } from "@vigente/backend/domain/adjustment";
 import type { Billing, Category, DecisionAction } from "@vigente/backend/domain/contract";
 import {
   addNote,
@@ -28,6 +29,8 @@ function readContract(form: FormData): ContractInput {
     category: text(form, "category") as Category,
     amount: text(form, "amount"),
     billing: text(form, "billing") as Billing,
+    adjustBy: text(form, "adjustBy") as AdjustRule | "",
+    adjustPercent: text(form, "adjustPercent"),
     startsOn: text(form, "startsOn"),
     endsOn: text(form, "endsOn"),
     noticeDays: notice ? Number(notice) : NaN,

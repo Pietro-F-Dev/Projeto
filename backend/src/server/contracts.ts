@@ -1,4 +1,5 @@
 import "server-only";
+import { adjustRules, parsePercent, type AdjustRule } from "../domain/adjustment";
 import {
   availableDecisions,
   billings,
@@ -29,6 +30,10 @@ export type ContractInput = {
   /** Como a pessoa digitou: "1.250,50". Vazio quando não há valor fixo. */
   amount?: string;
   billing: Billing;
+  /** Vazio: o contrato não diz. */
+  adjustBy?: AdjustRule | "";
+  /** Só com FIXO, como digitado: "5,5". */
+  adjustPercent?: string;
   startsOn: string;
   endsOn: string;
   noticeDays: number;
@@ -86,6 +91,15 @@ function parseUrl(value: unknown): string | null {
   return text;
 }
 
+function parseAdjustment({ adjustBy, adjustPercent }: ContractInput) {
+  if (!adjustBy) return { adjustBy: null, adjustPercent: null };
+  if (!adjustRules.includes(adjustBy)) throw invalid("Escolha a regra de reajuste.");
+  if (adjustBy !== "FIXO") return { adjustBy, adjustPercent: null };
+  const percent = parsePercent(String(adjustPercent ?? ""));
+  if (percent === null) throw invalid("Informe o percentual do reajuste, até 100. Exemplo: 5,5.");
+  return { adjustBy, adjustPercent: percent };
+}
+
 export function parseContract(actor: Actor, input: ContractInput) {
   const title = requiredText(input.title, 100, "Informe o nome do contrato, com até 100 caracteres.");
   const supplier = requiredText(input.supplier, 100, "Informe o fornecedor, com até 100 caracteres.");
@@ -107,6 +121,7 @@ export function parseContract(actor: Actor, input: ContractInput) {
     category: input.category,
     amountCents: parseAmount(input.amount),
     billing: input.billing,
+    ...parseAdjustment(input),
     startsOn: toDate(startsOn),
     endsOn: toDate(endsOn),
     noticeDays,
@@ -176,6 +191,8 @@ export async function getContract(actor: Actor, id: string, now = new Date()) {
       supplier: true,
       category: true,
       billing: true,
+      adjustBy: true,
+      adjustPercent: true,
       startsOn: true,
       endsOn: true,
       noticeDays: true,
@@ -265,6 +282,8 @@ const fieldNames = {
   category: "categoria",
   amountCents: "valor",
   billing: "cobrança",
+  adjustBy: "reajuste",
+  adjustPercent: "percentual do reajuste",
   startsOn: "início",
   endsOn: "fim",
   noticeDays: "dias de aviso",
@@ -300,6 +319,9 @@ export async function updateContract(
       if (previous && data.startsOn <= previous.endsOn)
         throw invalid(`O início precisa ser depois de ${formatPlainDate(toPlain(previous.endsOn))}, fim do período anterior.`);
     }
+    // As propostas acompanham a correção da data: o período continua o mesmo.
+    if (changed.includes("endsOn"))
+      await tx.quote.updateMany({ where: { contractId: id, forEndsOn: contract.endsOn }, data: { forEndsOn: data.endsOn } });
     if (changed.includes("ownerId")) await assertMember(tx, actor.companyId, data.ownerId);
     // Só os nomes dos campos: o leitor vê o histórico, mas não os valores.
     const text = changed.map((field) => fieldNames[field]).join(", ");
