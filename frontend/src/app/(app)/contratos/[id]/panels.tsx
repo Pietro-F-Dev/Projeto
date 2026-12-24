@@ -3,7 +3,7 @@
 import type { DecisionAction, Situation } from "@vigente/backend/domain/contract";
 import { formatMoney, parseMoney } from "@vigente/backend/domain/money";
 import { formatPlainDate } from "@vigente/backend/domain/dates";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Field, FormError } from "@/components/field";
 import { TextAreaField } from "@/components/text-area-field";
@@ -174,9 +174,18 @@ function expectedText(expected: number, asked: number | null, billingLabel: stri
 
 export function NoteForm({ id }: { id: string }) {
   const { state, disabled, formProps } = useServerForm(addNoteAction.bind(null, id), () => "Nota guardada.");
+  // Guardar fecha o formulário. Um erro o mantém aberto, com o texto.
+  const [open, setOpen] = useState<{ savedAt?: number } | null>(null);
+  if (!open || open.savedAt !== state.savedAt)
+    return (
+      <Button type="button" variant="outline" className="h-11 justify-self-start px-4 text-base" disabled={disabled} onClick={() => setOpen({ savedAt: state.savedAt })}>
+        <Plus aria-hidden="true" />
+        Nova nota
+      </Button>
+    );
   return (
     <form {...formProps} className="grid gap-3">
-      <TextAreaField key={state.savedAt} name="note" label="Nova nota, visível para toda a equipe" rows={2} maxLength={2000} required />
+      <TextAreaField name="note" label="Nova nota, visível para toda a equipe" rows={2} maxLength={2000} required autoFocus />
       <FormError message={state.error} />
       <Button type="submit" variant="outline" className="h-11 justify-self-start px-4 text-base" disabled={disabled}>
         Adicionar nota

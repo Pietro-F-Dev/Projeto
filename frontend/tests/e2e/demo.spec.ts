@@ -8,6 +8,7 @@ test("conta demo abre com um clique e troca de papel", async ({ page }) => {
   await expect(page.getByText("Seu papel: Administrador")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Decidir primeiro" })).toBeVisible();
   await expect(page.getByText("Custo por mês hoje")).toBeVisible();
+  await page.getByText("Ver os próximos 12 meses").click();
   await expect(page.getByRole("list", { name: "Próximos 12 meses" })).toBeVisible();
   expect(await sideScroll(page)).toBe(0);
 

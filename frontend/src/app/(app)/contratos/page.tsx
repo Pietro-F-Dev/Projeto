@@ -1,8 +1,8 @@
-import { categories, situations } from "@vigente/backend/domain/contract";
+import { categories, situations, type Situation } from "@vigente/backend/domain/contract";
 import { categoryLabels, situationLabels } from "@vigente/backend/domain/labels";
 import { can } from "@vigente/backend/domain/permissions";
 import { listContracts } from "@vigente/backend/server/contract-search";
-import { FileUp, Plus } from "lucide-react";
+import { ChevronDown, FileUp, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
@@ -16,6 +16,15 @@ import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Contratos" };
+
+const meanings: Record<Situation, string> = {
+  DECIDIR: "A data limite chega em até 30 dias.",
+  PRAZO_PERDIDO: "Vigentes, mas o prazo de aviso passou.",
+  VENCIDO: "O período acabou sem decisão.",
+  EM_DIA: "Nada a fazer agora.",
+  ENCERRANDO: "Não serão renovados.",
+  ENCERRADO: "Já terminaram.",
+};
 
 export default async function ContractsPage({ searchParams }: PageProps<"/contratos">) {
   const actor = await requireActor();
@@ -32,6 +41,7 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
     page: params.pagina ? Number(params.pagina) : 1,
   });
   const filtered = Boolean(query || situation || category || mine);
+  const extras = [situation, category, mine].filter(Boolean).length;
   const pageLink = (target: number) =>
     `/contratos?${new URLSearchParams({
       ...(query && { busca: query }),
@@ -61,27 +71,40 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
         key={JSON.stringify([query, situation, category, mine])}
         action="/contratos"
         role="search"
-        className="grid items-end gap-3 rounded-xl bg-mint p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[1.6fr_1fr_1fr_auto_auto]"
+        className="grid gap-1"
       >
-        <Field name="busca" label="Buscar" type="search" placeholder="Nome ou fornecedor" defaultValue={query} maxLength={100} />
-        <SelectField name="situacao" label="Situação" defaultValue={situation ?? ""}>
-          {[["", "Todas"], ...situations.map((option) => [option, situationLabels[option]])]}
-        </SelectField>
-        <SelectField name="categoria" label="Categoria" defaultValue={category ?? ""}>
-          {[["", "Todas"], ...categories.map((option) => [option, categoryLabels[option]])]}
-        </SelectField>
-        <label className="flex h-11 items-center gap-2 whitespace-nowrap">
-          <input type="checkbox" name="meus" value="1" defaultChecked={mine} className="size-5 accent-primary" />
-          Só os meus
-        </label>
-        <Button type="submit" className="h-11 px-5 text-base">
-          Filtrar
-        </Button>
+        <div className="flex items-end gap-3">
+          <div className="min-w-0 flex-1">
+            <Field name="busca" label="Buscar" type="search" placeholder="Nome ou fornecedor" defaultValue={query} maxLength={100} />
+          </div>
+          <Button type="submit" className="h-11 px-5 text-base">
+            Buscar
+          </Button>
+        </div>
+        <details open={extras > 0} className="group/fold">
+          <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded-md font-medium text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+            Mais filtros{extras > 0 && ` (${extras})`}
+            <ChevronDown aria-hidden="true" className="size-4.5 transition-transform group-open/fold:rotate-180 motion-reduce:transition-none" />
+          </summary>
+          <div className="grid items-end gap-3 pt-1 sm:grid-cols-[1fr_1fr_auto]">
+            <SelectField name="situacao" label="Situação" defaultValue={situation ?? ""}>
+              {[["", "Todas"], ...situations.map((option) => [option, situationLabels[option]])]}
+            </SelectField>
+            <SelectField name="categoria" label="Categoria" defaultValue={category ?? ""}>
+              {[["", "Todas"], ...categories.map((option) => [option, categoryLabels[option]])]}
+            </SelectField>
+            <label className="flex h-11 items-center gap-2 whitespace-nowrap">
+              <input type="checkbox" name="meus" value="1" defaultChecked={mine} className="size-5 accent-primary" />
+              Só os meus
+            </label>
+          </div>
+        </details>
       </Form>
 
       {filtered && (
         <p role="status" className="flex flex-wrap items-center gap-x-4">
           {total === 1 ? "1 contrato encontrado" : `${total} contratos encontrados`}
+          {situation && total > 0 && <span className="text-muted-foreground">{meanings[situation]}</span>}
           <Link href="/contratos" className="py-2 font-medium text-primary underline">
             Limpar filtros
           </Link>

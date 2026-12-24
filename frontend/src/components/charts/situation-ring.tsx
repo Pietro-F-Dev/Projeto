@@ -18,15 +18,6 @@ const strokes: Record<Situation, string> = {
   ENCERRADO: "stroke-white/60",
 };
 
-const meanings: Record<Situation, string> = {
-  DECIDIR: "A data limite chega em até 30 dias",
-  PRAZO_PERDIDO: "Vigente, mas o prazo de aviso passou",
-  VENCIDO: "O período acabou sem decisão",
-  EM_DIA: "Nada a fazer agora",
-  ENCERRANDO: "Não será renovado",
-  ENCERRADO: "Já terminou",
-};
-
 /** Menor fatia, em % da volta, para um contrato entre centenas ainda aparecer. */
 const MIN_SLICE = 2.5;
 const GAP = 1.2;
@@ -89,24 +80,21 @@ export function SituationRing({ active, rows }: Props) {
               <span className="mt-1 max-w-24 text-center text-xs text-muted-foreground sm:text-sm">{focus ? situationLabels[focus.situation] : contracts(total).replace(/^\d+ /, "")}</span>
             </p>
           </div>
-          <ul aria-label="Contratos por situação" className="grid min-w-0 lg:auto-cols-fr lg:grid-flow-col">
+          <ul aria-label="Contratos por situação" className="grid min-w-0">
             {shown.map(({ situation, count }) => (
-              <li key={situation} className="border-white/15 not-first:border-t lg:not-first:border-t-0 lg:not-first:border-l">
+              <li key={situation} className="border-white/15 not-first:border-t">
                 <Link
                   href={`/contratos?situacao=${situation}`}
                   {...point(situation)}
                   onFocus={() => setPointed(situation)}
                   onBlur={() => setPointed(null)}
-                  className={cn("flex h-full items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors outline-none hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-highlight lg:flex-col-reverse lg:items-start lg:justify-end lg:gap-1.5 lg:px-5 lg:py-3", pointed === situation && "bg-white/10")}
+                  className={cn("flex h-full items-center justify-between gap-3 rounded-md px-2 py-2 transition-colors outline-none hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-highlight", pointed === situation && "bg-white/10")}
                 >
-                  <span className="grid min-w-0 gap-1">
-                    <span className="flex items-center gap-2 max-lg:text-sm lg:font-medium">
-                      <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", onPineColors[situation])} />
-                      {situationLabels[situation]}
-                    </span>
-                    <span className="text-sm text-muted-foreground max-lg:hidden">{meanings[situation]}</span>
+                  <span className="flex min-w-0 items-center gap-2 max-lg:text-sm">
+                    <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-full", onPineColors[situation])} />
+                    {situationLabels[situation]}
                   </span>
-                  <span className="text-xl leading-none font-semibold tracking-tight tabular-nums lg:text-4xl">{count}</span>
+                  <span className="text-xl leading-none font-semibold tracking-tight tabular-nums">{count}</span>
                 </Link>
               </li>
             ))}

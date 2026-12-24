@@ -13,6 +13,7 @@ import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
 import { ContractLine } from "@/components/contract-line";
 import { DateTile } from "@/components/date-tile";
+import { Fold } from "@/components/fold";
 import { Morph } from "@/components/morph";
 import { onPineButton, PageHeader } from "@/components/page-header";
 import { ReminderList } from "@/components/reminder-list";
@@ -150,16 +151,14 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
           <section className={cn(flat, "max-lg:order-4")}>
             <h2 className="text-lg font-semibold">Dados do contrato</h2>
             <dl className="grid gap-4 sm:grid-cols-2 [&_dd]:wrap-anywhere [&_dt]:text-sm [&_dt]:text-muted-foreground">
-              <Item label={contract.startsOn > today ? "Próximo período" : "Período"}>
-                {formatPlainDate(contract.startsOn)} a {formatPlainDate(contract.endsOn)}
-              </Item>
               <Item label="Aviso">
                 {contract.noticeDays === 0 ? "Não exige" : `${contract.noticeDays} dias antes`}
               </Item>
               {money && <Item label="Valor">{price(money.amountCents)}</Item>}
               {money?.proposedCents != null && <Item label="Valor que o fornecedor pediu">{price(money.proposedCents)}</Item>}
-              <Item label="Reajuste na renovação">{ruleText(contract)}</Item>
-              <Item label="Se ninguém decidir">{contract.autoRenews ? "Renova sozinho" : "Termina no fim"}</Item>
+              {contract.adjustBy && <Item label="Reajuste na renovação">{ruleText(contract)}</Item>}
+              {/* Para quem decide, isto já está no quadro da decisão. */}
+              {!canManage && <Item label="Se ninguém decidir">{contract.autoRenews ? "Renova sozinho" : "Termina no fim"}</Item>}
               <Item label="Categoria">
                 <span className="flex items-center gap-2">
                   <CategoryIcon category={contract.category} />
@@ -178,8 +177,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
             {contract.notes && <p className="border-t pt-4 whitespace-pre-wrap wrap-anywhere">{contract.notes}</p>}
           </section>
           {periods.length > 0 && (
-            <section className={cn(flat, "max-lg:order-5")}>
-              <h2 className="text-lg font-semibold">Períodos anteriores</h2>
+            <Fold title="Períodos anteriores" hint={String(periods.length)} className="max-lg:order-5">
               <ul className="divide-y border-t">
                 {periods.map((period) => (
                   <li key={period.id} className="flex flex-wrap justify-between gap-x-6 py-3">
@@ -196,7 +194,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
                   </li>
                 ))}
               </ul>
-            </section>
+            </Fold>
           )}
         </div>
         <div className="grid grid-cols-1 gap-6 max-lg:contents">
@@ -209,7 +207,7 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
                     ? `${expected.month ? `${adjustLabels[contract.adjustBy!]} de ${formatPercent(expected.percent)} em 12 meses, até ${formatMonth(expected.month)}` : `Reajuste fixo de ${formatPercent(expected.percent)}`}: de ${formatMoney(money.amountCents)} para ${price(expected.amountCents)}.`
                     : contract.adjustBy && money?.amountCents != null
                       ? `Não foi possível consultar o ${adjustLabels[contract.adjustBy]} agora. A comparação usa o valor de hoje.`
-                      : "Guarde aqui o que outros fornecedores ofereceram e veja quanto cada um custa em um ano."}
+                      : "Recebeu outra oferta? Guarde aqui e veja quanto custa em um ano."}
                 </p>
               </div>
               {/* Só o valor de hoje já está nos dados do contrato. */}
@@ -220,26 +218,15 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
           <section className={cn(flat, "max-lg:order-6")}>
             <h2 className="text-lg font-semibold">Histórico</h2>
             {canManage && <NoteForm id={contract.id} />}
-            <ul aria-label="Histórico" className="border-t pt-5">
-              {contract.events.map((event) => {
-                const { icon: Icon, color } = eventLooks[event.type];
-                return (
-                  <li key={event.id} className="group/event relative flex gap-4 pb-6 last:pb-0">
-                    <span aria-hidden="true" className="absolute top-9 bottom-0 left-[1.0625rem] w-0.5 bg-border group-last/event:hidden" />
-                    <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-full", color)}>
-                      <Icon className="size-4.5" />
-                    </span>
-                    <div className="grid min-w-0 gap-0.5 pt-1.5">
-                      <p className="font-medium">{eventTitles[event.type]}</p>
-                      {event.text && <p className="whitespace-pre-wrap wrap-anywhere">{event.text}</p>}
-                      <p className="text-sm text-muted-foreground">
-                        {event.authorName}, {formatDateTime(event.createdAt)}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <EventList label="Histórico" events={contract.events.slice(0, 3)} />
+            {contract.events.length > 3 && (
+              <details className="group/older">
+                <summary className="w-fit cursor-pointer py-2 font-medium text-primary underline underline-offset-4 group-open/older:hidden">
+                  Ver mais {contract.events.length - 3}
+                </summary>
+                <EventList label="Histórico mais antigo" events={contract.events.slice(3)} />
+              </details>
+            )}
           </section>
         </div>
       </div>
@@ -253,5 +240,32 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
       <dt>{label}</dt>
       <dd>{children}</dd>
     </div>
+  );
+}
+
+type Events = Awaited<ReturnType<typeof loadContract>>["events"];
+
+function EventList({ label, events }: { label: string; events: Events }) {
+  return (
+    <ul aria-label={label}>
+      {events.map((event) => {
+        const { icon: Icon, color } = eventLooks[event.type];
+        return (
+          <li key={event.id} className="group/event relative flex gap-4 pb-6 last:pb-0">
+            <span aria-hidden="true" className="absolute top-9 bottom-0 left-[1.0625rem] w-0.5 bg-border group-last/event:hidden" />
+            <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-full", color)}>
+              <Icon className="size-4.5" />
+            </span>
+            <div className="grid min-w-0 gap-0.5 pt-1.5">
+              <p className="font-medium">{eventTitles[event.type]}</p>
+              {event.text && <p className="whitespace-pre-wrap wrap-anywhere">{event.text}</p>}
+              <p className="text-sm text-muted-foreground">
+                {event.authorName}, {formatDateTime(event.createdAt)}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

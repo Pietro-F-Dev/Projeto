@@ -24,13 +24,12 @@ export const rowFields = {
   decideBy: true,
   autoRenews: true,
   decision: true,
-  owner: { select: { name: true } },
   // Renovado com antecedência: o período anterior ainda pode estar correndo.
   periods: { select: { startsOn: true, endsOn: true }, orderBy: { startsOn: "asc" } },
 } satisfies Prisma.ContractSelect;
 
 export function toRow(contract: Prisma.ContractGetPayload<{ select: typeof rowFields }>, today: PlainDate) {
-  const { owner, periods, ...rest } = contract;
+  const { periods, ...rest } = contract;
   const running = periods.find((period) => toPlain(period.endsOn) >= today);
   const endsOn = toPlain(contract.endsOn);
   const deadline = toPlain(contract.decideBy);
@@ -39,7 +38,6 @@ export function toRow(contract: Prisma.ContractGetPayload<{ select: typeof rowFi
     startsOn: toPlain((running ?? contract).startsOn),
     endsOn,
     decideBy: deadline,
-    ownerName: owner?.name ?? null,
     situation: getSituation({ decision: contract.decision, endsOn, decideBy: deadline }, today),
     /** Negativo quando já passou. */
     daysToDecide: daysBetween(today, deadline),
