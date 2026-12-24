@@ -31,6 +31,8 @@ export async function removeMember(actor: Actor, userId: string): Promise<void> 
       data: { ownerId: null, version: { increment: 1 } },
       select: { id: true },
     });
+    // Os lembretes abertos passam a valer para toda a equipe.
+    await tx.reminder.updateMany({ where: { companyId, assigneeId: userId, doneAt: null }, data: { assigneeId: null } });
     await tx.contractEvent.createMany({
       data: owned.map(({ id }) => ({
         companyId,

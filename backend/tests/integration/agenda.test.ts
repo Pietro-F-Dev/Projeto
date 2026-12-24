@@ -6,7 +6,7 @@ import { addContract, createCompanyWith, resetDb } from "./helpers";
 beforeEach(resetDb);
 const now = new Date("2027-06-10T15:00:00Z");
 const summary = ({ events }: Awaited<ReturnType<typeof getMonthAgenda>>) =>
-  events.map(({ date, kind, contract }) => `${date} ${kind} ${contract.title}`);
+  events.map((event) => `${event.date} ${event.kind} ${event.kind === "LEMBRETE" ? event.reminder.text : event.contract.title}`);
 
 test("cada contrato aparece na data limite e no fim, só para a própria empresa", async () => {
   const { actor } = await createCompanyWith("LEITOR");

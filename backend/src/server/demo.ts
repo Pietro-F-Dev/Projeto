@@ -27,6 +27,7 @@ function buildContracts(now: Date) {
   const contracts: Prisma.ContractCreateManyInput[] = [];
   const periods: Prisma.ContractPeriodCreateManyInput[] = [];
   const events: Prisma.ContractEventCreateManyInput[] = [];
+  const reminders: Prisma.ReminderCreateManyInput[] = [];
 
   for (const row of demoContracts) {
     const id = randomUUID();
@@ -63,6 +64,16 @@ function buildContracts(now: Date) {
     if (row.ending) event("ENCERRAMENTO", Math.max(8, 35 - row.endsIn), row.ending);
     if (row.note) event("NOTA", 2, row.note);
 
+    if (row.reminder)
+      reminders.push({
+        companyId: DEMO_COMPANY_ID,
+        contractId: id,
+        text: row.reminder.text,
+        date: toDate(addDays(today, row.reminder.inDays)),
+        assigneeId: row.reminder.for && demoPeople[row.reminder.for].id,
+        createdById: authorId,
+      });
+
     contracts.push({
       id,
       companyId: DEMO_COMPANY_ID,
@@ -84,7 +95,7 @@ function buildContracts(now: Date) {
       createdById: authorId,
     });
   }
-  return { contracts, periods, events };
+  return { contracts, periods, events, reminders };
 }
 
 const needsRestore = (company: { createdAt: Date } | null, now: Date) =>
@@ -130,10 +141,11 @@ async function restoreIfNeeded(now: Date) {
           },
         },
       });
-      const { contracts, periods, events } = buildContracts(now);
+      const { contracts, periods, events, reminders } = buildContracts(now);
       await tx.contract.createMany({ data: contracts });
       await tx.contractPeriod.createMany({ data: periods });
       await tx.contractEvent.createMany({ data: events });
+      await tx.reminder.createMany({ data: reminders });
     },
     { maxWait: 10_000, timeout: 20_000 },
   );

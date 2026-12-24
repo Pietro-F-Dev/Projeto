@@ -6,10 +6,10 @@ const short = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC"
 const long = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
 const toDate = (month: Month) => new Date(`${month}-01T00:00:00Z`);
 
-/** Topo redondo do eixo: 1, 2, 4, 5 ou 10 vezes uma potência de dez, sempre com metade exata. */
+/** Topo redondo do eixo: 1, 2, 4, 6, 8 ou 10 vezes uma potência de dez, para a metade também ser redonda. */
 function axisTop(max: number): number {
   const power = 10 ** Math.floor(Math.log10(max));
-  const step = [1, 2, 4, 5, 10].find((option) => option * power >= max) ?? 10;
+  const step = [1, 2, 4, 6, 8, 10].find((option) => option * power >= max) ?? 10;
   return step * power;
 }
 
@@ -33,7 +33,7 @@ export function ColumnChart({ title, description, data, format, formatAxis, minT
   const top = axisTop(Math.max(minTop, ...data.map((row) => row.value)));
   const current = monthOf(todayInSaoPaulo());
   return (
-    <figure className="grid min-w-0 content-start gap-5">
+    <figure className="@container grid min-w-0 content-start gap-5">
       <figcaption>
         <h2 className="text-lg font-semibold">{title}</h2>
         <p className="text-sm text-muted-foreground">{description}</p>
@@ -74,7 +74,7 @@ export function ColumnChart({ title, description, data, format, formatAxis, minT
         </div>
         <div className="col-start-2 grid auto-cols-fr grid-flow-col pt-2 text-center">
           {data.map(({ month }, i) => (
-            <span key={month} className={cn(i % 2 !== 0 && "max-sm:invisible", month === current && "font-semibold text-foreground")}>
+            <span key={month} className={cn(i % 2 !== 0 && "max-sm:invisible @max-[17.5rem]:invisible", month === current && "font-semibold text-foreground")}>
               {short.format(toDate(month)).replace(".", "")}
             </span>
           ))}

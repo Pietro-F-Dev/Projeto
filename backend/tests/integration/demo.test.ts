@@ -8,6 +8,7 @@ import { prisma } from "../../src/server/db";
 import { enterDemo } from "../../src/server/demo";
 import { createInvite } from "../../src/server/invites";
 import { listContracts } from "../../src/server/contract-search";
+import { listMyReminders } from "../../src/server/reminders";
 import { removeMember } from "../../src/server/team";
 import { addContract, createCompanyWith, resetDb } from "./helpers";
 
@@ -41,6 +42,12 @@ test("mostra 25 contratos em todas as situações, com histórico coerente", asy
     for (const period of contract.periods)
       expect(contract.startsOn.getTime() - period.endsOn.getTime()).toBe(DAY);
   }
+});
+
+test("cada papel encontra lembretes seus na demonstração", async () => {
+  await enterDemo("ADMIN");
+  for (const role of ["ADMIN", "GESTOR", "LEITOR"] as const)
+    expect((await listMyReminders(actor(role))).total, role).toBeGreaterThan(0);
 });
 
 test("entradas simultâneas montam a demonstração uma vez", async () => {

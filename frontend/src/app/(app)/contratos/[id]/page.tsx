@@ -1,7 +1,9 @@
-import { daysBetween, formatPlainDate, nextPeriodEnd, todayInSaoPaulo } from "@vigente/backend/domain/dates";
+import { addDays, daysBetween, formatPlainDate, nextPeriodEnd, todayInSaoPaulo } from "@vigente/backend/domain/dates";
 import { billingLabels, categoryLabels } from "@vigente/backend/domain/labels";
 import { formatMoney, moneyInput } from "@vigente/backend/domain/money";
 import { can } from "@vigente/backend/domain/permissions";
+import { listContractReminders } from "@vigente/backend/server/reminders";
+import { listAssignees } from "@vigente/backend/server/team";
 import { Pencil } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,6 +11,7 @@ import { CategoryIcon } from "@/components/category-icon";
 import { ContractLine } from "@/components/contract-line";
 import { DateTile } from "@/components/date-tile";
 import { onPineButton, PageHeader } from "@/components/page-header";
+import { ReminderList } from "@/components/reminder-list";
 import { SituationBadge } from "@/components/situation-badge";
 import { formatDateTime } from "@/lib/dates";
 import { deadlineText } from "@/lib/deadline";
@@ -17,6 +20,7 @@ import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { loadContract } from "../load";
 import { DecisionPanel, NoteForm } from "./panels";
+import { ReminderForm } from "./reminder-form";
 
 export const metadata: Metadata = { title: "Contrato" };
 
@@ -26,7 +30,13 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
   const actor = await requireActor();
   const contract = await loadContract(actor, (await params).id);
   const canManage = can(actor.role, "contract.manage");
+  const [reminders, people] = await Promise.all([
+    listContractReminders(actor, contract.id),
+    canManage ? listAssignees(actor) : [],
+  ]);
   const today = todayInSaoPaulo();
+  // Uma semana antes da data limite, se ainda der.
+  const suggested = [addDays(contract.decideBy, -7), addDays(today, 1)].sort()[1];
   const { money, periods, billing } = contract;
   const price = (cents: number | null | undefined) =>
     cents == null ? "Sem valor fixo" : `${formatMoney(cents)} ${billingLabels[billing]}`;
@@ -139,30 +149,44 @@ export default async function ContractPage({ params }: PageProps<"/contratos/[id
           )}
         </div>
 
-        <section className={card}>
-          <h2 className="text-lg font-semibold">Histórico</h2>
-          {canManage && <NoteForm id={contract.id} />}
-          <ul aria-label="Histórico" className="border-t pt-5">
-            {contract.events.map((event) => {
-              const { icon: Icon, color } = eventLooks[event.type];
-              return (
-                <li key={event.id} className="group/event relative flex gap-4 pb-6 last:pb-0">
-                  <span aria-hidden="true" className="absolute top-9 bottom-0 left-[1.0625rem] w-0.5 bg-border group-last/event:hidden" />
-                  <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-full", color)}>
-                    <Icon className="size-4.5" />
-                  </span>
-                  <div className="grid min-w-0 gap-0.5 pt-1.5">
-                    <p className="font-medium">{eventTitles[event.type]}</p>
-                    {event.text && <p className="whitespace-pre-wrap wrap-anywhere">{event.text}</p>}
-                    <p className="text-sm text-muted-foreground">
-                      {event.authorName}, {formatDateTime(event.createdAt)}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        <div className="grid grid-cols-1 gap-6">
+          <section className={card}>
+            <h2 className="text-lg font-semibold">Lembretes</h2>
+            {reminders.length > 0 ? (
+              <ReminderList reminders={reminders} label="Lembretes" canDelete={canManage} />
+            ) : (
+              <p className="text-muted-foreground">Nenhum lembrete neste contrato.</p>
+            )}
+            {canManage && (
+              <ReminderForm contractId={contract.id} people={people} me={actor.userId} today={today} suggested={suggested} />
+            )}
+          </section>
+
+          <section className={card}>
+            <h2 className="text-lg font-semibold">Histórico</h2>
+            {canManage && <NoteForm id={contract.id} />}
+            <ul aria-label="Histórico" className="border-t pt-5">
+              {contract.events.map((event) => {
+                const { icon: Icon, color } = eventLooks[event.type];
+                return (
+                  <li key={event.id} className="group/event relative flex gap-4 pb-6 last:pb-0">
+                    <span aria-hidden="true" className="absolute top-9 bottom-0 left-[1.0625rem] w-0.5 bg-border group-last/event:hidden" />
+                    <span aria-hidden="true" className={cn("grid size-9 shrink-0 place-items-center rounded-full", color)}>
+                      <Icon className="size-4.5" />
+                    </span>
+                    <div className="grid min-w-0 gap-0.5 pt-1.5">
+                      <p className="font-medium">{eventTitles[event.type]}</p>
+                      {event.text && <p className="whitespace-pre-wrap wrap-anywhere">{event.text}</p>}
+                      <p className="text-sm text-muted-foreground">
+                        {event.authorName}, {formatDateTime(event.createdAt)}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </div>
       </div>
     </div>
   );

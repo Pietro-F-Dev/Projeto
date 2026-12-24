@@ -36,6 +36,7 @@
   --color-lemon: var(--lemon);
   --color-blush: var(--blush);
   --color-tomato: var(--tomato);
+  --color-expired: var(--expired);
   --color-sky: var(--sky);
   --color-chart-blue: var(--chart-blue);
   --color-chart-blue-light: var(--chart-blue-light);
@@ -68,6 +69,8 @@
   --lemon: oklch(0.94 0.085 95);
   --blush: oklch(0.92 0.04 30);
   --tomato: oklch(0.7 0.165 32);
+  /* Vencido: mais forte que o tomate do prazo perdido, para não se confundirem lado a lado. */
+  --expired: oklch(0.57 0.215 22);
   --sky: oklch(0.925 0.035 235);
   --chart-blue: #1a6fa8;
   --chart-blue-light: oklch(0.76 0.1 240);
@@ -145,7 +148,7 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    @apply font-sans max-sm:scroll-pb-20;
   }
   h1, h2, h3 {
     @apply font-heading;
@@ -206,6 +209,7 @@
   .step-rise { animation: step-rise 0.45s ease-out backwards; }
   /* A folha de ontem se solta e mostra a de hoje. */
   .leaf-tear { animation: leaf-tear 0.8s 0.7s cubic-bezier(0.5, 0, 0.8, 0.4) backwards; transform-origin: 0 0; }
+  .ring-in { animation: ring-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   .bar-grow-x { animation: bar-grow-x 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   .bar-grow { animation: bar-grow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   [data-seen="false"] :is(.step-type, .step-circle, .step-pick, .step-rise, .bar-grow) {
@@ -229,5 +233,6 @@
   60% { opacity: 1; }
   to { opacity: 0; transform: translateY(9rem) rotate(14deg); }
 }
+@keyframes ring-in { from { opacity: 0; rotate: -270deg; } }
 @keyframes bar-grow-x { from { scale: 0 1; } }
 @keyframes bar-grow { from { scale: 1 0; } }

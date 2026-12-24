@@ -4,18 +4,18 @@ import { cn } from "@/lib/utils";
 
 export const situationColors: Record<Situation, string> = {
   DECIDIR: "bg-warning",
-  PRAZO_PERDIDO: "bg-destructive",
-  VENCIDO: "bg-destructive",
+  PRAZO_PERDIDO: "bg-tomato",
+  VENCIDO: "bg-expired",
   EM_DIA: "bg-primary",
   ENCERRANDO: "bg-input",
   ENCERRADO: "bg-input",
 };
 
 /** Sobre a faixa escura, tons claros o bastante para aparecer. */
-const onPineColors: Record<Situation, string> = {
+export const onPineColors: Record<Situation, string> = {
   DECIDIR: "bg-highlight",
   PRAZO_PERDIDO: "bg-tomato",
-  VENCIDO: "bg-tomato",
+  VENCIDO: "bg-expired",
   EM_DIA: "bg-leaf",
   ENCERRANDO: "bg-white/60",
   ENCERRADO: "bg-white/60",

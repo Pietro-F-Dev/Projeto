@@ -11,7 +11,7 @@ Um contrato que termina em 31/12, renova sozinho e pede 60 dias de aviso precisa
 
 **O que já existe:** cadastro, empresa, equipe por convite, permissões por papel,
 contratos com data limite, decisões (renovar, renegociar, encerrar), painel, linha do tempo de 12 meses,
-busca, histórico, gráficos no painel, relatório por ano, economia obtida, agenda do mês, prazos no Google Agenda e no Outlook, e planilha
+busca, histórico, gráficos no painel, relatório por ano, economia obtida, agenda do mês, lembretes por pessoa, prazos no Google Agenda e no Outlook, e planilha
 para importar e baixar. **O que falta:** avisos por e-mail, envio de arquivos e cobrança dos planos.
 
 ## Demonstração
