@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { Field } from "@/components/field";
 
-export function PasswordField(props: Omit<React.ComponentProps<typeof Field>, "type" | "name" | "label">) {
+type Props = Omit<React.ComponentProps<typeof Field>, "type" | "name" | "label"> & { name?: string; label?: string };
+
+export function PasswordField({ name = "password", label = "Senha", ...props }: Props) {
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
-      <Field {...props} name="password" label="Senha" type={visible ? "text" : "password"} className="h-12 bg-card pr-24 pl-3.5 text-base" />
+      <Field {...props} name={name} label={label} type={visible ? "text" : "password"} className="h-12 bg-card pr-24 pl-3.5 text-base" />
       <button
         type="button"
         onClick={() => setVisible(!visible)}

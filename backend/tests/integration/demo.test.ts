@@ -84,7 +84,7 @@ test("não deixa convidar, remover pessoas nem mudar a empresa", async () => {
 test("segura uma enxurrada de entradas", async () => {
   await enterDemo("ADMIN");
   await prisma.session.createMany({
-    data: Array.from({ length: 60 }, (_, i) => ({
+    data: Array.from({ length: 300 }, (_, i) => ({
       id: `s${i}`,
       token: `t${i}`,
       userId: demoPeople.ADMIN.id,

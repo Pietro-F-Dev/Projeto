@@ -16,7 +16,7 @@ export function createUser(name = "Pessoa") {
 
 export async function createCompanyWith(role: Role) {
   const user = await createUser();
-  const company = await prisma.company.create({ data: { name: "Empresa" } });
+  const company = await prisma.company.create({ data: { name: "Empresa", plan: "EMPRESA" } });
   await prisma.membership.create({ data: { userId: user.id, companyId: company.id, role } });
   const actor: Actor = { userId: user.id, companyId: company.id, role };
   return { user, company, actor };

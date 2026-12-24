@@ -5,7 +5,7 @@ import { parseMoney } from "../domain/money";
 import type { Actor } from "../domain/permissions";
 import { assertCan } from "./actor";
 import { prisma } from "./db";
-import { optionalText, requiredText } from "./validation";
+import { optionalText, requiredText, requireId } from "./validation";
 
 const MAX_QUOTES = 10;
 
@@ -27,6 +27,7 @@ export async function listQuotes(actor: Actor, contractId: string) {
 }
 
 export async function addQuote(actor: Actor, contractId: string, input: QuoteInput): Promise<{ id: string }> {
+  requireId(contractId);
   assertCan(actor, "contract.manage");
   assertCan(actor, "contract.viewAmount");
   const { companyId, userId } = actor;
@@ -51,6 +52,7 @@ export async function addQuote(actor: Actor, contractId: string, input: QuoteInp
 }
 
 export async function deleteQuote(actor: Actor, id: string): Promise<void> {
+  requireId(id);
   assertCan(actor, "contract.manage");
   const { count } = await prisma.quote.deleteMany({ where: { id, companyId: actor.companyId } });
   if (count === 0) throw new AppError("NOT_FOUND", "Esta proposta não foi encontrada.");

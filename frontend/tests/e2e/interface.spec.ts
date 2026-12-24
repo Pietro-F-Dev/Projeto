@@ -47,6 +47,7 @@ test("cada gravação mostra um aviso", async ({ page }) => {
   await createCompany(page);
   await addContract(page);
   await expect(page.getByText("Cadastro concluído.")).toBeVisible();
+  await page.getByRole("button", { name: "Nova nota" }).click();
   await page.getByLabel("Nova nota").fill("Ligar para a imobiliária");
   await page.getByRole("button", { name: "Adicionar nota" }).click();
   await expect(page.getByText("Nota guardada.")).toBeVisible();

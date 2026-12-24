@@ -36,6 +36,7 @@ test("cadastra, renegocia, renova e encerra um contrato", async ({ page }) => {
   await page.getByRole("button", { name: "Desfazer encerramento" }).click();
   await page.getByRole("button", { name: "Confirmar" }).click();
   await expect(page.getByTestId("situacao")).toHaveText("Em dia");
+  await page.getByText("Ver mais 2").click();
   await expect(page.getByRole("list", { name: "Histórico" }).getByRole("listitem")).toHaveCount(5);
 });
 
@@ -49,17 +50,19 @@ test("painel, busca e filtros", async ({ page }) => {
   await expect(urgent.getByRole("listitem")).toHaveCount(1);
   await expect(urgent).toContainText("Aluguel da loja");
   await expect(page.getByText(/^R\$\s6\.400$/)).toBeVisible();
+  await page.getByText("Ver os próximos 12 meses").click();
   await expect(page.getByRole("list", { name: "Próximos 12 meses" }).getByRole("listitem")).toHaveCount(2);
   expect(await sideScroll(page)).toBe(0);
 
   await page.getByRole("link", { name: "Contratos", exact: true }).click();
   await page.getByLabel("Buscar").fill("SEGURO");
-  await page.getByRole("button", { name: "Filtrar" }).click();
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page.getByText("1 contrato encontrado")).toBeVisible();
   await page.getByRole("link", { name: "Limpar filtros" }).click();
   await expect(page.getByLabel("Buscar")).toHaveValue("");
+  await page.getByText("Mais filtros").click();
   await page.getByLabel("Situação").selectOption("DECIDIR");
-  await page.getByRole("button", { name: "Filtrar" }).click();
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page.getByRole("list", { name: "Contratos" })).toContainText("Aluguel da loja");
   await expect(page.getByRole("list", { name: "Contratos" }).getByRole("listitem")).toHaveCount(1);
   expect(await sideScroll(page)).toBe(0);
@@ -126,6 +129,7 @@ test("decisão repetida sobre versão antiga mantém o motivo escrito", async ({
   await addContract(page);
   const other = await context.newPage();
   await other.goto(page.url());
+  await other.getByRole("button", { name: "Nova nota" }).click();
   await other.getByLabel("Nova nota").fill("Aba dois");
   await page.getByRole("button", { name: "Encerrar" }).click();
   await page.getByLabel("Motivo do encerramento").fill("Vamos mudar");
@@ -151,6 +155,7 @@ test("renovar não usa valor antigo depois que um colega o mudou", async ({ page
   await other.getByRole("button", { name: "Salvar alterações" }).click();
   await expect(other.getByText(/4\.000,00 por mês/)).toBeVisible();
   // A nota atualiza a página, mas o formulário aberto ainda é o antigo.
+  await page.getByRole("button", { name: "Nova nota" }).click();
   await page.getByLabel("Nova nota").fill("Oi");
   await page.getByRole("button", { name: "Adicionar nota" }).click();
   await expect(page.getByText(/4\.000,00 por mês/)).toBeVisible();

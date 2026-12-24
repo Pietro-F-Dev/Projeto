@@ -19,9 +19,10 @@ import { can, type Actor } from "../domain/permissions";
 import { searchable } from "../domain/text";
 import type { Prisma } from "../generated/prisma/client";
 import { assertCan } from "./actor";
+import { assertRoom } from "./plans";
 import { isUniqueViolation } from "./companies";
 import { prisma } from "./db";
-import { optionalText, requiredText } from "./validation";
+import { optionalText, requiredText, requireId } from "./validation";
 
 export type ContractInput = {
   title: string;
@@ -53,6 +54,8 @@ export type DecisionInput = {
   /** Só para renovar: quanto o fornecedor pediu. */
   proposed?: string;
 };
+
+const MAX_NOTES = 300;
 
 type Tx = Prisma.TransactionClient;
 
@@ -154,6 +157,9 @@ export async function createContract(
   try {
     return await prisma.$transaction(async (tx) => {
       await assertMember(tx, companyId, data.ownerId);
+      // Um envio repetido não ocupa outra vaga: segue e cai na chave única, tratada abaixo.
+      const repeated = await tx.contract.count({ where: { companyId, requestId } });
+      if (!repeated) await assertRoom(tx, companyId, "contracts");
       return tx.contract.create({
         data: {
           ...data,
@@ -253,6 +259,7 @@ async function changeContract(
   decide: (contract: Prisma.ContractModel, tx: Tx) => Promise<Change | null>,
 ): Promise<void> {
   assertCan(actor, "contract.manage");
+  requireId(id);
   const { companyId, userId } = actor;
   await prisma.$transaction(async (tx) => {
     const contract = await tx.contract.findFirst({ where: { id, companyId } });
@@ -404,9 +411,12 @@ export async function decideContract(
 /** Notas não alteram o contrato, então não disputam versão e valem até depois do encerramento. */
 export async function addNote(actor: Actor, id: string, note: string): Promise<void> {
   assertCan(actor, "contract.manage");
+  requireId(id);
   const text = requiredText(note, 2000, "Escreva a nota, com até 2000 caracteres.");
   const { companyId, userId } = actor;
   if (!(await prisma.contract.findFirst({ where: { id, companyId }, select: { id: true } }))) throw notFound();
+  if ((await prisma.contractEvent.count({ where: { contractId: id, type: "NOTA" } })) >= MAX_NOTES)
+    throw invalid(`Cada contrato aceita até ${MAX_NOTES} notas.`);
   await prisma.contractEvent.create({
     data: { companyId, contractId: id, type: "NOTA", text, authorId: userId },
   });

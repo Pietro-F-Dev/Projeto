@@ -79,14 +79,14 @@ function Day({ date, today, selected, events }: Omit<Props, "month" | "selected"
         <Link
           href={`/agenda?dia=${date}`}
           scroll={false}
-          aria-label={`${dayName(date)}, ${count === 1 ? "1 data" : `${count} datas`}`}
           aria-current={date === selected ? "true" : undefined}
           className={cn(
             cell,
-            "group bg-secondary transition-colors outline-none hover:bg-mint focus-visible:ring-3 focus-visible:ring-ring aria-[current=true]:bg-mint aria-[current=true]:ring-2 aria-[current=true]:ring-primary",
+            "group relative bg-secondary transition-colors outline-none hover:bg-mint focus-visible:ring-3 focus-visible:ring-ring aria-[current=true]:bg-mint aria-[current=true]:ring-2 aria-[current=true]:ring-primary",
           )}
         >
-          {content}
+          <span className="sr-only">{`${dayName(date)}, ${count === 1 ? "1 data" : `${count} datas`}`}</span>
+          <span aria-hidden="true" className="contents">{content}</span>
         </Link>
       ) : (
         <div className={cn(cell, "bg-muted/45")}>{content}</div>

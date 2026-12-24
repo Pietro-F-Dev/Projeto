@@ -9,7 +9,7 @@ import { prisma } from "./db";
 const nameSchema = z.string().trim().min(1).max(80);
 const phoneSchema = z.string().trim().max(30).optional();
 
-function parseName(name: string): string {
+export function parseName(name: string): string {
   const result = nameSchema.safeParse(name);
   if (!result.success) throw new AppError("INVALID", "Informe um nome com até 80 caracteres.");
   return result.data;

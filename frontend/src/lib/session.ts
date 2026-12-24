@@ -6,11 +6,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-/** Usuário da sessão, ou null. O `cache` evita repetir a consulta na mesma requisição. */
-export const getSessionUser = cache(async () => {
-  const session = await auth.api.getSession({ headers: await headers() });
-  return session?.user ?? null;
-});
+/** O `cache` evita repetir a consulta na mesma requisição. */
+export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
+
+/** Usuário da sessão, ou null. */
+export const getSessionUser = async () => (await getSession())?.user ?? null;
 
 export async function requireUser() {
   return (await getSessionUser()) ?? redirect("/entrar");

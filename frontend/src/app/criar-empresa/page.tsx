@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { NarrowPage } from "@/components/narrow-page";
+import { DeleteAccountForm } from "@/app/(app)/conta/forms";
 import { SignOutButton } from "@/components/sign-out-button";
 import { findActor } from "@vigente/backend/server/actor";
 import { requireUser } from "@/lib/session";
@@ -20,6 +21,10 @@ export default async function CreateCompanyPage() {
       <div className="text-sm">
         Conectado como {user.email}. <SignOutButton />
       </div>
+      <details className="text-sm">
+        <summary className="w-fit cursor-pointer py-2 text-muted-foreground hover:text-foreground">Excluir minha conta</summary>
+        <div className="pt-4"><DeleteAccountForm /></div>
+      </details>
     </NarrowPage>
   );
 }

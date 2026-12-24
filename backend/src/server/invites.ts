@@ -3,8 +3,10 @@ import { AppError } from "../domain/errors";
 import type { Actor, Role } from "../domain/permissions";
 import { assertCan, assertNotDemo } from "./actor";
 import { isUniqueViolation } from "./companies";
+import { assertRoom } from "./plans";
 import { prisma } from "./db";
 import { hashToken, newToken } from "./tokens";
+import { requireId } from "./validation";
 
 export type InviteRole = Exclude<Role, "ADMIN">;
 
@@ -21,14 +23,17 @@ export async function createInvite(actor: Actor, role: InviteRole, now = new Dat
   assertNotDemo(actor);
   if (!isInviteRole(role)) throw new AppError("INVALID", "Escolha o papel da pessoa convidada.");
   const token = newToken();
-  const { id, expiresAt } = await prisma.invite.create({
-    data: {
-      companyId: actor.companyId,
-      createdById: actor.userId,
-      role,
-      tokenHash: hashToken(token),
-      expiresAt: new Date(now.getTime() + VALID_FOR_MS),
-    },
+  const { id, expiresAt } = await prisma.$transaction(async (tx) => {
+    await assertRoom(tx, actor.companyId, "people", 1, now);
+    return tx.invite.create({
+      data: {
+        companyId: actor.companyId,
+        createdById: actor.userId,
+        role,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(now.getTime() + VALID_FOR_MS),
+      },
+    });
   });
   return { id, token, expiresAt };
 }
@@ -77,6 +82,7 @@ export async function listPendingInvites(actor: Actor, now = new Date()) {
 }
 
 export async function revokeInvite(actor: Actor, id: string): Promise<void> {
+  requireId(id);
   assertCan(actor, "team.manage");
   const { count } = await prisma.invite.updateMany({
     where: { id, companyId: actor.companyId, acceptedAt: null, revokedAt: null },
