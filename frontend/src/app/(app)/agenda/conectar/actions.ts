@@ -12,7 +12,7 @@ export async function createCalendarLinkAction(): Promise<LinkState> {
   let token: string | undefined;
   const state = await toActionState(async () => {
     ({ token } = await createCalendarLink(actor));
-    revalidatePath("/contratos/agenda");
+    revalidatePath("/agenda/conectar");
   });
   return { ...state, token };
 }
@@ -21,6 +21,6 @@ export async function revokeCalendarLinkAction(): Promise<ActionState> {
   const actor = await requireActor();
   return toActionState(async () => {
     await revokeCalendarLink(actor);
-    revalidatePath("/contratos/agenda");
+    revalidatePath("/agenda/conectar");
   });
 }

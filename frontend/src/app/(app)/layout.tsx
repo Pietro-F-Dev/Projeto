@@ -17,13 +17,14 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const links = [
     { href: "/painel", label: "Painel" },
     { href: "/contratos", label: "Contratos" },
+    { href: "/agenda", label: "Agenda" },
     { href: "/relatorios", label: "Relatórios" },
     ...(can(actor.role, "team.manage") ? [{ href: "/equipe", label: "Equipe" }] : []),
     ...(can(actor.role, "company.manage") ? [{ href: "/empresa", label: "Empresa" }] : []),
   ];
   const pages = [
     ...links,
-    { href: "/contratos/agenda", label: "Prazos na agenda" },
+    { href: "/agenda/conectar", label: "Google Agenda e Outlook" },
     ...(can(actor.role, "contract.manage")
       ? [{ href: "/contratos/novo", label: "Novo contrato" }, { href: "/contratos/importar", label: "Importar planilha" }]
       : []),

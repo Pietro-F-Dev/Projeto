@@ -14,7 +14,7 @@ const TIMELINE_LIMIT = 10;
 
 const order = [{ decideBy: "asc" }, { endsOn: "asc" }, { id: "asc" }] satisfies Prisma.ContractOrderByWithRelationInput[];
 
-const rowFields = {
+export const rowFields = {
   id: true,
   title: true,
   supplier: true,
@@ -29,7 +29,7 @@ const rowFields = {
   periods: { select: { startsOn: true, endsOn: true }, orderBy: { startsOn: "asc" } },
 } satisfies Prisma.ContractSelect;
 
-function toRow(contract: Prisma.ContractGetPayload<{ select: typeof rowFields }>, today: PlainDate) {
+export function toRow(contract: Prisma.ContractGetPayload<{ select: typeof rowFields }>, today: PlainDate) {
   const { owner, periods, ...rest } = contract;
   const running = periods.find((period) => toPlain(period.endsOn) >= today);
   const endsOn = toPlain(contract.endsOn);

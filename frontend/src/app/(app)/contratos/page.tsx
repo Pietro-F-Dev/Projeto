@@ -2,7 +2,7 @@ import { categories, situations } from "@vigente/backend/domain/contract";
 import { categoryLabels, situationLabels } from "@vigente/backend/domain/labels";
 import { can } from "@vigente/backend/domain/permissions";
 import { listContracts } from "@vigente/backend/server/contract-search";
-import { CalendarDays, FileUp, Plus } from "lucide-react";
+import { FileUp, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
@@ -49,7 +49,6 @@ export default async function ContractsPage({ searchParams }: PageProps<"/contra
         intro="Em ordem de data limite: o que pede decisão vem primeiro."
         actions={
           <>
-            <Link href="/contratos/agenda" className={onPineButton}><CalendarDays aria-hidden="true" />Prazos na agenda</Link>
             {canManage && <Link href="/contratos/importar" className={onPineButton}><FileUp aria-hidden="true" />Importar planilha</Link>}
             {canManage && <Link href="/contratos/novo" className={highlightButton}><Plus aria-hidden="true" />Novo contrato</Link>}
           </>

@@ -8,7 +8,7 @@ import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { CalendarLinkForm } from "./link-form";
 
-export const metadata: Metadata = { title: "Prazos na agenda" };
+export const metadata: Metadata = { title: "Google Agenda e Outlook" };
 
 const apps = [
   { name: "Google Agenda", steps: "No computador, em Outras agendas, clique em + e escolha De URL. Cole o link." },
@@ -21,7 +21,7 @@ export default async function CalendarPage() {
   const active = await hasCalendarLink(actor);
   return (
     <div className="page-in grid grid-cols-1 gap-8">
-      <PageHeader title="Prazos na agenda" intro="Veja o último dia para decidir cada contrato junto dos seus compromissos." />
+      <PageHeader title="Google Agenda e Outlook" intro="Veja o último dia para decidir cada contrato junto dos seus compromissos." />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Panel>
           <section className="grid grid-cols-1 gap-5">
@@ -59,7 +59,7 @@ export default async function CalendarPage() {
               <h2 className="text-lg font-semibold">Arquivo para importar</h2>
               <p>Leva os prazos de hoje para qualquer agenda. Mudanças futuras não entram.</p>
             </div>
-            <a href="/contratos/agenda/baixar" download className={cn(buttonVariants({ variant: "outline" }), "h-11 px-5 text-base")}>
+            <a href="/agenda/conectar/baixar" download className={cn(buttonVariants({ variant: "outline" }), "h-11 px-5 text-base")}>
               Baixar arquivo
             </a>
           </section>

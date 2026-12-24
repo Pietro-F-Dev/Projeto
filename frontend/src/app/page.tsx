@@ -59,7 +59,7 @@ const questions = [
   },
   {
     question: "O sistema me avisa por e-mail?",
-    answer: "Ainda não. Hoje os prazos aparecem no painel, em ordem de urgência, e também no Google Agenda, no Outlook ou no iPhone.",
+    answer: "Ainda não. Hoje os prazos aparecem no painel e na agenda do sistema, e também no Google Agenda, no Outlook ou no iPhone.",
   },
   {
     question: "Preciso cadastrar tudo à mão?",

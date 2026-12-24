@@ -5,9 +5,9 @@ import { addContract, createCompany, invite, newPerson, sideScroll, test } from 
 test("prazos vão para a agenda por arquivo e por link pessoal", async ({ page, browser }) => {
   await createCompany(page);
   await addContract(page);
-  await page.goto("/contratos");
-  await page.getByRole("link", { name: "Prazos na agenda" }).click();
-  await expect(page.getByRole("heading", { name: "Prazos na agenda" })).toBeVisible();
+  await page.goto("/agenda");
+  await page.getByRole("link", { name: "Usar no Google ou Outlook" }).click();
+  await expect(page.getByRole("heading", { name: "Google Agenda e Outlook" })).toBeVisible();
   expect(await sideScroll(page)).toBe(0);
 
   const [download] = await Promise.all([
@@ -56,7 +56,7 @@ test("planilha é conferida, corrigida e importada sem duplicar", async ({ page,
 
   const reader = await invite(browser, page, "LEITOR", "Bia");
   await reader.goto("/contratos");
-  await expect(reader.getByRole("link", { name: "Prazos na agenda" })).toBeVisible();
+  await expect(reader.getByRole("heading", { name: "Contratos" })).toBeVisible();
   await expect(reader.getByRole("link", { name: "Importar planilha" })).toHaveCount(0);
   await reader.goto("/contratos/importar");
   await expect(reader.getByRole("heading", { name: "Acesso restrito" })).toBeVisible();
