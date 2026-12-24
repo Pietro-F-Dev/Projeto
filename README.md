@@ -68,17 +68,16 @@ teste de navegador usa o Edge já instalado. Em outros sistemas, rode antes
 Usa a Vercel para o site e a Neon para o banco, as duas no plano gratuito. O da Vercel só aceita projetos
 pessoais e sem fins comerciais.
 
-1. Na Neon, crie um projeto na região **AWS South America (São Paulo)**. Em **Connect**, copie os dois
-   endereços do banco: com e sem **Connection pooling**.
-2. Na Vercel, importe este repositório e escolha `frontend` em **Root Directory**.
-3. Em **Environment Variables**, só para **Production**, cadastre:
+1. Na Vercel, em **Storage**, crie um banco **Neon** gratuito na região de São Paulo, sem o login deles.
+2. Importe este repositório, com `frontend` em **Root Directory**, e cadastre em **Environment Variables**:
 
 | Nome | Valor |
 |---|---|
-| `DATABASE_URL` | endereço com `-pooler` |
-| `DIRECT_URL` | endereço sem `-pooler` |
 | `BETTER_AUTH_SECRET` | resultado de `npx auth@latest secret`, diferente do seu computador |
-| `BETTER_AUTH_URL` | endereço do site, como `https://vigente.vercel.app` |
+| `BETTER_AUTH_URL` | endereço do site, como `https://vigente-contratos.vercel.app` |
+
+3. Conecte o banco ao projeto. A Vercel preenche `DATABASE_URL` (com pool) e `DATABASE_URL_UNPOOLED`
+   (direto, usado para criar as tabelas). A primeira publicação falha sem o banco: publique de novo.
 
 Cada envio para a `main` cria as tabelas que faltam e publica. Outros ramos não são publicados, para não
 mexerem no banco de verdade. Mudou uma variável? Só vale depois de publicar de novo.
