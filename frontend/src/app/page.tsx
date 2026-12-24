@@ -229,7 +229,7 @@ export default function HomePage() {
             <Logo />
             <p className="text-white/80">Projeto de portfólio. A empresa da demonstração é fictícia.</p>
           </div>
-          <a href="https://github.com/Pietro-F-Dev/Projeto" className="py-2.5 underline underline-offset-4">
+          <a href="https://github.com/Pietro-F-Dev/Vigente" className="py-2.5 underline underline-offset-4">
             Ver o código no GitHub
           </a>
         </div>
