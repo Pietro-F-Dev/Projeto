@@ -17,7 +17,7 @@ export function Toaster() {
   }, [pathname]);
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-5 z-50 grid justify-items-center gap-2 print:hidden">
+    <div role="status" className="pointer-events-none fixed inset-x-4 bottom-5 max-sm:bottom-20 z-50 grid justify-items-center gap-2 print:hidden">
       {toasts.map(({ id, message }) => (
         <p key={id} className="toast-in flex items-center gap-3 rounded-lg bg-pine py-3 pr-5 pl-4 font-medium text-white shadow-lg ring-1 ring-white/20">
           <svg viewBox="0 0 20 20" aria-hidden="true" className="size-5 shrink-0 text-highlight">

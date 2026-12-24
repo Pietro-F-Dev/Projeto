@@ -40,8 +40,11 @@ test("a página inicial calcula a data limite e mostra os planos", async ({ page
   await page.goto("/");
   expect(await sideScroll(page)).toBe(0);
   const slider = page.getByRole("slider", { name: "Arraste para andar no ano" });
-  await slider.fill("0");
-  await expect(page.getByText("1 de janeiro", { exact: true })).toBeVisible();
+  // Antes de a página terminar de carregar, a animação ainda move o controle.
+  await expect(async () => {
+    await slider.fill("0");
+    await expect(page.getByText("1 de janeiro", { exact: true })).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
   await expect(page.getByText("Nada para decidir agora")).toBeVisible();
   await slider.fill("229");
   await expect(page.getByText("Decidir hoje")).toBeVisible();

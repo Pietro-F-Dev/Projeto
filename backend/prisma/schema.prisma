@@ -22,6 +22,10 @@ model User {
   contractsCreated Contract[]      @relation("createdBy")
   contractsOwned   Contract[]      @relation("owner")
   contractEvents   ContractEvent[]
+  quotes           Quote[]
+  remindersCreated Reminder[]      @relation("reminderCreatedBy")
+  remindersOwned   Reminder[]      @relation("reminderAssignee")
+  remindersDone    Reminder[]      @relation("reminderDoneBy")
 
   @@unique([email])
   @@map("user")
@@ -100,6 +104,8 @@ model Company {
   invites        Invite[]
   contracts      Contract[]
   contractEvents ContractEvent[]
+  reminders      Reminder[]
+  quotes         Quote[]
 
   @@map("company")
 }
@@ -153,6 +159,14 @@ enum Billing {
   ANUAL
 }
 
+/// Como o contrato manda corrigir o valor na renovação.
+enum AdjustRule {
+  IPCA
+  INPC
+  IGPM
+  FIXO
+}
+
 enum ContractDecision {
   NENHUMA
   RENEGOCIAR
@@ -183,6 +197,9 @@ model Contract {
   /// Quanto o fornecedor pediu na renovação, para medir a economia.
   proposedCents Int?
   billing       Billing
+  adjustBy      AdjustRule?
+  /// Só no FIXO, em centésimos: 5% é 500.
+  adjustPercent Int?
   /// Período atual. Dias do calendário, sem hora.
   startsOn      DateTime         @db.Date
   endsOn        DateTime         @db.Date
@@ -204,6 +221,8 @@ model Contract {
   createdAt     DateTime         @default(now())
   periods       ContractPeriod[]
   events        ContractEvent[]
+  reminders     Reminder[]
+  quotes        Quote[]
 
   @@unique([companyId, requestId])
   @@index([companyId, decideBy])
@@ -240,4 +259,61 @@ model ContractEvent {
 
   @@index([contractId, createdAt])
   @@map("contract_event")
+}
+
+/// Algo a fazer num dia, ligado a um contrato.
+model Reminder {
+  id          String    @id @default(uuid())
+  companyId   String
+  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  contractId  String
+  contract    Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  text        String
+  date        DateTime  @db.Date
+  /// Sem responsável, vale para toda a equipe.
+  assigneeId  String?
+  assignee    User?     @relation("reminderAssignee", fields: [assigneeId], references: [id])
+  createdById String
+  createdBy   User      @relation("reminderCreatedBy", fields: [createdById], references: [id])
+  createdAt   DateTime  @default(now())
+  doneAt      DateTime?
+  doneById    String?
+  doneBy      User?     @relation("reminderDoneBy", fields: [doneById], references: [id])
+
+  @@index([companyId, date])
+  @@index([contractId])
+  @@map("reminder")
+}
+
+/// Proposta de outro fornecedor, para comparar antes de renovar.
+model Quote {
+  id          String   @id @default(uuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  contractId  String
+  contract    Contract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  /// Fim do período em que foi pedida. Depois de renovar, a proposta deixa de aparecer.
+  forEndsOn   DateTime @db.Date
+  supplier    String
+  amountCents Int
+  billing     Billing
+  notes       String?
+  createdById String
+  createdBy   User     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@index([contractId, forEndsOn])
+  @@map("quote")
+}
+
+/// Último acumulado de 12 meses de cada índice, para não depender da fonte a cada visita.
+model IndexRate {
+  index     AdjustRule @id
+  /// "2026-11"
+  month     String
+  /// Em centésimos: 4,82% é 482.
+  percent   Int
+  checkedAt DateTime
+
+  @@map("index_rate")
 }

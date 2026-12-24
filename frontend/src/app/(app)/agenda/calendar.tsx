@@ -4,7 +4,7 @@ import { monthWeeks } from "@vigente/backend/domain/month";
 import type { AgendaEvent } from "@vigente/backend/server/agenda";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { dayName, eventColor, monthTitle } from "./events";
+import { dayName, dotColor, eventColor, eventInfo, monthTitle } from "./events";
 
 const weekdays = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const SHOWN = 2;
@@ -54,16 +54,16 @@ function Day({ date, today, selected, events }: Omit<Props, "month" | "selected"
         <>
           <span aria-hidden="true" className="flex justify-center gap-1 sm:hidden">
             {events.slice(0, 3).map((event, i) => (
-              <span key={i} className={cn("size-2 rounded-full", eventColor(event), event.kind === "FIM" && event.contract.situation !== "VENCIDO" && "bg-input")} />
+              <span key={i} className={cn("size-2 rounded-full", dotColor(event))} />
             ))}
           </span>
           <span aria-hidden="true" className="grid gap-1 max-sm:hidden">
             {events.slice(0, count > SHOWN + 1 ? SHOWN : SHOWN + 1).map((event) => (
               <span
-                key={`${event.contract.id}-${event.kind}`}
-                className={cn(count > 2 ? "truncate" : "line-clamp-2", "rounded px-1.5 py-0.5 text-xs font-medium transition-transform group-hover:translate-x-0.5", eventColor(event))}
+                key={eventInfo(event).id}
+                className={cn(count > 1 ? "truncate" : "line-clamp-2", "rounded px-1.5 py-0.5 text-xs font-medium transition-transform group-hover:translate-x-0.5", eventColor(event))}
               >
-                {event.contract.title}
+                {eventInfo(event).title}
               </span>
             ))}
             {count > SHOWN + 1 && <span className="px-1.5 text-xs font-medium text-muted-foreground">mais {count - SHOWN}</span>}

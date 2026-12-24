@@ -140,7 +140,7 @@ export function QuickSearch({ pages }: { pages: Page[] }) {
                 >
                   {"contract" in option ? (
                     <>
-                      <CategoryIcon category={option.contract.category} className="size-5 text-primary" />
+                      <CategoryIcon category={option.contract.category} className="size-9" />
                       <span className="grid min-w-0 flex-1">
                         <span className="truncate font-medium">{option.contract.title}</span>
                         <span className="truncate text-sm text-muted-foreground">{option.contract.supplier}</span>

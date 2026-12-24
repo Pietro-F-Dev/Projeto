@@ -7,6 +7,8 @@ import Link from "next/link";
 import { BarList } from "@/components/charts/bar-list";
 import { ColumnChart } from "@/components/charts/column-chart";
 import { Stats } from "@/components/charts/stats";
+import { categoryBar, CategoryIcon } from "@/components/category-icon";
+import { EmptyState } from "@/components/empty-state";
 import { onPineButton, PageHeader } from "@/components/page-header";
 import { Panel } from "@/components/panel";
 import { PrintButton } from "@/components/print-button";
@@ -71,7 +73,9 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
       />
 
       {contractCount === 0 && decided === 0 && !savings?.totalCents ? (
-        <p className="rounded-xl bg-card p-6">Nenhum contrato em vigor em {year}.</p>
+        <EmptyState art="calendario" title={`Nenhum contrato em vigor em ${year}.`}>
+          <p className="text-muted-foreground">Escolha outro ano no topo ou cadastre os períodos que faltam.</p>
+        </EmptyState>
       ) : (
         <>
           {months && (
@@ -86,13 +90,15 @@ export default async function ReportsPage({ searchParams }: PageProps<"/relatori
           )}
 
           <div className={cn("grid grid-cols-1 gap-4 md:grid-cols-2", suppliers && "lg:grid-cols-3")}>
-            <Panel tone="mint"><BarList
+            <Panel><BarList
               title={months ? "Custo por categoria" : "Contratos por categoria"}
               rows={categories.map(({ category, count, cents }) => ({
                 key: category,
                 label: `${categoryLabels[category]}${cents === null ? "" : `, ${contracts(count)}`}`,
                 value: cents ?? count,
                 text: cents === null ? String(count) : money(cents),
+                color: categoryBar(category),
+                icon: <CategoryIcon category={category} />,
               }))}
             /></Panel>
             {suppliers && (

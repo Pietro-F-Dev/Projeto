@@ -7,15 +7,23 @@ import { toDate, toPlain } from "./contracts";
 import { prisma } from "./db";
 import { hashToken, newToken } from "./tokens";
 
-/** Datas limite dos contratos que ainda correm. Sem valores: o link pode ser aberto sem login. */
-async function buildCalendar(companyId: string, site: string, now: Date): Promise<string> {
+/**
+ * Datas limite dos contratos que ainda correm e lembretes abertos da pessoa.
+ * Sem valores: o link pode ser aberto sem login.
+ */
+async function buildCalendar({ companyId, userId }: Pick<Actor, "companyId" | "userId">, site: string, now: Date): Promise<string> {
+  const reminders = await prisma.reminder.findMany({
+    where: { companyId, assigneeId: userId, doneAt: null },
+    select: { id: true, text: true, date: true, contract: { select: { id: true, title: true } } },
+    orderBy: [{ date: "asc" }, { id: "asc" }],
+  });
   const contracts = await prisma.contract.findMany({
     where: { companyId, decision: { not: "ENCERRAR" }, endsOn: { gte: toDate(todayInSaoPaulo(now)) } },
     select: { id: true, title: true, supplier: true, endsOn: true, decideBy: true, autoRenews: true, version: true },
     orderBy: [{ decideBy: "asc" }, { id: "asc" }],
   });
   return toIcs(
-    contracts.map(({ id, title, supplier, endsOn, decideBy, autoRenews, version }) => ({
+    [...contracts.map(({ id, title, supplier, endsOn, decideBy, autoRenews, version }) => ({
       uid: id,
       sequence: version,
       date: toPlain(decideBy),
@@ -26,12 +34,19 @@ async function buildCalendar(companyId: string, site: string, now: Date): Promis
         `${site}/contratos/${id}`,
       ].join("\n"),
     })),
+    ...reminders.map(({ id, text, date, contract }) => ({
+      uid: id,
+      sequence: 1,
+      date: toPlain(date),
+      title: `Lembrete: ${text}`,
+      description: `${contract.title}\n${site}/contratos/${contract.id}`,
+    }))],
     now,
   );
 }
 
 export const exportCalendar = (actor: Actor, site: string, now = new Date()) =>
-  buildCalendar(actor.companyId, site, now);
+  buildCalendar(actor, site, now);
 
 /** Cria o link da pessoa. O anterior para de funcionar. */
 export async function createCalendarLink(actor: Actor): Promise<{ token: string }> {
@@ -63,7 +78,7 @@ export async function hasCalendarLink(actor: Actor): Promise<boolean> {
 export async function getCalendarFeed(token: string, site: string, now = new Date()): Promise<string | null> {
   const member = await prisma.membership.findUnique({
     where: { calendarTokenHash: hashToken(token) },
-    select: { companyId: true },
+    select: { companyId: true, userId: true },
   });
-  return member && buildCalendar(member.companyId, site, now);
+  return member && buildCalendar(member, site, now);
 }

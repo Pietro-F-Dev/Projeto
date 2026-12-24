@@ -4,6 +4,9 @@ import Link from "next/link";
 import { deadlineText } from "@/lib/deadline";
 import { cn } from "@/lib/utils";
 
+/** Quantos aparecem no celular. */
+export const TIMELINE_ON_PHONE = 5;
+
 const monthName = new Intl.DateTimeFormat("pt-BR", { month: "short", timeZone: "UTC" });
 
 /** Doze meses a partir do mês atual, para fundo escuro. Verde: vigente. Listrado: depois da data limite. */
@@ -35,7 +38,7 @@ export function Timeline({ contracts, today }: { contracts: ContractRow[]; today
           <span className="absolute -top-1 -left-[5px] size-3 rounded-full bg-highlight" />
         </span>
       </div>
-      <ul aria-label="Próximos 12 meses" className="relative grid gap-2.5">
+      <ul aria-label="Próximos 12 meses" className="relative grid gap-2.5 max-md:gap-4">
         {contracts.map((contract, i) => {
           const delay = { animationDelay: `${i * 0.05}s` };
           const from = position(contract.startsOn);
@@ -44,16 +47,17 @@ export function Timeline({ contracts, today }: { contracts: ContractRow[]; today
           const limit = Math.min(to, Math.max(from, position(addDays(contract.decideBy, 1))));
           const closing = contract.situation === "ENCERRANDO";
           return (
-            <li key={contract.id}>
+            <li key={contract.id} className={cn(i >= TIMELINE_ON_PHONE && "max-md:hidden")}>
               <Link
                 href={`/contratos/${contract.id}`}
-                className="grid items-center gap-1 rounded-sm outline-none focus-visible:ring-3 hover:underline focus-visible:ring-highlight md:grid-cols-[12rem_1fr] md:gap-0"
+                className="grid grid-cols-[1fr_auto] items-baseline gap-1.5 rounded-sm outline-none focus-visible:ring-3 hover:underline focus-visible:ring-highlight md:grid-cols-[12rem_1fr] md:items-center md:gap-0"
               >
                 <span className="truncate pr-4 text-sm">
                   {contract.title}
                   <span className="sr-only">. {deadlineText(contract)}</span>
                 </span>
-                <span aria-hidden="true" className="relative block h-6 overflow-hidden rounded-md bg-white/10">
+                <span aria-hidden="true" className="text-xs text-muted-foreground tabular-nums md:hidden">até {formatPlainDate(contract.endsOn)}</span>
+                <span aria-hidden="true" className="relative block h-6 overflow-hidden rounded-md bg-white/10 max-md:col-span-2 max-md:h-3">
                   <span
                     className={cn("bar-grow-x absolute inset-y-0 origin-left rounded-l-md", closing ? "bg-white/35" : "bg-leaf")}
                     style={{ left: `${from}%`, width: `${limit - from}%`, ...delay }}

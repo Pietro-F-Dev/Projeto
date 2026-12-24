@@ -32,6 +32,8 @@ export default async function EditContractPage({ params }: PageProps<"/contratos
             category: contract.category,
             amount: contract.money?.amountCents != null ? moneyInput(contract.money.amountCents) : "",
             billing: contract.billing,
+            adjustBy: contract.adjustBy ?? "",
+            adjustPercent: contract.adjustPercent === null ? "" : moneyInput(contract.adjustPercent),
             startsOn: contract.startsOn,
             endsOn: contract.endsOn,
             noticeDays: contract.noticeDays,

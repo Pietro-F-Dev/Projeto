@@ -1,6 +1,6 @@
 import { addMonths, formatPlainDate, parsePlainDate, todayInSaoPaulo } from "@vigente/backend/domain/dates";
 import { parseMonth } from "@vigente/backend/domain/month";
-import { getMonthAgenda } from "@vigente/backend/server/agenda";
+import { getMonthAgenda, type AgendaEvent } from "@vigente/backend/server/agenda";
 import { CalendarSync, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireActor } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { Calendar } from "./calendar";
-import { dayName, eventColor, eventText, monthTitle } from "./events";
+import { dayName, eventColor, eventInfo, eventText, monthTitle } from "./events";
 
 export const metadata: Metadata = { title: "Agenda" };
 
@@ -25,13 +25,13 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
   const selected = day?.startsWith(month) ? day : null;
   const shown = selected ? events.filter((event) => event.date === selected) : events;
   const monthLink = (months: number) => `/agenda?mes=${addMonths(`${month}-01`, months).slice(0, 7)}`;
-  const limits = events.filter((event) => event.kind === "DECIDIR").length;
+  const count = (kind: AgendaEvent["kind"]) => events.filter((event) => event.kind === kind).length;
 
   return (
     <div className="page-in grid grid-cols-1 gap-8">
       <PageHeader
         title="Agenda"
-        intro="O último dia para avisar e o fim de cada contrato, mês a mês."
+        intro="O último dia para avisar, o fim de cada contrato e os lembretes, mês a mês."
         actions={
           <Link href="/agenda/conectar" className={onPineButton}>
             <CalendarSync aria-hidden="true" />
@@ -57,6 +57,7 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
               ["bg-highlight", "Decidir em 30 dias"],
               ["bg-tomato", "Prazo passou"],
               ["bg-input", "Fim do contrato"],
+              ["bg-chart-blue", "Lembrete"],
             ].map(([color, text]) => (
               <li key={text} className="flex items-center gap-2">
                 <span aria-hidden="true" className={cn("size-3 rounded-sm", color)} />
@@ -74,24 +75,25 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
                 Ver o mês inteiro
               </Link>
             ) : (
-              events.length > 0 && <p className="text-sm text-muted-foreground">{summary(limits, events.length - limits)}</p>
+              events.length > 0 && <p className="text-sm text-muted-foreground">{summary(count("DECIDIR"), count("FIM"), count("LEMBRETE"))}</p>
             )}
           </div>
           {shown.length > 0 ? (
             <ul key={selected ?? month} aria-label="Datas" className="grid grid-cols-1 gap-2">
               {shown.map((event, i) => {
-                const { date, kind, contract } = event;
+                const { date } = event;
+                const { id, title, contractId } = eventInfo(event);
                 return (
-                  <li key={`${contract.id}-${kind}`} className="step-rise" style={{ animationDelay: `${Math.min(i, 10) * 0.04}s` }}>
+                  <li key={id} className="step-rise" style={{ animationDelay: `${Math.min(i, 10) * 0.04}s` }}>
                     <Link
-                      href={`/contratos/${contract.id}`}
+                      href={`/contratos/${contractId}`}
                       className="flex items-center gap-3.5 rounded-lg bg-card p-3 transition-colors outline-none hover:bg-card/60 focus-visible:ring-3 focus-visible:ring-ring"
                     >
                       <span className={cn("grid size-11 shrink-0 place-items-center rounded-lg text-lg font-semibold tabular-nums", eventColor(event))}>
                         <span aria-hidden="true">{Number(date.slice(8))}</span>
                       </span>
                       <span className="grid min-w-0">
-                        <span className="font-medium wrap-anywhere">{contract.title}</span>
+                        <span className="font-medium wrap-anywhere">{title}</span>
                         <span className="text-sm text-muted-foreground">
                           {eventText(event)}
                           <span className="sr-only"> em {formatPlainDate(date)}</span>
@@ -123,10 +125,11 @@ export default async function AgendaPage({ searchParams }: PageProps<"/agenda">)
 
 const Empty = ({ selected }: { selected: boolean }) => <p>{selected ? "Nada neste dia." : "Nada neste mês."}</p>;
 
-function summary(limits: number, ends: number) {
+function summary(limits: number, ends: number, reminders: number) {
   const parts = [
     limits > 0 && (limits === 1 ? "1 data limite" : `${limits} datas limite`),
     ends > 0 && (ends === 1 ? "1 fim de contrato" : `${ends} fins de contrato`),
+    reminders > 0 && (reminders === 1 ? "1 lembrete" : `${reminders} lembretes`),
   ];
   return parts.filter(Boolean).join(", ");
 }

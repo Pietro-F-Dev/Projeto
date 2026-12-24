@@ -21,7 +21,7 @@ export default async function CalendarPage() {
   const active = await hasCalendarLink(actor);
   return (
     <div className="page-in grid grid-cols-1 gap-8">
-      <PageHeader title="Google Agenda e Outlook" intro="Veja o último dia para decidir cada contrato junto dos seus compromissos." />
+      <PageHeader title="Google Agenda e Outlook" intro="Veja o último dia para decidir cada contrato, e os seus lembretes, junto dos outros compromissos." />
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[1.6fr_1fr]">
         <Panel>
           <section className="grid grid-cols-1 gap-5">

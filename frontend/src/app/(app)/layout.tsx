@@ -34,21 +34,24 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       {actor.companyId === DEMO_COMPANY_ID && <DemoBanner role={actor.role} />}
       <header className="bg-pine text-white print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
-          <p className="flex min-w-0 flex-1 items-center gap-2.5 font-semibold">
+          <p className="flex min-w-0 flex-1 items-center gap-2.5 font-semibold xl:max-w-52 xl:flex-initial">
             <LogoMark className="size-6" />
-            <span className="truncate">{company.name}</span>
+            <span className="truncate max-sm:hidden">{company.name}</span>
+            {/* No celular falta espaço para o nome da empresa, que abre o painel. */}
+            <span className="text-lg sm:hidden">Vigente</span>
           </p>
-          <div className="flex items-center gap-1">
+          {/* Em telas largas, tudo cabe em uma linha. */}
+          <div className="sm:order-1 sm:w-full xl:order-none xl:mr-auto xl:ml-6 xl:w-auto">
+            <MainNav links={links} />
+          </div>
+          <div className="flex items-center gap-1 max-sm:-mr-3">
             <QuickSearch pages={pages} />
             <ThemeToggle />
             <SignOutButton />
           </div>
-          <div className="w-full sm:order-1">
-            <MainNav links={links} />
-          </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 max-sm:pb-28 print:pb-0">{children}</main>
       <Toaster />
     </>
   );
