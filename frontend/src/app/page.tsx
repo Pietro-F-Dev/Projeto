@@ -229,9 +229,12 @@ export default function HomePage() {
             <Logo />
             <p className="text-white/80">Projeto de portfólio. A empresa da demonstração é fictícia.</p>
           </div>
-          <a href="https://github.com/Pietro-F-Dev/Vigente" className="py-2.5 underline underline-offset-4">
-            Ver o código no GitHub
-          </a>
+          <div className="flex flex-wrap gap-x-6">
+            <Link href="/privacidade" className="py-2.5 underline underline-offset-4">Privacidade</Link>
+            <a href="https://github.com/Pietro-F-Dev/Vigente" className="py-2.5 underline underline-offset-4">
+              Ver o código no GitHub
+            </a>
+          </div>
         </div>
       </footer>
     </>

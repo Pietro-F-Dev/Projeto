@@ -4,11 +4,13 @@ import { APIError } from "better-auth/api";
 import { DEMO_EMAIL_DOMAIN } from "../domain/demo";
 import { prisma } from "./db";
 
+export const MIN_PASSWORD = 10;
+
 const attempts = { window: 60, max: 5 };
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
-  emailAndPassword: { enabled: true, minPasswordLength: 10 },
+  emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD },
   databaseHooks: {
     user: {
       create: {

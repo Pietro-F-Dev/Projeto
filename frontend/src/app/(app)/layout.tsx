@@ -1,4 +1,6 @@
 import { DEMO_COMPANY_ID } from "@vigente/backend/domain/demo";
+import { UserRound } from "lucide-react";
+import Link from "next/link";
 import { DemoBanner } from "@/components/demo-banner";
 import { LogoMark } from "@/components/logo";
 import { MainNav } from "@/components/main-nav";
@@ -24,6 +26,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   ];
   const pages = [
     ...links,
+    { href: "/conta", label: "Minha conta" },
     { href: "/agenda/conectar", label: "Google Agenda e Outlook" },
     ...(can(actor.role, "contract.manage")
       ? [{ href: "/contratos/novo", label: "Novo contrato" }, { href: "/contratos/importar", label: "Importar planilha" }]
@@ -47,6 +50,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <div className="flex items-center gap-1 max-sm:-mr-3">
             <QuickSearch pages={pages} />
             <ThemeToggle />
+            <Link href="/conta" aria-label="Minha conta" title="Minha conta" className="grid size-11 place-items-center rounded-md outline-none hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-highlight">
+              <UserRound aria-hidden="true" className="size-5" />
+            </Link>
             <SignOutButton />
           </div>
         </div>
